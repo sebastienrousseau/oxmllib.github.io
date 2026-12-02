@@ -1,0 +1,68 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com>
+SPDX-License-Identifier: Apache-2.0 OR MIT
+-->
+
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Every member of the [oxml](https://github.com/sebastienrousseau/oxml)
+suite ships the same version number, and this website is a member.
+
+## [0.0.18] - Unreleased
+
+The site's first tagged release. Until now it was versioned only by
+its `VERSION` file (0.0.13 on the deployed `main`, 0.0.17 on the
+unreleased `feat/v0.0.14` branch) and never tagged. It joins the
+family in lockstep at the family's current version, 0.0.18, so the
+changes below run from the last deployed `main` (1843a3e).
+
+### Changed
+
+- **Family versions read 0.0.18** in install snippets, the hero tag,
+  the JSON-LD version, the playground and `VERSION`, in English and
+  French. The snippet crate in `examples/` builds against oxml
+  0.0.18.
+- **The playground runs oxml-wasm 0.0.18.** The deployed
+  `oxml_wasm_bg.wasm` had been built from oxml 0.0.9; it is rebuilt
+  from the oxml-wasm v0.0.18 tag with `wasm-pack build --target web
+  --release`, and two builds give the same SHA-256.
+- **Built with ssg 0.0.77**, the latest release, in CI and the
+  README, replacing 0.0.63.
+- **Rust examples use the real API.** Nine cookbook and migration
+  examples called functions oxml and xmlschema do not have. Each of
+  the site's 24 Rust blocks that use oxml now builds without warnings
+  and runs against oxml 0.0.18 and xmlschema 0.0.18.
+- **The oxml-lsp page gives a working editor setup**: `oxml-lsp
+  --stdio` with Neovim's built-in `vim.lsp.config`.
+- **oxml-json is described as the JSON-RPC crate** oxml-lsp uses, not
+  a JSON converter fed by the core.
+
+### Fixed
+
+- **Claims the family repos do not support** are corrected or
+  removed: oxml's feature flags, oxml-cli's commands and flags, the
+  oxml-mcp tools and transports, oxml-lsp's diagnostics, the
+  oxml-wasm API and size, and xmlschema's W3C pass rate.
+- **The benchmarks page publishes only what oxml measured**: the
+  paired ratios and allocation counts in oxml's `doc/BENCHMARKS.md`,
+  without the absolute throughput, latency and memory figures it
+  carried before.
+- **The architecture page states what the streaming reader
+  measures** (34,722 bytes held on 185 KB and 1,929 KB documents)
+  rather than a constant cap.
+- **The WebAssembly page describes memory** as the oxml-wasm README
+  does, without an unsourced comparison with DOMParser.
+- **The security page matches the source and `SECURITY.md`**: entity
+  and depth limits, error kinds, fuzz targets, the reporting address
+  and response times.
+- **The playground samples state facts** instead of invented release
+  news and figures.
+- **The copyright line links the author's site** on every page
+  (`rel="author"`).
+- **"On this page" links reach their headings**: 78 same-page links
+  across 13 pages pointed at ids no heading had.
