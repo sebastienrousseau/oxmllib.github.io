@@ -178,7 +178,7 @@ def build_llms_txt() -> str:
         "## Machine-Readable Full Context",
         "",
         "- [Full Documentation Text (Markdown)](https://oxmllib.com/llms-full.txt): Complete documentation concatenated into a single file for LLM ingestion.",
-        "- [MCP Server Tool Definition](https://oxmllib.com/mcp/): Configuration snippets for Claude Code, Cursor, and VS Code.",
+        "- [MCP Server Tool Definition](https://oxmllib.com/mcp/): Configuration for Claude Desktop, tools, transports and protocol revisions.",
         "- [Interactive Playground](https://oxmllib.com/playground/): In-browser WASM evaluation with shareable permalinks and CLI translation.",
         "",
         "## Ecosystem Repositories",

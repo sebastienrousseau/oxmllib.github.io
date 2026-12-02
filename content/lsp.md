@@ -109,20 +109,21 @@ cargo install oxml-lsp --version 0.0.17 --locked
 
 ## Editor Configuration
 
-Configure your editor to use `oxml-lsp` for `.xml` files:
+`oxml-lsp --stdio` runs the language server over standard input and output. Without `--stdio`, `oxml-lsp` is a command-line linter for a file or standard input.
 
-### Neovim (nvim-lspconfig)
+### Neovim (0.11 or later)
 
 ```lua
-require'lspconfig'.oxml_lsp.setup{
-  cmd = { "oxml-lsp" },
-  filetypes = { "xml", "xsd", "svg" },
-}
+vim.lsp.config('oxml_lsp', {
+  cmd = { 'oxml-lsp', '--stdio' },
+  filetypes = { 'xml', 'xsd', 'svg' },
+})
+vim.lsp.enable('oxml_lsp')
 ```
 
-### VS Code & Zed
+### Other editors
 
-Add `oxml-lsp` as the language server binary for XML mode in settings.
+`oxml-lsp` ships no editor extension. Any LSP client that can start a server command over stdio can run `oxml-lsp --stdio` for XML files.
 
 ## Capabilities
 
