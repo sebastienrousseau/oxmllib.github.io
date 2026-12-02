@@ -53,7 +53,7 @@ The website hosts in-depth documentation for all seven crates and tools in the `
 ### Prerequisites
 
 - [Rust](https://rustup.rs/) (stable toolchain)
-- [SSG](https://crates.io/crates/cargo-ssg) (`cargo install cargo-ssg --locked`)
+- [SSG](https://crates.io/crates/ssg) 0.0.77, the version CI installs (`cargo install ssg --version 0.0.77 --locked`)
 
 ### Build Commands
 
