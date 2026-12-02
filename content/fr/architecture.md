@@ -195,18 +195,18 @@ L'écosystème `oxml` est articulé en crates découplés partageant le même c�
   OXML --&gt; XSD</code></pre></details>
 </figure>
 
-## Emprunt en Flux Zéro-Copie
+## Lecture en Flux par Événements Empruntés
 
-Pour les flux de données à très haut débit nécessitant l'élimination des allocations mémoire :
+Pour les traitements où la mémoire compte plus que la vitesse. Lire des événements n'est pas plus rapide que construire un arbre ; c'est un échange de temps contre de la mémoire :
 
-- `Reader::next_borrowed()` produit des événements `BorrowedEvent<'a>` qui empruntent directement les tranches de chaînes (`&str`) depuis le tampon interne.
-- Nœuds de texte, noms de balises et attributs sont inspectés sans duplication sur le tas.
-- Garantit une empreinte mémoire bornée à 34 Ko lors de l'ingestion de flux de plusieurs gigaoctets.
+- `Reader::from_reader` lit un `std::io::BufRead` tampon par tampon et ne conserve que la construction en cours de lecture et ce qui reste ouvert autour, si bien qu'un document plus grand que la mémoire reste lisible. La mémoire est bornée par la plus grande construction, plafonnée par `Limits::max_construct_bytes`.
+- `Reader::next_borrowed()` produit des événements `BorrowedEvent<'a>` dont le texte, les valeurs d'attributs, les commentaires et les instructions de traitement empruntent le tampon du lecteur quand l'entrée les contient tels quels. Une entité développée ou une section `CDATA` fusionnée est possédée, et les noms le sont toujours, car ils sont résolus selon les espaces de noms en vigueur.
+- Mesuré sur un document de 185 Ko et un de 1 929 Ko, le lecteur a conservé 34 722 octets dans les deux cas.
 
 <figure class="diagram-card">
   <svg viewBox="0 0 800 370" width="800" height="370" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-diag2-fr-title arch-diag2-fr-desc">
-    <title id="arch-diag2-fr-title">Diagramme de Séquence de l'Emprunt en Flux Zéro-Copie</title>
-    <desc id="arch-diag2-fr-desc">Diagramme de séquence illustrant le flux zéro-copie : le flux d'entrée remplit un tampon circulaire de 34 Ko, BorrowedEvent emprunte une tranche &amp;str sans allocation sur le tas, la logique applicative l'inspecte, puis le pointeur du tampon avance.</desc>
+    <title id="arch-diag2-fr-title">Diagramme de Séquence de la Lecture en Flux</title>
+    <desc id="arch-diag2-fr-desc">Diagramme de séquence de la lecture en flux : une source d'octets remplit le tampon du lecteur, qui ne conserve que la construction en cours ; un BorrowedEvent emprunte le texte présent tel quel ; l'application l'inspecte ; libérer l'événement permet au lecteur de passer à la construction suivante.</desc>
     <defs>
       <marker id="seq-arrow-fr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
@@ -223,50 +223,50 @@ Pour les flux de données à très haut débit nécessitant l'élimination des a
     <!-- Participant Boxes -->
     <rect x="25" y="20" width="170" height="50" rx="8" fill="var(--surface-soft)" stroke="var(--line)" stroke-width="1" />
     <text x="110" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">Flux d'Entrée</text>
-    <text x="110" y="58" font-family="var(--mono)" font-size="11" fill="var(--ink-muted)" text-anchor="middle">Fichier/Socket Multi-Go</text>
+    <text x="110" y="58" font-family="var(--mono)" font-size="11" fill="var(--ink-muted)" text-anchor="middle">Source BufRead</text>
     <rect x="215" y="20" width="170" height="50" rx="8" fill="var(--surface-soft)" stroke="var(--accent)" stroke-width="1.5" />
-    <text x="300" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">Tampon Circulaire</text>
-    <text x="300" y="58" font-family="var(--mono)" font-size="11" fill="var(--accent)" text-anchor="middle">Plafond Fixe 34 Ko</text>
+    <text x="300" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">Tampon du Lecteur</text>
+    <text x="300" y="58" font-family="var(--mono)" font-size="11" fill="var(--accent)" text-anchor="middle">Une construction</text>
     <rect x="415" y="20" width="170" height="50" rx="8" fill="var(--surface-soft)" stroke="var(--line)" stroke-width="1" />
     <text x="500" y="42" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">BorrowedEvent&lt;&apos;a&gt;</text>
-    <text x="500" y="58" font-family="var(--sans)" font-size="11" fill="var(--ink-muted)" text-anchor="middle">Tranche Directe &amp;str</text>
+    <text x="500" y="58" font-family="var(--sans)" font-size="11" fill="var(--ink-muted)" text-anchor="middle">texte Cow&lt;str&gt;</text>
     <rect x="605" y="20" width="170" height="50" rx="8" fill="var(--surface-soft)" stroke="var(--line)" stroke-width="1" />
     <text x="690" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">Application</text>
     <text x="690" y="58" font-family="var(--sans)" font-size="11" fill="var(--ink-muted)" text-anchor="middle">Logique Métier</text>
-    <!-- Step 1: Stream -> Ring Buffer -->
+    <!-- Step 1: Stream -> Reader Buffer -->
     <circle cx="110" cy="115" r="10" fill="var(--accent)" />
     <text x="110" y="119" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--accent-ink)" text-anchor="middle">1</text>
     <line x1="125" y1="115" x2="294" y2="115" stroke="var(--accent)" stroke-width="2" marker-end="url(#seq-arrow-fr)" />
-    <text x="210" y="107" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Remplissage du bloc interne (E/S)</text>
-    <!-- Step 2: Ring Buffer -> BorrowedEvent -->
+    <text x="210" y="107" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Lecture du tampon suivant</text>
+    <!-- Step 2: Reader Buffer -> BorrowedEvent -->
     <circle cx="300" cy="165" r="10" fill="var(--accent)" />
     <text x="300" y="169" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--accent-ink)" text-anchor="middle">2</text>
     <line x1="315" y1="165" x2="494" y2="165" stroke="var(--accent)" stroke-width="2" marker-end="url(#seq-arrow-fr)" />
-    <text x="405" y="157" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Emprunt de tranche (&amp;str, 0 allocation)</text>
+    <text x="405" y="157" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Emprunt du texte tel quel</text>
     <!-- Step 3: BorrowedEvent -> Application -->
     <circle cx="500" cy="215" r="10" fill="var(--accent)" />
     <text x="500" y="219" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--accent-ink)" text-anchor="middle">3</text>
     <line x1="515" y1="215" x2="684" y2="215" stroke="var(--accent)" stroke-width="2" marker-end="url(#seq-arrow-fr)" />
     <text x="600" y="207" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Inspection Balise / Attribut / Texte</text>
-    <!-- Step 4: Application -> Ring Buffer (Advance) -->
+    <!-- Step 4: Application -> Reader Buffer -->
     <circle cx="690" cy="265" r="10" fill="var(--ink-muted)" />
     <text x="690" y="269" font-family="var(--sans)" font-size="11" font-weight="700" fill="var(--bg)" text-anchor="middle">4</text>
     <line x1="675" y1="265" x2="306" y2="265" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#ret-arrow-fr)" />
-    <text x="490" y="257" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-muted)" text-anchor="middle">Libération de la tranche &amp; avance du pointeur</text>
+    <text x="490" y="257" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-muted)" text-anchor="middle">Libération, construction suivante</text>
     <!-- Memory Cap Banner -->
     <rect x="180" y="315" width="440" height="34" rx="6" fill="var(--surface-soft)" stroke="var(--line)" stroke-width="1" />
-    <text x="400" y="337" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Zéro Allocation sur le Tas · Empreinte Mémoire Bornée à 34 Ko</text>
+    <text x="400" y="337" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Mesuré : 34 722 octets pour 185 Ko comme pour 1 929 Ko</text>
   </svg>
-  <figcaption class="diagram-caption">Figure 2 : Séquence d'emprunt en flux continu avec tampon borné à 34 Ko.</figcaption>
+  <figcaption class="diagram-caption">Figure 2 : Lecture en flux par événements empruntés ; la mémoire est bornée par la plus grande construction.</figcaption>
   <details class="diagram-details"><summary>Voir le code Mermaid</summary><pre class="highlight language-mermaid"><code class="language-mermaid">sequenceDiagram
   autonumber
-  participant Stream as Flux d'Entrée (Multi-Go)
-  participant Ring as Tampon Circulaire 34 Ko
-  participant Event as BorrowedEvent (&amp;str)
+  participant Stream as Flux d'Entrée (BufRead)
+  participant Ring as Tampon du Lecteur
+  participant Event as BorrowedEvent (Cow&lt;str&gt;)
   participant App as Logique Applicative
-  Stream-&gt;&gt;Ring: Remplissage du bloc interne
-  Ring-&gt;&gt;Event: Emprunt de tranche sans allocation
+  Stream-&gt;&gt;Ring: Lecture du tampon suivant
+  Ring-&gt;&gt;Event: Emprunt du texte tel quel
   Event-&gt;&gt;App: Inspection Balise / Attribut / Texte
-  App--&gt;&gt;Ring: Libération de la tranche &amp; avance du pointeur</code></pre></details>
+  App--&gt;&gt;Ring: Libération, construction suivante</code></pre></details>
 </figure>
 
