@@ -35,10 +35,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cargo/bin/ssg
-          key: cargo-ssg-${{ runner.os }}-0.0.63
+          key: cargo-ssg-${{ runner.os }}-0.0.77
 
       - name: Install ssg
-        run: command -v ssg || cargo install ssg --version 0.0.63 --locked
+        run: command -v ssg || cargo install ssg --version 0.0.77 --locked
 
       - name: Build the site
         run: make build

@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Production XML Cookbook — Recipes & Patterns"
-description: "Battle-tested recipes for enterprise XML processing: zero-copy gigabyte streaming, Billion Laughs mitigation, and complex namespace resolution."
+description: "Recipes for XML processing: streaming large documents, Billion Laughs mitigation, and namespace resolution."
 keywords: "rust xml cookbook, xml streaming recipe, billion laughs rust, xpath namespace recipe, oxml patterns"
 author: "Sebastien Rousseau"
 date: "2026-10-05"
@@ -72,7 +72,7 @@ prev_href: "/migrate-roxmltree/"
 prev_label: "Migrating from roxmltree"
 next_href: "/playground/"
 next_label: "Playground"
-toc_1: "Gigabyte-Scale Streaming"
+toc_1: "Streaming Large Documents"
 toc_1_id: "streaming"
 toc_2: "Denial of Service Shielding"
 toc_2_id: "security"
@@ -99,38 +99,39 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml production cookbook showing safe Rust patterns and architecture recipes."
 ---
 
-## Gigabyte-Scale Streaming
+<h2 id="streaming">Streaming Large Documents</h2>
 
-When processing multi-gigabyte XML data sets (such as Wikipedia XML dumps, OpenStreetMap feeds, or financial transaction logs), building an in-memory DOM inevitably leads to out-of-memory crashes.
+When processing multi-gigabyte XML data sets (such as Wikipedia XML dumps, OpenStreetMap feeds, or financial transaction logs), building an in-memory tree costs memory in proportion to the document.
 
-`oxml` provides `Reader::next_borrowed()`, which streams events while borrowing string slices directly from the internal input buffer with zero heap allocation overhead.
+`oxml` provides `Reader::from_reader`, which reads a `std::io::BufRead` a buffer at a time and holds only the construct being read, and `next_borrowed()`, which yields events whose text and attribute values borrow from that buffer where the input holds them verbatim. Names are resolved and owned. Reading is not faster than parsing; it trades time for memory.
 
-### Pattern: Zero-Copy Entity Extraction
+### Pattern: Counting Records in a Stream
 
 ```rust
-use oxml::parser::{BorrowedEvent, Reader};
+use oxml::stream::{BorrowedEvent, Reader};
 use std::fs::File;
 use std::io::BufReader;
 
 fn process_large_dump(path: &str) -> Result<usize, Box<dyn std::error::Error>> {
-    let file = File::open(path)?;
-    let mut reader = Reader::from_reader(BufReader::with_capacity(64 * 1024, file));
+    let file = BufReader::with_capacity(64 * 1024, File::open(path)?);
+    let mut reader = Reader::from_reader(file)?;
     let mut total_records = 0;
     let mut in_record = false;
 
     while let Some(event) = reader.next_borrowed()? {
         match event {
-            BorrowedEvent::StartElement { name, .. } if name == "record" => {
+            BorrowedEvent::StartElement { name, .. } if name.local == "record" => {
                 in_record = true;
                 total_records += 1;
             }
             BorrowedEvent::Text(content) if in_record => {
-                // `content` is a borrowed string slice: zero allocation!
+                // `content` borrows from the reader's buffer unless an
+                // entity or a CDATA section rewrote it.
                 if content.contains("CRITICAL_ALERT") {
                     println!("Matched alert in record #{total_records}");
                 }
             }
-            BorrowedEvent::EndElement { name } if name == "record" => {
+            BorrowedEvent::EndElement { name, .. } if name.local == "record" => {
                 in_record = false;
             }
             _ => {}
@@ -141,35 +142,41 @@ fn process_large_dump(path: &str) -> Result<usize, Box<dyn std::error::Error>> {
 }
 ```
 
-## Denial of Service Shielding
+<h2 id="security">Denial of Service Shielding</h2>
 
-Legacy C parsers like `libxml2` are famously susceptible to XML Entity Expansion attacks ("Billion Laughs" and quadratic blowout), where recursive DTD entity expansions multiply memory consumption exponentially until the host runs out of RAM.
+XML entity expansion attacks ("Billion Laughs" and quadratic blowup) nest DTD entities so that a few hundred bytes of input expand until the host runs out of memory.
 
 ### Billion Laughs Mitigation
 
 `oxml` defends against entity expansion denial-of-service by design:
 
-1. **Entity Expansion Recursion Limits:** Recursive general entity replacement is strictly bounded.
-2. **Generational Depth Caps:** Nesting levels are bounded to prevent stack overflow.
-3. **Pure Memory Bounding:** Because no raw pointer indirection exists, memory cannot be fragmented or held hostage by circular references.
+1. **Entity expansion budget:** expansion is bounded per document (`Limits::max_entity_expansion`) and in nesting (`Limits::max_entity_depth`); exceeding either fails with `ErrorKind::EntityLimitExceeded`.
+2. **Depth cap:** element nesting is bounded (`Limits::max_depth`, 256 by default), so a deep document cannot overflow the stack.
 
 ```rust
-use oxml::parser::Reader;
+use oxml::{parse, ErrorKind};
 
-// Attack payload: nested entity expansions
+// Attack payload: "Billion Laughs", ten levels of tenfold entity expansion
 let attack_xml = r#"<?xml version="1.0"?>
 <!DOCTYPE lolz [
  <!ENTITY lol "lol">
  <!ENTITY lol2 "&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;">
  <!ENTITY lol3 "&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;">
+ <!ENTITY lol4 "&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;">
+ <!ENTITY lol5 "&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;">
+ <!ENTITY lol6 "&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;">
+ <!ENTITY lol7 "&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;">
+ <!ENTITY lol8 "&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;">
+ <!ENTITY lol9 "&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;">
 ]>
-<root>&lol3;</root>"#;
+<root>&lol9;</root>"#;
 
-let mut reader = Reader::from_str(attack_xml);
-// Guaranteed: Safe termination with descriptive error, zero memory explosion.
+// The expansion budget in `Limits` stops it with an error, not a crash.
+let err = parse(attack_xml).unwrap_err();
+assert_eq!(err.kind, ErrorKind::EntityLimitExceeded);
 ```
 
-## Complex Namespace Traversal
+<h2 id="namespaces">Complex Namespace Traversal</h2>
 
 In XML 1.0, elements without a prefix in a namespaced document belong to the default namespace (`xmlns="http://example.com/ns"`). According to the W3C XPath 1.0 specification, unprefixed names in an XPath expression **only** match elements in no namespace.
 
@@ -189,23 +196,23 @@ Bind an explicit prefix to the namespace URI. Both `oxml-cli` and the Rust API b
 
 #### CLI Approach:
 ```bash
-oxml query --ns atom=http://www.w3.org/2005/Atom \
-  -q "//atom:entry/atom:title/text()" feed.xml
+oxml query -n atom=http://www.w3.org/2005/Atom \
+  -t '//atom:entry/atom:title' feed.xml
 ```
 
 #### Rust API Approach:
 ```rust
-use oxml::Document;
-use oxml::xpath::Context;
+use oxml::{parse, XPath};
 
 let xml = r#"<feed xmlns="http://www.w3.org/2005/Atom"><title>Release</title></feed>"#;
-let doc = Document::parse(xml)?;
+let doc = parse(xml)?;
 
-let mut ctx = Context::new();
-ctx.register_namespace("atom", "http://www.w3.org/2005/Atom");
+let atom = [("atom", "http://www.w3.org/2005/Atom")];
+let title = XPath::compile_with_namespaces("//atom:title", &atom)?;
+assert_eq!(title.evaluate(&doc).to_str(&doc), "Release");
 
-let nodes = doc.select_with_context("//atom:title", &ctx)?;
-assert_eq!(nodes[0].text(), Some("Release"));
+// Unprefixed, `title` matches only elements in no namespace:
+assert_eq!(XPath::compile("count(//title)")?.evaluate(&doc).to_number(&doc), 0.0);
 ```
 
 ## W3C XML Schema (XSD) Validation Pipeline
@@ -213,18 +220,17 @@ assert_eq!(nodes[0].text(), Some("Release"));
 Validate documents against complex enterprise XSD definitions in automated pipelines:
 
 ```rust
-use xmlschema::Validator;
+use xmlschema::{parse_schema, validate};
 
-let schema_source = std::fs::read_to_string("schema.xsd")?;
-let validator = Validator::from_str(&schema_source)?;
+let schema = parse_schema(&std::fs::read_to_string("schema.xsd")?)?;
+let doc = oxml::parse(&std::fs::read_to_string("incoming.xml")?)?;
 
-let xml_input = std::fs::read_to_string("incoming.xml")?;
-match validator.validate(&xml_input) {
-    Ok(()) => println!("Document conforms 100% to W3C XML Schema."),
-    Err(errors) => {
-        for err in errors {
-            eprintln!("Validation failure at line {}: {}", err.line, err.message);
-        }
+let report = validate(&doc, &schema);
+if report.is_valid() {
+    println!("Document conforms to the schema.");
+} else {
+    for violation in &report.violations {
+        eprintln!("Validation failure at {}: {}", violation.path, violation.message);
     }
 }
 ```

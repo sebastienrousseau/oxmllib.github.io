@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "WebAssembly & Browser Runtime (oxml-wasm) — oxml"
-description: "High performance, zero-leak XML parsing and XPath queries in modern browsers and Node.js."
+description: "XML parsing and XPath 1.0 queries in browsers and Node.js, through WebAssembly."
 keywords: "rust xml parser, xpath 1.0, oxml, zero unsafe code, xml schema, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -67,7 +67,7 @@ footer_note: "A pure Rust XML toolkit with zero unsafe code, published under MIT
 copyright: "© 2026 Sebastien Rousseau. Licensed under MIT or Apache-2.0."
 eyebrow: "Documentation"
 headline: "oxml-wasm — WebAssembly XML Engine"
-lead: "A safe, modern alternative to browser DOMParser with zero memory leaks and identical API ergonomics."
+lead: "oxml's parser and XPath 1.0 engine in the browser and Node.js, compiled to WebAssembly from safe Rust."
 prev_href: "/mcp/"
 prev_label: "MCP Server"
 next_href: "/lsp/"
@@ -76,7 +76,7 @@ toc_1: "Installation"
 toc_1_id: "install"
 toc_2: "JavaScript Usage"
 toc_2_id: "usage"
-toc_3: "Memory Benefits"
+toc_3: "Memory and Lifetimes"
 toc_3_id: "memory"
 cur_install: ""
 cur_cli: ""
@@ -99,20 +99,23 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
-Install via npm or yarn:
+`oxml-wasm` is not published to npm. Build the package with `wasm-pack` in a clone of [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) and install it from the directory that produces:
 
 ```bash
-npm install @oxml/wasm
+wasm-pack build --target web      # or nodejs, or bundler
+npm install ./pkg                 # the generated package is named oxml-wasm
 ```
 
-## JavaScript Usage
+<h2 id="usage">JavaScript Usage</h2>
 
 Use `oxml-wasm` in Node.js or browser ES modules:
 
 ```javascript
-import { Document } from '@oxml/wasm';
+import init, { parse } from 'oxml-wasm';
+
+await init();
 
 const xml = `
   <catalog>
@@ -121,11 +124,12 @@ const xml = `
   </catalog>
 `;
 
-const doc = Document.parse(xml);
-const results = doc.select("//product[price < 25]/name");
-console.log(results[0].textContent); // Widget
+const doc = parse(xml);
+const names = doc.queryText("//product[price < 25]/name");
+console.log(names[0]); // Widget
+doc.free();
 ```
 
-## Memory Benefits
+<h2 id="memory">Memory and Lifetimes</h2>
 
-Unlike the native browser `DOMParser`, which leaves cyclic references in the garbage collector and consumes unbounded memory on long-lived pages, `oxml-wasm` operates on a deterministic linear memory buffer with explicit, instant deallocation.
+A `Document` holds memory inside the WebAssembly instance, not on the JavaScript heap. The JavaScript garbage collector does not know how large it is and will not run on its account, so call `free()` when you are done with a large document.

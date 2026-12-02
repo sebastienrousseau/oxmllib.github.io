@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Serveur de Langage (oxml-lsp) — oxml"
-description: "Diagnostics XML en temps réel, validation de schéma et complétion dans votre éditeur."
+description: "Diagnostics XML en temps réel dans votre éditeur : bonne formation, identifiants en double et éléments vides."
 keywords: "parseur rust xml, xpath 1.0, oxml, zero code unsafe, schema xml, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -99,33 +99,33 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Installez `oxml-lsp` depuis crates.io :
 
 ```bash
-cargo install oxml-lsp
+cargo install oxml-lsp --version 0.0.17 --locked
 ```
 
-## Configuration Éditeur
+<h2 id="editors">Configuration Éditeur</h2>
 
-Configurez votre éditeur pour associer `oxml-lsp` aux fichiers `.xml` :
+`oxml-lsp --stdio` lance le serveur de langage sur l'entrée et la sortie standard. Sans `--stdio`, `oxml-lsp` est un linter en ligne de commande pour un fichier ou l'entrée standard.
 
-### Neovim (nvim-lspconfig)
+### Neovim (0.11 ou plus récent)
 
 ```lua
-require'lspconfig'.oxml_lsp.setup{
-  cmd = { "oxml-lsp" },
-  filetypes = { "xml", "xsd", "svg" },
-}
+vim.lsp.config('oxml_lsp', {
+  cmd = { 'oxml-lsp', '--stdio' },
+  filetypes = { 'xml', 'xsd', 'svg' },
+})
+vim.lsp.enable('oxml_lsp')
 ```
 
-### VS Code & Zed
+### Autres éditeurs
 
-Déclarez `oxml-lsp` comme binaire serveur pour les fichiers XML dans vos préférences.
+`oxml-lsp` ne fournit aucune extension d'éditeur. Tout client LSP capable de lancer une commande serveur sur stdio peut exécuter `oxml-lsp --stdio` pour les fichiers XML.
 
-## Fonctionnalités
+<h2 id="capabilities">Fonctionnalités</h2>
 
-- **Diagnostics à la frappe :** Détection instantanée des balises non fermées et erreurs de syntaxe.
-- **Survol informatif :** Affichage de la documentation des balises et types d'attributs.
-- **Formatage à l'enregistrement :** Réindentation déterministe et soignée.
+- **Diagnostics à la frappe :** `not-well-formed` (un par document, à la première erreur), `duplicate-id` et `empty-element`, publiés sur stdio avec synchronisation du document entier.
+- **Non implémentés :** complétion, survol, mise en forme et aller à la définition. Le serveur ne les annonce pas.

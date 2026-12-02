@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Interface en Ligne de Commande (oxml-cli) — oxml"
-description: "Interrogez, validez, formatez et filtrez des documents XML depuis le terminal."
+description: "Interrogez, validez, vérifiez et résumez des documents XML depuis le terminal."
 keywords: "parseur rust xml, xpath 1.0, oxml, zero code unsafe, schema xml, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -99,12 +99,12 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Installez `oxml-cli` avec Cargo :
 
 ```bash
-cargo install oxml-cli
+cargo install oxml-cli --version 0.0.17 --locked
 ```
 
 Vérifiez l'installation :
@@ -113,7 +113,7 @@ Vérifiez l'installation :
 oxml --version
 ```
 
-## Requêtes XPath
+<h2 id="querying">Requêtes XPath</h2>
 
 Exécutez des expressions XPath 1.0 directement sur des fichiers XML :
 
@@ -124,11 +124,11 @@ oxml query '//book[@available="true"]/title' catalog.xml
 # Compter les éléments correspondants
 oxml query --count '//item' feed.xml
 
-# Formater les résultats au format JSON
-oxml query --json '//record' data.xml
+# Afficher le texte de chaque correspondance plutôt qu'un résumé
+oxml query -t '//record' data.xml
 ```
 
-## Pipelines & CI
+<h2 id="piping">Pipelines & CI</h2>
 
 Validez la structure et intégrez oxml dans vos scripts Unix et pipelines d'intégration continue :
 

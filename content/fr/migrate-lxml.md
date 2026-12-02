@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Migration depuis Python lxml vers oxml — oxml"
-description: "Guide étape par étape pour migrer de Python lxml et libxml2 vers la sécurité mémoire de Rust, le streaming zéro-copie et XPath 1.0."
+description: "Guide étape par étape pour migrer de Python lxml et libxml2 vers la sécurité mémoire de Rust, la lecture en flux et XPath 1.0."
 keywords: "migration lxml rust, alternative lxml rust, python xml vers rust, oxml vs lxml, xml pur rust, libxml2 rust"
 author: "Sebastien Rousseau"
 date: "2026-10-05"
@@ -67,7 +67,7 @@ footer_note: "Boîte à outils XML purement Rust sans aucun code unsafe, sous li
 copyright: "© 2026 Sebastien Rousseau. Sous licence MIT ou Apache-2.0."
 eyebrow: "Guide de Migration"
 headline: "Migration depuis Python lxml vers oxml"
-lead: "Faites évoluer vos flux XML du wrapper C libxml2 vers la sécurité mémoire du Rust pur, le streaming zéro-copie et un parallélisme sans GIL."
+lead: "Faites évoluer vos flux XML du wrapper C libxml2 vers la sécurité mémoire du Rust pur, la lecture en flux et un parallélisme sans GIL."
 prev_href: "/fr/security/"
 prev_label: "Sécurité"
 next_href: "/fr/migrate-roxmltree/"
@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemples de code et des guides d'architecture."
 ---
 
-## Pourquoi migrer ?
+<h2 id="pourquoi-migrer">Pourquoi migrer ?</h2>
 
 En Python, `lxml` a longtemps dominé en encapsulant les bibliothèques C `libxml2` et `libxslt`. Cependant, les exigences modernes de production ont évolué :
 
@@ -108,20 +108,20 @@ En Python, `lxml` a longtemps dominé en encapsulant les bibliothèques C `libxm
 3. **Compilation Croisée Sans Dépendance C :** Aucun en-tête C requis (`libxml2-dev`), aucun compilateur externe, fonctionnement identique sous macOS, Linux (glibc/musl) et Windows.
 4. **Prise en Charge WebAssembly :** `oxml` compile directement en WebAssembly (`oxml-wasm`), assurant la parité d'exécution sur le web et dans Cloudflare Workers.
 
-## Correspondance des Concepts
+<h2 id="correspondance-concepts">Correspondance des Concepts</h2>
 
 | Python `lxml.etree` | Écosystème Rust `oxml` | Avantage Clé |
 | :--- | :--- | :--- |
 | `etree.fromstring(xml)` | `oxml::parse(xml)` | Arène générationnelle rapide et compacte |
-| `etree.parse(file)` | `oxml::stream::Reader::from_reader(f)` | Tampon borné à 34 Ko |
-| `tree.xpath("//book/text()")` | `doc.select("//book/text()")` | Moteur XPath 1.0 complet avec raccourci entier $O(1)$ |
+| `etree.parse(file)` | `oxml::stream::Reader::from_reader(f)` | Mémoire bornée par la plus grande construction (34 722 octets mesurés sur un document de 1,9 Mo) |
+| `tree.xpath("//book/text()")` | `XPath::compile("//book/text()")?.evaluate(&doc)` | Moteur XPath 1.0 complet avec raccourci entier $O(1)$ |
 | `XPath(expr)(tree)` | `oxml::XPath::compile(expr)?` | Expression précompilée partageable entre threads |
-| `etree.iterparse(...)` | `reader.next_borrowed()` | Emprunt `&str` zéro-copie sans allocation sur le tas |
-| `etree.tostring(el)` | `oxml::format_xml(doc, ...)` | Indentation, minification et balises vides personnalisables |
-| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Validateur XSD en Rust pur (95,2 % conformité W3C) |
+| `etree.iterparse(...)` | `reader.next_borrowed()` | Texte emprunté au tampon du lecteur quand il y figure tel quel |
+| `etree.tostring(el)` | `doc.to_xml_with(SerialiseOptions { .. })` | Indentation, minification et balises vides personnalisables |
+| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Validateur XSD en Rust pur (96,1 % conformité W3C) |
 | Scripts d'agents LLM sur mesure | `oxml-mcp` | 5 outils MCP natifs pour Claude, Cursor et agents IA |
 
-## Comparaisons de Code
+<h2 id="comparaisons-code">Comparaisons de Code</h2>
 
 ### 1. Analyse et Requêtes XPath
 
@@ -145,7 +145,7 @@ En Rust avec `oxml` :
 ```rust
 use oxml::{parse, XPath};
 
-fn main() -> Result<(), Box<dyn std::error.Error>> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let xml = r#"<catalog>
         <book id="bk101"><title>Dune</title><price>19.95</price></book>
         <book id="bk102"><title>Fondation</title><price>15.95</price></book>
@@ -169,18 +169,19 @@ for event, elem in etree.iterparse(file_obj, tag="item"):
     elem.clear()  # Requis pour libérer la mémoire en C
 ```
 
-En Rust avec `oxml`, la mémoire est strictement bornée avec emprunt de tranches zéro-copie :
+En Rust avec `oxml`, aucun arbre n'est construit, il n'y a donc rien à libérer ; la mémoire est bornée par la plus grande construction :
 
 ```rust
 use oxml::stream::{BorrowedEvent, Reader};
+use std::{fs::File, io::BufReader};
 
+let file = BufReader::new(File::open("feed.xml")?);
 let mut reader = Reader::from_reader(file)?;
 while let Some(event) = reader.next_borrowed()? {
-    match event {
-        BorrowedEvent::StartElement { name, .. } if name.local == "item" => {
-            // Emprunt direct depuis le tampon sans allocation sur le tas
+    if let BorrowedEvent::StartElement { name, .. } = event {
+        if name.local == "item" {
+            // Aucun arbre n'est construit : rien à libérer.
         }
-        _ => {}
     }
 }
 ```

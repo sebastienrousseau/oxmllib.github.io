@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## WCAG 2.2 AAA
+<h2 id="wcag">WCAG 2.2 AAA</h2>
 
 The documentation site is built with the **Lucid** theme and audited against strict accessibility standards:
 
@@ -107,12 +107,12 @@ The documentation site is built with the **Lucid** theme and audited against str
 - **Non-Text Contrast (1.4.11):** Interactive borders, controls, and focus states achieve at least **4.5:1** contrast ratio.
 - **Target Size (2.5.5 AAA):** All interactive buttons and links have a minimum target size of 44x44 CSS pixels.
 
-## Keyboard Navigation
+<h2 id="keyboard">Keyboard Navigation</h2>
 
 - **Skip link:** Jump directly to primary content (`Skip to main content`).
 - **Visible focus rings:** 3px high-contrast outline on all interactive elements.
 - **Logical tab order:** Landmark roles (`header`, `nav`, `main`, `aside`, `footer`) structured in natural reading order.
 
-## Responsive Reflow
+<h2 id="reflow">Responsive Reflow</h2>
 
 - **320px Viewport (1.4.10):** The entire site reflows cleanly without horizontal scrolling at 320px width or 200% browser zoom.

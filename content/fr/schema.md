@@ -99,16 +99,16 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Ajoutez `xmlschema` à vos dépendances :
 
 ```toml
 [dependencies]
-xmlschema = "0.0.13"
+xmlschema = "0.0.17"
 ```
 
-## Exemple de Validation
+<h2 id="example">Exemple de Validation</h2>
  
 Validez vos documents XML contre des schémas XSD officiels :
 
@@ -131,11 +131,11 @@ if report.is_valid() {
 }
 ```
 
-## Types Reconnus & Facettes
+<h2 id="types">Types Reconnus & Facettes</h2>
 
 - **Types simples :** string, integer, decimal, boolean, dateTime, date, anyURI, hexBinary, base64Binary
 - **Types complexes :** sequences, choices, all, déclarations d'attributs
 - **Facettes de restriction :** minInclusive, maxInclusive, minExclusive, maxExclusive, length, minLength, maxLength, pattern (moteur regex dédié), enumeration
 - **Comparaisons dans l'espace des valeurs :** les énumérations comparent selon l'espace des valeurs (ex. `true` et `1`, formatage numérique, insensibilité à la casse pour `hexBinary`)
 - **Longueur binaire :** calcul de longueur en octets pour `xs:hexBinary` et `xs:base64Binary`
-- **Conformité W3C :** **95,2 % de réussite** sur 35 942 tests tranchés (34 226 réussites, 0 panique) sur la suite W3C XSD de 39 420 tests.
+- **Conformité W3C :** **96,1 % de réussite** sur 35 963 tests tranchés (34 564 réussites, 0 panique) sur la suite W3C XSD de 39 420 tests.

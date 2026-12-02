@@ -130,17 +130,17 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
       </tr>
       <tr>
         <th scope="row">Decided Test Cases</th>
-        <td>35,942 tests</td>
+        <td>35,963 tests</td>
         <td class="matrix-badge-pass">Evaluated under release mode</td>
       </tr>
       <tr>
         <th scope="row">Passing Test Cases</th>
-        <td>34,226 passed</td>
-        <td class="matrix-badge-pass"><strong>95.2% pass rate</strong></td>
+        <td>34,564 passed</td>
+        <td class="matrix-badge-pass"><strong>96.1% pass rate</strong></td>
       </tr>
       <tr>
         <th scope="row">Failing Test Cases</th>
-        <td>1,716 failed</td>
+        <td>1,399 failed</td>
         <td>Cataloged in baseline ratchet</td>
       </tr>
       <tr>

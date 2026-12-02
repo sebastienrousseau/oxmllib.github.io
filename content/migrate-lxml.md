@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Migrating from Python lxml to oxml — oxml"
-description: "Step-by-step migration guide from Python lxml and libxml2 to pure-Rust memory safety, zero-copy streaming, and XPath 1.0."
+description: "Step-by-step migration guide from Python lxml and libxml2 to pure-Rust memory safety, streaming, and XPath 1.0."
 keywords: "migrate lxml rust, lxml alternative rust, python xml to rust, oxml vs lxml, zero unsafe xml, libxml2 rust"
 author: "Sebastien Rousseau"
 date: "2026-10-05"
@@ -67,7 +67,7 @@ footer_note: "A pure Rust XML toolkit with zero unsafe code, published under MIT
 copyright: "© 2026 Sebastien Rousseau. Licensed under MIT or Apache-2.0."
 eyebrow: "Migration Guide"
 headline: "Migrating from Python lxml to oxml"
-lead: "Upgrade your XML processing pipelines from Python's C-dependent libxml2 wrapper to pure-Rust memory safety, zero-copy streaming, and true multi-threaded concurrency."
+lead: "Upgrade your XML processing pipelines from Python's C-dependent libxml2 wrapper to pure-Rust memory safety, streaming, and true multi-threaded concurrency."
 prev_href: "/security/"
 prev_label: "Security"
 next_href: "/migrate-roxmltree/"
@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Why Migrate?
+<h2 id="why-migrate">Why Migrate?</h2>
 
 Python's `lxml` has powered XML processing for two decades by wrapping the C libraries `libxml2` and `libxslt`. However, production engineering demands have evolved:
 
@@ -108,20 +108,20 @@ Python's `lxml` has powered XML processing for two decades by wrapping the C lib
 3. **Painless Cross-Compilation:** No C compiler toolchains, system package dependencies (`libxml2-dev`), or wheels mismatches across macOS, Linux (glibc/musl), and Windows.
 4. **Edge & WebAssembly:** `oxml` compiles directly to WebAssembly (`oxml-wasm`), enabling identical XML processing in browsers and Cloudflare Workers.
 
-## Concept & API Mapping
+<h2 id="concept-mapping">Concept & API Mapping</h2>
 
 | Python `lxml.etree` | Rust `oxml` Ecosystem | Key Advantage |
 | :--- | :--- | :--- |
 | `etree.fromstring(xml)` | `oxml::parse(xml)` | Fast generational arena allocation |
-| `etree.parse(file)` | `oxml::stream::Reader::from_reader(f)` | Bounded 34 KB buffer memory footprint |
-| `tree.xpath("//book/text()")` | `doc.select("//book/text()")` | Complete W3C XPath 1.0 with $O(1)$ integer fast-path |
+| `etree.parse(file)` | `oxml::stream::Reader::from_reader(f)` | Memory bounded by the largest construct (34,722 bytes measured on a 1.9 MB document) |
+| `tree.xpath("//book/text()")` | `XPath::compile("//book/text()")?.evaluate(&doc)` | Complete W3C XPath 1.0 with $O(1)$ integer fast-path |
 | `XPath(expr)(tree)` | `oxml::XPath::compile(expr)?` | Precompiled expression reuse across threads |
-| `etree.iterparse(...)` | `reader.next_borrowed()` | Zero-copy `&str` borrowing directly from buffer |
-| `etree.tostring(el)` | `oxml::format_xml(doc, ...)` | Indentation, minification, and empty element style control |
-| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Pure-Rust XSD validator with 95.2% W3C conformance |
+| `etree.iterparse(...)` | `reader.next_borrowed()` | Text borrowed from the reader's buffer where it appears verbatim |
+| `etree.tostring(el)` | `doc.to_xml_with(SerialiseOptions { .. })` | Indentation, minification, and empty element style control |
+| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Pure-Rust XSD validator with 96.1% W3C conformance |
 | Custom LLM agent scripts | `oxml-mcp` | 5 native MCP tools for Claude, Cursor, and AI agents |
 
-## Code Comparisons
+<h2 id="code-comparisons">Code Comparisons</h2>
 
 ### 1. Document Parsing & XPath Queries
 
@@ -145,7 +145,7 @@ In Rust with `oxml`:
 ```rust
 use oxml::{parse, XPath};
 
-fn main() -> Result<(), Box<dyn std::error.Error>> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let xml = r#"<catalog>
         <book id="bk101"><title>Dune</title><price>19.95</price></book>
         <book id="bk102"><title>Foundation</title><price>15.95</price></book>
@@ -169,18 +169,19 @@ for event, elem in etree.iterparse(file_obj, tag="item"):
     elem.clear()  # Required to free C memory
 ```
 
-In Rust with `oxml`, memory is strictly bounded by design with zero-copy slice borrowing:
+In Rust with `oxml`, no tree is built, so there is nothing to clear; memory is bounded by the largest single construct:
 
 ```rust
 use oxml::stream::{BorrowedEvent, Reader};
+use std::{fs::File, io::BufReader};
 
+let file = BufReader::new(File::open("feed.xml")?);
 let mut reader = Reader::from_reader(file)?;
 while let Some(event) = reader.next_borrowed()? {
-    match event {
-        BorrowedEvent::StartElement { name, .. } if name.local == "item" => {
-            // Borrowed directly from reader buffer with 0 heap allocations
+    if let BorrowedEvent::StartElement { name, .. } = event {
+        if name.local == "item" {
+            // No tree is built, so there is nothing to clear.
         }
-        _ => {}
     }
 }
 ```

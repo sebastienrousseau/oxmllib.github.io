@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Language Server Protocol (oxml-lsp) — oxml"
-description: "Real-time XML diagnostics, schema validation, syntax checking, and hover info in your editor."
+description: "Real-time XML diagnostics in your editor: well-formedness, duplicate ids, and empty elements."
 keywords: "rust xml parser, xpath 1.0, oxml, zero unsafe code, xml schema, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -99,33 +99,33 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Install `oxml-lsp` from crates.io:
 
 ```bash
-cargo install oxml-lsp
+cargo install oxml-lsp --version 0.0.17 --locked
 ```
 
-## Editor Configuration
+<h2 id="editors">Editor Configuration</h2>
 
-Configure your editor to use `oxml-lsp` for `.xml` files:
+`oxml-lsp --stdio` runs the language server over standard input and output. Without `--stdio`, `oxml-lsp` is a command-line linter for a file or standard input.
 
-### Neovim (nvim-lspconfig)
+### Neovim (0.11 or later)
 
 ```lua
-require'lspconfig'.oxml_lsp.setup{
-  cmd = { "oxml-lsp" },
-  filetypes = { "xml", "xsd", "svg" },
-}
+vim.lsp.config('oxml_lsp', {
+  cmd = { 'oxml-lsp', '--stdio' },
+  filetypes = { 'xml', 'xsd', 'svg' },
+})
+vim.lsp.enable('oxml_lsp')
 ```
 
-### VS Code & Zed
+### Other editors
 
-Add `oxml-lsp` as the language server binary for XML mode in settings.
+`oxml-lsp` ships no editor extension. Any LSP client that can start a server command over stdio can run `oxml-lsp --stdio` for XML files.
 
-## Capabilities
+<h2 id="capabilities">Capabilities</h2>
 
-- **Diagnostics as you type:** Catch unclosed tags, attribute duplicates, and mismatched quotes instantly.
-- **Hover information:** View element documentation and attribute types directly under your cursor.
-- **Formatting on save:** Deterministic, whitespace-preserving reformatting.
+- **Diagnostics as you type:** `not-well-formed` (one per document, at the first error), `duplicate-id` and `empty-element`, published over stdio with full-document sync.
+- **Not implemented:** completion, hover, formatting and go-to-definition. The server does not advertise them.

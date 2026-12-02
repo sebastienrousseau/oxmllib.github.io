@@ -18,7 +18,7 @@ PAGES = [
         "url": "https://oxmllib.com/installation/",
         "md_url": "https://oxmllib.com/installation.md",
         "file": "installation.md",
-        "desc": "Adding oxml to Cargo.toml, feature flags (alloc, std, xpath, schema, wasm, json), and minimum supported Rust version (MSRV 1.80+)."
+        "desc": "Adding oxml to Cargo.toml, feature flags (std, xpath, libm, async, tracing), and the minimum supported Rust version (1.89.0)."
     },
     {
         "title": "XPath 1.0 Query Engine",
@@ -32,35 +32,35 @@ PAGES = [
         "url": "https://oxmllib.com/schema/",
         "md_url": "https://oxmllib.com/schema.md",
         "file": "schema.md",
-        "desc": "Validating documents against W3C XML Schema 1.0 definitions with 95.2% conformance on the official W3C test suite."
+        "desc": "Validating documents against W3C XML Schema 1.0 definitions with 96.1% of the decided tests passing in the official W3C test suite."
     },
     {
         "title": "Command-Line Tool (CLI)",
         "url": "https://oxmllib.com/cli/",
         "md_url": "https://oxmllib.com/cli.md",
         "file": "cli.md",
-        "desc": "Fast terminal XML processing: query with XPath, validate schemas, format indentation, and inspect arena nodes."
+        "desc": "Fast terminal XML processing: query with XPath, validate against a schema, check well-formedness, and summarise a document."
     },
     {
         "title": "Model Context Protocol (MCP) Server",
         "url": "https://oxmllib.com/mcp/",
         "md_url": "https://oxmllib.com/mcp.md",
         "file": "mcp.md",
-        "desc": "Providing LLMs and AI agents (Claude Code, Cursor, Windsurf) with safe XML parsing, XPath queries, formatting, and XSD validation."
+        "desc": "Providing LLMs and AI agents (Claude Code, Cursor, Windsurf) with safe XML parsing, XPath queries, formatting, and XSD validation over MCP 2026-07-28."
     },
     {
         "title": "WebAssembly Runtime (WASM)",
         "url": "https://oxmllib.com/wasm/",
         "md_url": "https://oxmllib.com/wasm.md",
         "file": "wasm.md",
-        "desc": "High-performance zero-copy browser and Node.js XML engine under 220 KB with no C dependencies or Emscripten glue."
+        "desc": "XML parsing and XPath 1.0 in browsers and Node.js, built with wasm-pack, with no C dependencies or Emscripten glue."
     },
     {
         "title": "Language Server Protocol (LSP)",
         "url": "https://oxmllib.com/lsp/",
         "md_url": "https://oxmllib.com/lsp.md",
         "file": "lsp.md",
-        "desc": "Real-time editor analysis, syntax diagnostics, and schema-assisted completion for Neovim, VS Code, and Helix."
+        "desc": "Real-time well-formedness, duplicate-id and empty-element diagnostics over the Language Server Protocol."
     },
     {
         "title": "Core Architecture & Generational Arena",
@@ -81,14 +81,14 @@ PAGES = [
         "url": "https://oxmllib.com/benchmarks/",
         "md_url": "https://oxmllib.com/benchmarks.md",
         "file": "benchmarks.md",
-        "desc": "Criterion streaming and DOM throughput numbers, memory overhead ratios, and XPath latency metrics on real-world datasets."
+        "desc": "Measured speed ratios against quick-xml and roxmltree, allocation counts, and why no absolute throughput figure is published yet."
     },
     {
         "title": "W3C Standards Conformance",
         "url": "https://oxmllib.com/conformance/",
         "md_url": "https://oxmllib.com/conformance.md",
         "file": "conformance.md",
-        "desc": "Verification metrics for W3C XML 1.0 (xmlts20130923), W3C XML Schema (34,226 passing tests across 39,420 cases), and XPath 1.0."
+        "desc": "Verification metrics for W3C XML 1.0 (xmlts20130923), W3C XML Schema (34,564 of 35,963 decided tests passing in a 39,420-test suite), and XPath 1.0."
     },
     {
         "title": "Security Architecture & Threat Model",
@@ -178,16 +178,16 @@ def build_llms_txt() -> str:
         "## Machine-Readable Full Context",
         "",
         "- [Full Documentation Text (Markdown)](https://oxmllib.com/llms-full.txt): Complete documentation concatenated into a single file for LLM ingestion.",
-        "- [MCP Server Tool Definition](https://oxmllib.com/mcp/): Configuration snippets for Claude Code, Cursor, and VS Code.",
+        "- [MCP Server Tool Definition](https://oxmllib.com/mcp/): Configuration for Claude Desktop, tools, transports and protocol revisions.",
         "- [Interactive Playground](https://oxmllib.com/playground/): In-browser WASM evaluation with shareable permalinks and CLI translation.",
         "",
         "## Ecosystem Repositories",
         "",
         "- [oxml Core](https://github.com/sebastienrousseau/oxml): Streaming parser, arena tree, and XPath 1.0 engine.",
-        "- [oxml-cli](https://github.com/sebastienrousseau/oxml-cli): Terminal XML query, formatting, inspection, and validation tool.",
+        "- [oxml-cli](https://github.com/sebastienrousseau/oxml-cli): Terminal XML query, well-formedness check, summary, and validation tool.",
         "- [oxml-mcp](https://github.com/sebastienrousseau/oxml-mcp): Model Context Protocol server exposing XML tools to LLMs.",
         "- [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm): WebAssembly bindings for browser and Node.js runtimes.",
-        "- [xmlschema](https://github.com/sebastienrousseau/xmlschema): Pure-Rust W3C XML Schema validator with 95.2% conformance."
+        "- [xmlschema](https://github.com/sebastienrousseau/xmlschema): Pure-Rust W3C XML Schema validator with 96.1% conformance."
     ])
 
     return "\n".join(lines) + "\n"

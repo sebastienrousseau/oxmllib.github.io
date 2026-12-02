@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Livre de Recettes XML pour la Production — Modèles & Bonnes Pratiques"
-description: "Recettes éprouvées pour le traitement XML en entreprise : streaming gigaoctet sans copie, protection contre Billion Laughs et résolution d'espaces de noms."
+description: "Recettes pour le traitement XML : lecture en flux de grands documents, protection contre Billion Laughs et résolution d'espaces de noms."
 keywords: "recettes xml rust, streaming xml rust, billion laughs rust, espaces de noms xpath, modeles oxml"
 author: "Sebastien Rousseau"
 date: "2026-10-05"
@@ -72,7 +72,7 @@ prev_href: "/fr/migrate-roxmltree/"
 prev_label: "Migration depuis roxmltree"
 next_href: "/fr/playground/"
 next_label: "Bac à sable"
-toc_1: "Streaming Échelle Gigaoctet"
+toc_1: "Lecture en Flux de Grands Documents"
 toc_1_id: "streaming"
 toc_2: "Protection Déni de Service"
 toc_2_id: "security"
@@ -99,38 +99,39 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "Le livre de recettes oxml présentant des modèles en Rust pur sécurisé."
 ---
 
-## Streaming Échelle Gigaoctet
+<h2 id="streaming">Lecture en Flux de Grands Documents</h2>
 
-Lors du traitement de jeux de données XML de plusieurs gigaoctets (dumps Wikipédia, flux OpenStreetMap ou journaux de transactions financières), construire un DOM en mémoire provoque inévitablement des pannes d'épuisement de mémoire (OOM).
+Lors du traitement de jeux de données XML de plusieurs gigaoctets (dumps Wikipédia, flux OpenStreetMap ou journaux de transactions financières), construire un arbre en mémoire coûte une mémoire proportionnelle au document.
 
-`oxml` propose `Reader::next_borrowed()`, qui parcourt les événements en empruntant des tranches de chaînes directement dans le tampon interne sans aucune allocation sur le tas.
+`oxml` propose `Reader::from_reader`, qui lit un `std::io::BufRead` tampon par tampon et ne conserve que la construction en cours, et `next_borrowed()`, qui produit des événements dont le texte et les valeurs d'attributs empruntent ce tampon quand l'entrée les contient tels quels. Les noms sont résolus et possédés. Lire en flux n'est pas plus rapide qu'analyser ; c'est un échange de temps contre de la mémoire.
 
-### Modèle : Extraction d'Entités Zéro Copie
+### Modèle : Compter des Enregistrements en Flux
 
 ```rust
-use oxml::parser::{BorrowedEvent, Reader};
+use oxml::stream::{BorrowedEvent, Reader};
 use std::fs::File;
 use std::io::BufReader;
 
 fn process_large_dump(path: &str) -> Result<usize, Box<dyn std::error::Error>> {
-    let file = File::open(path)?;
-    let mut reader = Reader::from_reader(BufReader::with_capacity(64 * 1024, file));
+    let file = BufReader::with_capacity(64 * 1024, File::open(path)?);
+    let mut reader = Reader::from_reader(file)?;
     let mut total_records = 0;
     let mut in_record = false;
 
     while let Some(event) = reader.next_borrowed()? {
         match event {
-            BorrowedEvent::StartElement { name, .. } if name == "record" => {
+            BorrowedEvent::StartElement { name, .. } if name.local == "record" => {
                 in_record = true;
                 total_records += 1;
             }
             BorrowedEvent::Text(content) if in_record => {
-                // `content` est une tranche de chaîne empruntée : zéro allocation !
+                // `content` emprunte le tampon du lecteur, sauf si une
+                // entité ou une section CDATA l'a réécrit.
                 if content.contains("CRITICAL_ALERT") {
                     println!("Alerte détectée dans l'enregistrement #{total_records}");
                 }
             }
-            BorrowedEvent::EndElement { name } if name == "record" => {
+            BorrowedEvent::EndElement { name, .. } if name.local == "record" => {
                 in_record = false;
             }
             _ => {}
@@ -141,35 +142,41 @@ fn process_large_dump(path: &str) -> Result<usize, Box<dyn std::error::Error>> {
 }
 ```
 
-## Protection Déni de Service
+<h2 id="security">Protection Déni de Service</h2>
 
-Les analyseurs C hérités comme `libxml2` sont notoirement vulnérables aux attaques par expansion d'entités XML (« Billion Laughs » et explosion quadratique), où des entités DTD récursives multiplient la consommation de RAM de manière exponentielle.
+Les attaques par expansion d'entités XML (« Billion Laughs » et explosion quadratique) imbriquent des entités DTD pour que quelques centaines d'octets d'entrée se développent jusqu'à épuiser la mémoire de l'hôte.
 
 ### Atténuation Billion Laughs
 
 `oxml` neutralise les attaques par déni de service par conception :
 
-1. **Limites de Récursion d'Entités :** Le remplacement des entités générales est strictement borné.
-2. **Plafonds de Profondeur Générationnels :** La profondeur d'imbrication est limitée pour éviter tout débordement de pile.
-3. **Mémoire Bornée :** Sans pointeurs bruts, la mémoire ne peut être ni fragmentée ni bloquée par des dépendances circulaires.
+1. **Budget d'expansion des entités :** l'expansion est bornée par document (`Limits::max_entity_expansion`) et en imbrication (`Limits::max_entity_depth`) ; un dépassement échoue avec `ErrorKind::EntityLimitExceeded`.
+2. **Plafond de profondeur :** l'imbrication des éléments est bornée (`Limits::max_depth`, 256 par défaut), si bien qu'un document profond ne peut pas faire déborder la pile.
 
 ```rust
-use oxml::parser::Reader;
+use oxml::{parse, ErrorKind};
 
-// Charge utile malveillante : expansions d'entités imbriquées
+// Charge utile malveillante : « Billion Laughs », dix niveaux d'expansion par dix
 let attack_xml = r#"<?xml version="1.0"?>
 <!DOCTYPE lolz [
  <!ENTITY lol "lol">
  <!ENTITY lol2 "&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;">
  <!ENTITY lol3 "&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;">
+ <!ENTITY lol4 "&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;&lol3;">
+ <!ENTITY lol5 "&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;&lol4;">
+ <!ENTITY lol6 "&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;&lol5;">
+ <!ENTITY lol7 "&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;&lol6;">
+ <!ENTITY lol8 "&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;&lol7;">
+ <!ENTITY lol9 "&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;&lol8;">
 ]>
-<root>&lol3;</root>"#;
+<root>&lol9;</root>"#;
 
-let mut reader = Reader::from_str(attack_xml);
-// Garanti : terminaison sûre avec erreur explicite, zéro emballement mémoire.
+// Le budget d'expansion de `Limits` l'arrête par une erreur, sans emballement mémoire.
+let err = parse(attack_xml).unwrap_err();
+assert_eq!(err.kind, ErrorKind::EntityLimitExceeded);
 ```
 
-## Traversée d'Espaces de Noms
+<h2 id="namespaces">Traversée d'Espaces de Noms</h2>
 
 En XML 1.0, les éléments sans préfixe d'un document avec espace de noms appartiennent à l'espace par défaut (`xmlns="http://example.com/ns"`). Selon la spécification W3C XPath 1.0, les noms non préfixés dans une expression XPath ne correspondent **qu'aux** éléments sans espace de noms.
 
@@ -189,23 +196,23 @@ Liez un préfixe explicite à l'URI de l'espace de noms. L'outil `oxml-cli` ains
 
 #### Approche CLI :
 ```bash
-oxml query --ns atom=http://www.w3.org/2005/Atom \
-  -q "//atom:entry/atom:title/text()" feed.xml
+oxml query -n atom=http://www.w3.org/2005/Atom \
+  -t '//atom:entry/atom:title' feed.xml
 ```
 
 #### Approche API Rust :
 ```rust
-use oxml::Document;
-use oxml::xpath::Context;
+use oxml::{parse, XPath};
 
 let xml = r#"<feed xmlns="http://www.w3.org/2005/Atom"><title>Release</title></feed>"#;
-let doc = Document::parse(xml)?;
+let doc = parse(xml)?;
 
-let mut ctx = Context::new();
-ctx.register_namespace("atom", "http://www.w3.org/2005/Atom");
+let atom = [("atom", "http://www.w3.org/2005/Atom")];
+let title = XPath::compile_with_namespaces("//atom:title", &atom)?;
+assert_eq!(title.evaluate(&doc).to_str(&doc), "Release");
 
-let nodes = doc.select_with_context("//atom:title", &ctx)?;
-assert_eq!(nodes[0].text(), Some("Release"));
+// Sans préfixe, `title` ne correspond qu'aux éléments sans espace de noms :
+assert_eq!(XPath::compile("count(//title)")?.evaluate(&doc).to_number(&doc), 0.0);
 ```
 
 ## Validation avec Schéma XML (XSD)
@@ -213,18 +220,17 @@ assert_eq!(nodes[0].text(), Some("Release"));
 Validez vos documents par rapport aux définitions d'entreprise XSD dans vos flux CI/CD :
 
 ```rust
-use xmlschema::Validator;
+use xmlschema::{parse_schema, validate};
 
-let schema_source = std::fs::read_to_string("schema.xsd")?;
-let validator = Validator::from_str(&schema_source)?;
+let schema = parse_schema(&std::fs::read_to_string("schema.xsd")?)?;
+let doc = oxml::parse(&std::fs::read_to_string("incoming.xml")?)?;
 
-let xml_input = std::fs::read_to_string("incoming.xml")?;
-match validator.validate(&xml_input) {
-    Ok(()) => println!("Le document est 100 % conforme au schéma XML W3C."),
-    Err(errors) => {
-        for err in errors {
-            eprintln!("Erreur de validation ligne {}: {}", err.line, err.message);
-        }
+let report = validate(&doc, &schema);
+if report.is_valid() {
+    println!("Le document est conforme au schéma.");
+} else {
+    for violation in &report.violations {
+        eprintln!("Erreur de validation en {} : {}", violation.path, violation.message);
     }
 }
 ```
