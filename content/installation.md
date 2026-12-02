@@ -105,7 +105,7 @@ Add `oxml` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-oxml = "0.0.13"
+oxml = "0.0.17"
 ```
 
 Or install using the Cargo command line:
@@ -133,7 +133,7 @@ Enable features in your manifest:
 
 ```toml
 [dependencies]
-oxml = { version = "0.0.13", features = ["async", "tracing"] }
+oxml = { version = "0.0.17", features = ["async", "tracing"] }
 ```
 
 ## Satellite Tools

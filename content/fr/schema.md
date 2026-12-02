@@ -105,7 +105,7 @@ Ajoutez `xmlschema` à vos dépendances :
 
 ```toml
 [dependencies]
-xmlschema = "0.0.13"
+xmlschema = "0.0.17"
 ```
 
 ## Exemple de Validation

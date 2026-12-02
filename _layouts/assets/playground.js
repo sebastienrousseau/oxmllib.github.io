@@ -348,7 +348,7 @@ async function bootstrap() {
     statusEl.textContent = 'Loading oxml-wasm WebAssembly binary...';
     await loadWasmWithRetry(3);
     wasmReady = true;
-    statusEl.textContent = 'oxml-wasm 0.0.13 engine active (#![forbid(unsafe_code)])';
+    statusEl.textContent = 'oxml-wasm 0.0.17 engine active (#![forbid(unsafe_code)])';
     statusEl.className = 'status-tag status-success';
   } catch (err) {
     statusEl.textContent = 'WASM initialization failed: ' + (err.message || err);
