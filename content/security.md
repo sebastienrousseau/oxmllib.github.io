@@ -108,7 +108,7 @@ screenshot_alt: "Security architecture and XML threat model documentation for ox
 <ul>
   <li><strong><code>#![forbid(unsafe_code)]</code>:</strong> Statically enforced at the root of every crate in the workspace. Any attempt to introduce an <code>unsafe</code> block fails compilation during <code>cargo check</code> and CI gating.</li>
   <li><strong>Generational Arena Management:</strong> DOM node lifetimes are bounded by the document container. Node relationships use safe generational indices instead of raw pointers, eliminating dangling references and use-after-free bugs.</li>
-  <li><strong>Zero External Dependencies:</strong> The core parser and DOM modules depend strictly on the Rust standard library (and <code>core</code>/<code>alloc</code> under <code>no_std</code>), eliminating transitive supply-chain risks.</li>
+  <li><strong>No third-party dependency by default:</strong> With its default features, <code>oxml</code> depends only on the Rust standard library (and <code>core</code>/<code>alloc</code> under <code>no_std</code>). The optional <code>async</code>, <code>tracing</code> and <code>libm</code> features each add one dependency.</li>
 </ul>
 
 <h2 id="threat-model">XML Attack Mitigations & Threat Model</h2>
@@ -133,17 +133,17 @@ screenshot_alt: "Security architecture and XML threat model documentation for ox
       <tr>
         <th scope="row"><strong>Billion Laughs (CWE-776)</strong></th>
         <td>Exponential entity expansion where recursive internal general entities expand into gigabytes of memory.</td>
-        <td class="matrix-badge-pass"><strong>Bounded expansion depth.</strong> Recursion depth is capped at 32 levels, and total expanded entity byte count is capped at 10 MB. Exceeding limits aborts parsing immediately.</td>
+        <td class="matrix-badge-pass"><strong>Bounded expansion depth.</strong> Entity expansion may nest 10 levels (<code>Limits::max_entity_depth</code>), and one document may expand at most 10,000,000 characters (<code>Limits::max_entity_expansion</code>). Exceeding either stops parsing with <code>ErrorKind::EntityLimitExceeded</code>.</td>
       </tr>
       <tr>
         <th scope="row"><strong>Quadratic Blowup</strong></th>
         <td>Thousands of large entities defined within a single DTD to consume CPU time quadratically.</td>
-        <td class="matrix-badge-pass"><strong>Linear scan threshold.</strong> Cumulative entity expansion length is tracked globally against input length.</td>
+        <td class="matrix-badge-pass"><strong>Per-document expansion budget.</strong> Every expanded character counts against <code>Limits::max_entity_expansion</code>, so one large entity referenced many times at depth one still stops at the budget.</td>
       </tr>
       <tr>
         <th scope="row"><strong>Stack Overflow / Deep Nesting</strong></th>
         <td>XML documents with thousands of deeply nested open tags designed to smash the call stack.</td>
-        <td class="matrix-badge-pass"><strong>Maximum depth limit.</strong> Maximum element nesting depth is enforced (default 512). Parsing fails deterministically with <code>SyntaxError::DepthLimitExceeded</code>.</td>
+        <td class="matrix-badge-pass"><strong>Maximum depth limit.</strong> Element nesting depth is bounded by <code>Limits::max_depth</code> (default 256). Parsing fails deterministically with <code>ErrorKind::DepthLimitExceeded</code>.</td>
       </tr>
     </tbody>
   </table>
@@ -152,11 +152,11 @@ screenshot_alt: "Security architecture and XML threat model documentation for ox
 <h2 id="fuzzing-policy">Continuous Fuzzing & Vulnerability Disclosure</h2>
 
 <h3>Continuous Fuzzing Harnesses</h3>
-<p>All parsers and XPath evaluators are subjected to continuous fuzzing using <code>cargo-fuzz</code> (backed by LLVM LibFuzzer) and <code>honggfuzz-rs</code>:</p>
+<p>The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with <code>cargo-fuzz</code> (LLVM libFuzzer) on every pull request and every push to <code>main</code>:</p>
 
 <ul>
-  <li>Fuzz targets cover streaming token parsing, XPath query compilation, and XSD facet validation.</li>
-  <li>Corpus includes W3C XML conformance suites, AFL/LibFuzzer regression dictionaries, and mutated malformed XML inputs.</li>
+  <li><code>oxml</code> runs eight targets for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. <code>xmlschema</code> fuzzes schema parsing and validation.</li>
+  <li>Each target starts from committed seeds, including the inputs it has failed on, with an XML dictionary, and CI keeps the corpus between runs.</li>
   <li>Automated GitHub Actions CI runs <code>cargo-deny</code> and <code>cargo-audit</code> to verify that dependencies have no known security advisories.</li>
 </ul>
 
@@ -164,7 +164,7 @@ screenshot_alt: "Security architecture and XML threat model documentation for ox
 <p>If you identify a security defect, unexpected panic, or resource exhaustion vulnerability in any <code>oxml</code> crate:</p>
 
 <ol>
-  <li><strong>Email:</strong> Send a confidential report to <a href="mailto:security@oxmllib.com"><code>security@oxmllib.com</code></a>.</li>
+  <li><strong>Email:</strong> Send a confidential report to <a href="mailto:sebastian.rousseau@gmail.com"><code>sebastian.rousseau@gmail.com</code></a>, as <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a> gives.</li>
   <li><strong>GitHub Security Advisories:</strong> Alternatively, open a private vulnerability report via <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisory</a>.</li>
-  <li><strong>SLA:</strong> We acknowledge reports within <strong>24 hours</strong>, provide an initial assessment within <strong>48 hours</strong>, and coordinate CVE assignment and patch release within <strong>7 days</strong>.</li>
+  <li><strong>Response:</strong> You should get an acknowledgement within <strong>72 hours</strong> and a fix or a written assessment within <strong>90 days</strong>. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>
