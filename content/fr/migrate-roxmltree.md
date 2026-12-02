@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemples de code et des guides d'architecture."
 ---
 
-## Pourquoi évoluer ?
+<h2 id="pourquoi-evoluer">Pourquoi évoluer ?</h2>
 
 `roxmltree` est un analyseur XML en lecture seule très apprécié dans la communauté Rust pour son strict respect de `#![forbid(unsafe_code)]`. Cependant, de nombreux projets se heurtent à ses limites fonctionnelles :
 
@@ -108,7 +108,7 @@ screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemp
 3. **Zéro Validation de Schéma :** `roxmltree` vérifie uniquement la bonne formation syntaxique. L'écosystème `oxml` intègre `xmlschema` avec 96,1 % de conformité W3C XSD.
 4. **Un Véritable Écosystème :** `oxml` propose un binaire CLI (`oxml-cli`), des liaisons WebAssembly (`oxml-wasm`), un serveur de langage (`oxml-lsp`) et un serveur Model Context Protocol pour agents IA (`oxml-mcp`).
 
-## Comparatif des Capacités
+<h2 id="comparatif-capacites">Comparatif des Capacités</h2>
 
 | Fonctionnalité | `roxmltree` | Écosystème `oxml` | Avantage |
 | :--- | :---: | :---: | :--- |
@@ -121,7 +121,7 @@ screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemp
 | **Outil en Ligne de Commande (CLI)** | Non | Oui | Traitement en flux via `oxml-cli` |
 | **Outils pour Agents IA (MCP)** | Non | Oui | 5 outils MCP pour Claude et Cursor |
 
-## Migration du Code
+<h2 id="migration-code">Migration du Code</h2>
 
 ### 1. Analyse du Document et Accès aux Nœuds
 

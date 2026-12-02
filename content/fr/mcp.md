@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Outils Agent
+<h2 id="tools">Outils Agent</h2>
 
 `oxml-mcp` expose cinq outils structurés pour les modèles de langage :
 
@@ -109,7 +109,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 - **`xml_query`** : Évalue une expression XPath 1.0, avec des liaisons d'espaces de noms facultatives, et renvoie les valeurs trouvées, ou le nombre, la chaîne ou le booléen calculé.
 - **`xml_validate`** : Valide selon un schéma XML (XSD) et renvoie chaque violation avec le chemin de l'élément concerné.
 
-## Configuration
+<h2 id="config">Configuration</h2>
 
 Ajoutez `oxml-mcp` à votre configuration `claude_desktop_config.json` :
 
@@ -124,7 +124,7 @@ Ajoutez `oxml-mcp` à votre configuration `claude_desktop_config.json` :
 }
 ```
 
-## Transports
+<h2 id="transports">Transports</h2>
 
 `oxml-mcp` sert MCP `2026-07-28` (sans état, avec `server/discover`) et `2025-11-25`, ainsi que les révisions antérieures jusqu'à `2024-11-05` sur demande, par trois transports :
 

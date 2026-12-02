@@ -73,7 +73,7 @@ prev_label: "Cookbook"
 next_href: "/accessibility/"
 next_label: "Accessibility"
 toc_1: "Interactive Studio"
-toc_1_id: "studio"
+toc_1_id: "oxml-playground"
 toc_2: "Why Test Here?"
 toc_2_id: "why"
 toc_3: "Architecture Guarantee"
@@ -287,7 +287,7 @@ screenshot_alt: "The oxml interactive WebAssembly studio evaluating XPath querie
 
 <script type="module" src="/assets/playground.js"></script>
 
-## Why Test Here?
+<h2 id="why">Why Test Here?</h2>
 
 1. **Sub-Millisecond Execution:**
    - Powered by `oxml-wasm 0.0.17`, the core parsing engine allocates contiguous generational arenas with zero heap garbage-collection pauses.
@@ -296,7 +296,7 @@ screenshot_alt: "The oxml interactive WebAssembly studio evaluating XPath querie
 3. **Realistic Diagnostics & Error Feedback:**
    - Select an option from the **"Introduce an error scenario..."** menu to immediately see how the parser pinpoints syntax flaws, unclosed tags, and character encoding errors.
 
-## Architecture Guarantee
+<h2 id="guarantee">Architecture Guarantee</h2>
 
 - **Zero Data Leaves Your Machine:**
   - Open DevTools &rarr; Network. The only requests are same-origin GETs for page assets and the 219 KB compiled WebAssembly binary. Your XML documents, payloads, and queries never leave your browser sandbox.

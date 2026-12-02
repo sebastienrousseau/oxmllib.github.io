@@ -111,7 +111,7 @@ screenshot_alt: "Documentation sur l'architecture de sécurité et le modèle de
   <li><strong>Zéro dépendance externe dans le cœur :</strong> Le moteur de parsing n'embarque aucune dépendance tierce dans son noyau.</li>
 </ul>
 
-<h2 id="threat-model">Atténuation des attaques XML &amp; Modèle de menaces</h2>
+<h2 id="threat-model">Atténuation des attaques XML & Modèle de menaces</h2>
 
 <p>Des documents XML malveillants peuvent tenter de saturer le processeur ou d'exfiltrer des fichiers système. <code>oxml</code> intègre des défenses déterministes par défaut :</p>
 
@@ -144,7 +144,7 @@ screenshot_alt: "Documentation sur l'architecture de sécurité et le modèle de
   </table>
 </div>
 
-<h2 id="fuzzing-policy">Fuzzing continu &amp; Politique de divulgation</h2>
+<h2 id="fuzzing-policy">Fuzzing continu & Politique de divulgation</h2>
 
 <h3>Bancs de tests automatisés (Fuzzing)</h3>
 <p>Tous les parseurs et évaluateurs XPath sont soumis à un fuzzing continu avec <code>cargo-fuzz</code> (LLVM LibFuzzer) et <code>honggfuzz-rs</code> couvrant les flux malformés et les suites de conformité W3C.</p>

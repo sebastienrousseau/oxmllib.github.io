@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Syntax & Axes
+<h2 id="syntax">Syntax & Axes</h2>
 
 `oxml` implements the complete W3C XPath 1.0 specification, including all 13 navigational axes:
 
@@ -109,7 +109,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 - `attribute::` (or `@attr`)
 - `self::` and `descendant-or-self::` (or `//`)
 
-## Standard Functions
+<h2 id="functions">Standard Functions</h2>
 
 Built-in support for all core XPath 1.0 function libraries:
 
@@ -118,7 +118,7 @@ Built-in support for all core XPath 1.0 function libraries:
 - **Boolean functions:** `boolean()`, `not()`, `true()`, `false()`, `lang()`
 - **Number functions:** `number()`, `sum()`, `floor()`, `ceiling()`, `round()`
 
-## Rust API
+<h2 id="api">Rust API</h2>
 
 Evaluate queries easily from Rust code:
 

@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Zero Unsafe Rule
+<h2 id="zero-unsafe">Zero Unsafe Rule</h2>
 
 `oxml` strictly enforces `#![forbid(unsafe_code)]` at crate root across all crates in the workspace. There are zero exceptions:
 
@@ -109,7 +109,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 
 Every boundary check is verified at compile-time or hardware-accelerated without compromising memory safety.
 
-## Arena Allocation
+<h2 id="arena">Arena Allocation</h2>
 
 `oxml::Document` backs its DOM with a generational slot-recycling node arena:
 
@@ -117,7 +117,7 @@ Every boundary check is verified at compile-time or hardware-accelerated without
 - **Generational Recycling:** Deleted nodes increment their slot generation counter. Accessing a stale `NodeId` safely fails rather than pointing to dangling or reallocated memory.
 - **Cache Locality:** Nodes are stored in contiguous vectors, maximizing CPU L1/L2 cache hit rates.
 
-## SWAR Acceleration
+<h2 id="swar">SWAR Acceleration</h2>
 
 Safe delimiter scanning uses SIMD Within A Register (SWAR) across 8-byte chunks to scan character data and attribute values, delivering over +149% throughput vs scalar scanning without unsafe intrinsics.
 

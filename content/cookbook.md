@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml production cookbook showing safe Rust patterns and architecture recipes."
 ---
 
-## Streaming Large Documents
+<h2 id="streaming">Streaming Large Documents</h2>
 
 When processing multi-gigabyte XML data sets (such as Wikipedia XML dumps, OpenStreetMap feeds, or financial transaction logs), building an in-memory tree costs memory in proportion to the document.
 
@@ -142,7 +142,7 @@ fn process_large_dump(path: &str) -> Result<usize, Box<dyn std::error::Error>> {
 }
 ```
 
-## Denial of Service Shielding
+<h2 id="security">Denial of Service Shielding</h2>
 
 XML entity expansion attacks ("Billion Laughs" and quadratic blowup) nest DTD entities so that a few hundred bytes of input expand until the host runs out of memory.
 
@@ -176,7 +176,7 @@ let err = parse(attack_xml).unwrap_err();
 assert_eq!(err.kind, ErrorKind::EntityLimitExceeded);
 ```
 
-## Complex Namespace Traversal
+<h2 id="namespaces">Complex Namespace Traversal</h2>
 
 In XML 1.0, elements without a prefix in a namespaced document belong to the default namespace (`xmlns="http://example.com/ns"`). According to the W3C XPath 1.0 specification, unprefixed names in an XPath expression **only** match elements in no namespace.
 

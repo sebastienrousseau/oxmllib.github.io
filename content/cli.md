@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Install `oxml-cli` with Cargo:
 
@@ -113,7 +113,7 @@ Verify the installation:
 oxml --version
 ```
 
-## XPath Querying
+<h2 id="querying">XPath Querying</h2>
 
 Execute XPath 1.0 expressions directly against XML files:
 
@@ -128,7 +128,7 @@ oxml query --count '//item' feed.xml
 oxml query -t '//record' data.xml
 ```
 
-## Piping & CI
+<h2 id="piping">Piping & CI</h2>
 
 Validate well-formedness and pipe data through standard Unix streams:
 

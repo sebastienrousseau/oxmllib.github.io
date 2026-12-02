@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Installez `oxml-cli` avec Cargo :
 
@@ -113,7 +113,7 @@ Vérifiez l'installation :
 oxml --version
 ```
 
-## Requêtes XPath
+<h2 id="querying">Requêtes XPath</h2>
 
 Exécutez des expressions XPath 1.0 directement sur des fichiers XML :
 
@@ -128,7 +128,7 @@ oxml query --count '//item' feed.xml
 oxml query -t '//record' data.xml
 ```
 
-## Pipelines & CI
+<h2 id="piping">Pipelines & CI</h2>
 
 Validez la structure et intégrez oxml dans vos scripts Unix et pipelines d'intégration continue :
 

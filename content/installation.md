@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Cargo Setup
+<h2 id="cargo">Cargo Setup</h2>
 
 Add `oxml` to your `Cargo.toml`:
 
@@ -116,7 +116,7 @@ cargo add oxml
 
 `oxml` supports standard `no_std` environments with dynamic allocation (`alloc`).
 
-## Feature Flags
+<h2 id="features">Feature Flags</h2>
 
 Customize the runtime behavior and dependencies with optional feature flags:
 
@@ -135,7 +135,7 @@ Enable features in your manifest:
 oxml = { version = "0.0.17", features = ["async", "tracing"] }
 ```
 
-## Satellite Tools
+<h2 id="satellites">Satellite Tools</h2>
 
 Install additional specialized tools from the synchronized `oxml` ecosystem:
 

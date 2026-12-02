@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Agent Tools
+<h2 id="tools">Agent Tools</h2>
 
 `oxml-mcp` exposes five high-level, structured tools to LLMs:
 
@@ -109,7 +109,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 - **`xml_query`**: Evaluate an XPath 1.0 expression, with optional namespace bindings, and return the matching values, or the number, string or boolean it computes.
 - **`xml_validate`**: Validate against an XML Schema (XSD), returning every violation with the path to the element it concerns.
 
-## Configuration
+<h2 id="config">Configuration</h2>
 
 Add `oxml-mcp` to your `claude_desktop_config.json`:
 
@@ -124,7 +124,7 @@ Add `oxml-mcp` to your `claude_desktop_config.json`:
 }
 ```
 
-## Transports
+<h2 id="transports">Transports</h2>
 
 `oxml-mcp` serves MCP `2026-07-28` (stateless, with `server/discover`) and `2025-11-25`, and older revisions back to `2024-11-05` on request, over three transports:
 

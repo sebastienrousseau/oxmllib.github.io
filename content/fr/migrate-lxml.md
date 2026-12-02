@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemples de code et des guides d'architecture."
 ---
 
-## Pourquoi migrer ?
+<h2 id="pourquoi-migrer">Pourquoi migrer ?</h2>
 
 En Python, `lxml` a longtemps dominé en encapsulant les bibliothèques C `libxml2` et `libxslt`. Cependant, les exigences modernes de production ont évolué :
 
@@ -108,7 +108,7 @@ En Python, `lxml` a longtemps dominé en encapsulant les bibliothèques C `libxm
 3. **Compilation Croisée Sans Dépendance C :** Aucun en-tête C requis (`libxml2-dev`), aucun compilateur externe, fonctionnement identique sous macOS, Linux (glibc/musl) et Windows.
 4. **Prise en Charge WebAssembly :** `oxml` compile directement en WebAssembly (`oxml-wasm`), assurant la parité d'exécution sur le web et dans Cloudflare Workers.
 
-## Correspondance des Concepts
+<h2 id="correspondance-concepts">Correspondance des Concepts</h2>
 
 | Python `lxml.etree` | Écosystème Rust `oxml` | Avantage Clé |
 | :--- | :--- | :--- |
@@ -121,7 +121,7 @@ En Python, `lxml` a longtemps dominé en encapsulant les bibliothèques C `libxm
 | `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Validateur XSD en Rust pur (96,1 % conformité W3C) |
 | Scripts d'agents LLM sur mesure | `oxml-mcp` | 5 outils MCP natifs pour Claude, Cursor et agents IA |
 
-## Comparaisons de Code
+<h2 id="comparaisons-code">Comparaisons de Code</h2>
 
 ### 1. Analyse et Requêtes XPath
 

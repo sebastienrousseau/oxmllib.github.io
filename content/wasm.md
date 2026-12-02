@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 `oxml-wasm` is not published to npm. Build the package with `wasm-pack` in a clone of [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) and install it from the directory that produces:
 
@@ -108,7 +108,7 @@ wasm-pack build --target web      # or nodejs, or bundler
 npm install ./pkg                 # the generated package is named oxml-wasm
 ```
 
-## JavaScript Usage
+<h2 id="usage">JavaScript Usage</h2>
 
 Use `oxml-wasm` in Node.js or browser ES modules:
 
@@ -130,6 +130,6 @@ console.log(names[0]); // Widget
 doc.free();
 ```
 
-## Memory and Lifetimes
+<h2 id="memory">Memory and Lifetimes</h2>
 
 A `Document` holds memory inside the WebAssembly instance, not on the JavaScript heap. The JavaScript garbage collector does not know how large it is and will not run on its account, so call `free()` when you are done with a large document.

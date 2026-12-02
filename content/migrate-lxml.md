@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Why Migrate?
+<h2 id="why-migrate">Why Migrate?</h2>
 
 Python's `lxml` has powered XML processing for two decades by wrapping the C libraries `libxml2` and `libxslt`. However, production engineering demands have evolved:
 
@@ -108,7 +108,7 @@ Python's `lxml` has powered XML processing for two decades by wrapping the C lib
 3. **Painless Cross-Compilation:** No C compiler toolchains, system package dependencies (`libxml2-dev`), or wheels mismatches across macOS, Linux (glibc/musl), and Windows.
 4. **Edge & WebAssembly:** `oxml` compiles directly to WebAssembly (`oxml-wasm`), enabling identical XML processing in browsers and Cloudflare Workers.
 
-## Concept & API Mapping
+<h2 id="concept-mapping">Concept & API Mapping</h2>
 
 | Python `lxml.etree` | Rust `oxml` Ecosystem | Key Advantage |
 | :--- | :--- | :--- |
@@ -121,7 +121,7 @@ Python's `lxml` has powered XML processing for two decades by wrapping the C lib
 | `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Pure-Rust XSD validator with 96.1% W3C conformance |
 | Custom LLM agent scripts | `oxml-mcp` | 5 native MCP tools for Claude, Cursor, and AI agents |
 
-## Code Comparisons
+<h2 id="code-comparisons">Code Comparisons</h2>
 
 ### 1. Document Parsing & XPath Queries
 

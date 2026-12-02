@@ -73,7 +73,7 @@ prev_label: "Livre de recettes"
 next_href: "/fr/accessibility/"
 next_label: "Accessibilité"
 toc_1: "Studio Interactif"
-toc_1_id: "studio"
+toc_1_id: "oxml-playground"
 toc_2: "Pourquoi Tester Ici ?"
 toc_2_id: "why"
 toc_3: "Garantie Architecturale"
@@ -287,7 +287,7 @@ screenshot_alt: "Le studio interactif WebAssembly oxml évaluant des requêtes X
 
 <script type="module" src="/assets/playground.js"></script>
 
-## Pourquoi Tester Ici ?
+<h2 id="why">Pourquoi Tester Ici ?</h2>
 
 1. **Exécution Sub-Milliseconde :**
    - Propulsé par `oxml-wasm 0.0.17`, le cœur du moteur d'analyse alloue des arènes contiguës générationnelles sans pause de ramasse-miettes.
@@ -296,7 +296,7 @@ screenshot_alt: "Le studio interactif WebAssembly oxml évaluant des requêtes X
 3. **Diagnostics & Scénarios d'Erreurs Réalistes :**
    - Sélectionnez une option dans le menu **« Injecter un scénario d'erreur... »** pour observer en temps réel la précision avec laquelle le parseur localise les défauts de syntaxe, balises non fermées et erreurs d'encodage.
 
-## Garantie Architecturale
+<h2 id="guarantee">Garantie Architecturale</h2>
 
 - **Zéro Donnée Transmise Hors de Votre Machine :**
   - Ouvrez DevTools &rarr; Network. Les seules requêtes sont des requêtes GET vers le même domaine pour charger les ressources statiques et le binaire WebAssembly de 219 Ko. Vos documents XML, charges utiles et requêtes ne quittent jamais le bac à sable local de votre navigateur.

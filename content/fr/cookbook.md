@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "Le livre de recettes oxml présentant des modèles en Rust pur sécurisé."
 ---
 
-## Lecture en Flux de Grands Documents
+<h2 id="streaming">Lecture en Flux de Grands Documents</h2>
 
 Lors du traitement de jeux de données XML de plusieurs gigaoctets (dumps Wikipédia, flux OpenStreetMap ou journaux de transactions financières), construire un arbre en mémoire coûte une mémoire proportionnelle au document.
 
@@ -142,7 +142,7 @@ fn process_large_dump(path: &str) -> Result<usize, Box<dyn std::error::Error>> {
 }
 ```
 
-## Protection Déni de Service
+<h2 id="security">Protection Déni de Service</h2>
 
 Les attaques par expansion d'entités XML (« Billion Laughs » et explosion quadratique) imbriquent des entités DTD pour que quelques centaines d'octets d'entrée se développent jusqu'à épuiser la mémoire de l'hôte.
 
@@ -176,7 +176,7 @@ let err = parse(attack_xml).unwrap_err();
 assert_eq!(err.kind, ErrorKind::EntityLimitExceeded);
 ```
 
-## Traversée d'Espaces de Noms
+<h2 id="namespaces">Traversée d'Espaces de Noms</h2>
 
 En XML 1.0, les éléments sans préfixe d'un document avec espace de noms appartiennent à l'espace par défaut (`xmlns="http://example.com/ns"`). Selon la spécification W3C XPath 1.0, les noms non préfixés dans une expression XPath ne correspondent **qu'aux** éléments sans espace de noms.
 

@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Règle Zéro Unsafe
+<h2 id="zero-unsafe">Règle Zéro Unsafe</h2>
 
 `oxml` applique strictement `#![forbid(unsafe_code)]` à la racine de tous les crates de l'espace de travail. Zéro exception :
 
@@ -109,7 +109,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 
 Toutes les vérifications de bornes sont garanties au niveau du compilateur.
 
-## Allocation en Arène
+<h2 id="arena">Allocation en Arène</h2>
 
 `oxml::Document` repose sur une arène de nœuds à recyclage générationnel :
 
@@ -117,7 +117,7 @@ Toutes les vérifications de bornes sont garanties au niveau du compilateur.
 - **Recyclage Générationnel :** Les suppressions incrémentent un compteur de génération, évitant toute corruption de mémoire.
 - **Localité de Cache :** Stockage contigu en mémoire maximisant l'efficacité des caches L1/L2 du processeur.
 
-## Accélération SWAR
+<h2 id="swar">Accélération SWAR</h2>
 
 Le balayage rapide de délimiteurs s'appuie sur la technique SWAR (SIMD Within A Register) par blocs de 8 octets, doublant le débit sans aucune instruction unsafe.
 

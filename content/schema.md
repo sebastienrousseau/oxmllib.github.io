@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Add `xmlschema` to your dependencies:
 
@@ -108,7 +108,7 @@ Add `xmlschema` to your dependencies:
 xmlschema = "0.0.17"
 ```
 
-## Validation Example
+<h2 id="example">Validation Example</h2>
 
 Validate XML documents against standard XSD schemas:
 
@@ -131,7 +131,7 @@ if report.is_valid() {
 }
 ```
 
-## Supported Types & Facets
+<h2 id="types">Supported Types & Facets</h2>
 
 - **Simple types:** string, integer, decimal, boolean, dateTime, date, anyURI, hexBinary, base64Binary
 - **Complex types:** sequences, choices, all groups, attribute declarations

@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Why Upgrade?
+<h2 id="why-upgrade">Why Upgrade?</h2>
 
 `roxmltree` is a widely respected read-only XML parser in the Rust community known for its strict `#![forbid(unsafe_code)]` enforcement. However, many projects eventually hit structural limitations:
 
@@ -108,7 +108,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 3. **No Schema Validation:** `roxmltree` only verifies XML well-formedness. The `oxml` ecosystem includes `xmlschema` with 96.1% W3C XSD conformance.
 4. **Beyond a Library:** `oxml` ships a CLI binary (`oxml-cli`), WebAssembly bindings (`oxml-wasm`), Language Server (`oxml-lsp`), and AI Model Context Protocol server (`oxml-mcp`).
 
-## Feature Comparison
+<h2 id="feature-comparison">Feature Comparison</h2>
 
 | Capability | `roxmltree` | `oxml` Toolkit | Advantage |
 | :--- | :---: | :---: | :--- |
@@ -121,7 +121,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 | **CLI & Shell Integration** | No | Yes | `oxml-cli` pipe processing |
 | **AI / MCP Tools** | No | Yes | 5 native tools for Claude & Cursor |
 
-## Code Migration
+<h2 id="code-migration">Code Migration</h2>
 
 ### 1. Document Parsing & Node Access
 

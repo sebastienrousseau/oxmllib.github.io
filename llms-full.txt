@@ -784,7 +784,7 @@ For throughput and latency numbers across different corpus sizes, see the dedica
 # Document: Security Architecture & Threat Model
 Canonical URL: https://oxmllib.com/security/
 
-## Memory Safety &amp; Zero-Unsafe Guarantee
+## Memory Safety & Zero-Unsafe Guarantee
 
 Historically, XML parsers implemented in C and C++ (including `libxml2`, `Expat`, and `Xerces`) have been subject to severe memory safety vulnerabilities: buffer overruns, use-after-free conditions, integer truncation, and out-of-bounds pointer arithmetic.
 
@@ -796,7 +796,7 @@ Historically, XML parsers implemented in C and C++ (including `libxml2`, `Expat`
   <li>**Zero External Dependencies:** The core parser and DOM modules depend strictly on the Rust standard library (and `core`/`alloc` under `no_std`), eliminating transitive supply-chain risks.</li>
 </ul>
 
-## XML Attack Mitigations &amp; Threat Model
+## XML Attack Mitigations & Threat Model
 
 Untrusted XML documents can be crafted maliciously to exhaust CPU, consume unbounded RAM, or exfiltrate private system files. `oxml` implements strict, deterministic defenses against standard XML attack vectors:
 
@@ -832,7 +832,7 @@ Untrusted XML documents can be crafted maliciously to exhaust CPU, consume unbou
     </tbody>
   </table>
 
-## Continuous Fuzzing &amp; Vulnerability Disclosure
+## Continuous Fuzzing & Vulnerability Disclosure
 
 ### Continuous Fuzzing Harnesses
 All parsers and XPath evaluators are subjected to continuous fuzzing using `cargo-fuzz` (backed by LLVM LibFuzzer) and `honggfuzz-rs`:

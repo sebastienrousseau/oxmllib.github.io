@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 `oxml-wasm` n'est pas publié sur npm. Construisez le paquet avec `wasm-pack` dans un clone d'[oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) et installez-le depuis le répertoire produit :
 
@@ -108,7 +108,7 @@ wasm-pack build --target web      # ou nodejs, ou bundler
 npm install ./pkg                 # le paquet généré s'appelle oxml-wasm
 ```
 
-## Utilisation JavaScript
+<h2 id="usage">Utilisation JavaScript</h2>
 
 Utilisez `oxml-wasm` dans Node.js ou les modules ES du navigateur :
 
@@ -130,6 +130,6 @@ console.log(names[0]); // Widget
 doc.free();
 ```
 
-## Mémoire et Durée de Vie
+<h2 id="memory">Mémoire et Durée de Vie</h2>
 
 Un `Document` occupe de la mémoire dans l'instance WebAssembly, pas sur le tas JavaScript. Le ramasse-miettes JavaScript ne connaît pas sa taille et ne se déclenchera pas pour lui : appelez `free()` quand vous avez fini avec un grand document.

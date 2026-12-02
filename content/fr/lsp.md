@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## Installation
+<h2 id="install">Installation</h2>
 
 Installez `oxml-lsp` depuis crates.io :
 
@@ -107,7 +107,7 @@ Installez `oxml-lsp` depuis crates.io :
 cargo install oxml-lsp --version 0.0.17 --locked
 ```
 
-## Configuration Éditeur
+<h2 id="editors">Configuration Éditeur</h2>
 
 `oxml-lsp --stdio` lance le serveur de langage sur l'entrée et la sortie standard. Sans `--stdio`, `oxml-lsp` est un linter en ligne de commande pour un fichier ou l'entrée standard.
 
@@ -125,7 +125,7 @@ vim.lsp.enable('oxml_lsp')
 
 `oxml-lsp` ne fournit aucune extension d'éditeur. Tout client LSP capable de lancer une commande serveur sur stdio peut exécuter `oxml-lsp --stdio` pour les fichiers XML.
 
-## Fonctionnalités
+<h2 id="capabilities">Fonctionnalités</h2>
 
 - **Diagnostics à la frappe :** `not-well-formed` (un par document, à la première erreur), `duplicate-id` et `empty-element`, publiés sur stdio avec synchronisation du document entier.
 - **Non implémentés :** complétion, survol, mise en forme et aller à la définition. Le serveur ne les annonce pas.

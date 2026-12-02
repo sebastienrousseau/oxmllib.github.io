@@ -99,7 +99,7 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
 ---
 
-## WCAG 2.2 AAA
+<h2 id="wcag">WCAG 2.2 AAA</h2>
 
 Le site de documentation utilise le thème **Lucid** et respecte les normes d'accessibilité les plus exigeantes :
 
@@ -107,12 +107,12 @@ Le site de documentation utilise le thème **Lucid** et respecte les normes d'ac
 - **Contraste Non-Textuel (1.4.11) :** Les bordures interactives et indicateurs de focus atteignent au moins **4.5:1**.
 - **Taille de Cible (2.5.5 AAA) :** Tous les boutons et liens respectent une zone tactile d'au moins 44x44 pixels.
 
-## Navigation Clavier
+<h2 id="keyboard">Navigation Clavier</h2>
 
 - **Lien d'évitement :** Accès direct au contenu principal dès la première tabulation.
 - **Anneau de focus visible :** Contour net de 3px sur tous les éléments actifs.
 - **Ordre logique :** Rôles sémantiques clairs (`header`, `nav`, `main`, `aside`, `footer`).
 
-## Reflux Réactif
+<h2 id="reflow">Reflux Réactif</h2>
 
 - **Affichage à 320px (1.4.10) :** Reflux complet sans défilement horizontal à 320px de largeur ou à 200% de zoom.
