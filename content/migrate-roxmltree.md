@@ -117,7 +117,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 | **XML Serialization & Formatting** | No | Yes | Indentation and empty-element controls |
 | **XPath 1.0 Engine** | No | Yes | 13 navigational axes + standard functions |
 | **W3C XML Schema (XSD)** | No | Yes | 96.1% conformance over 35,963 decided tests |
-| **Zero-Copy Streaming** | Slice borrowing | BorrowedEvent | `Reader::next_borrowed()` zero-copy slices |
+| **Streaming (no tree)** | No | Yes | `Reader::next_borrowed()` events, text borrowed where verbatim |
 | **CLI & Shell Integration** | No | Yes | `oxml-cli` pipe processing |
 | **AI / MCP Tools** | No | Yes | 5 native tools for Claude & Cursor |
 
@@ -145,7 +145,7 @@ for node in doc.descendants() {
 In `oxml`:
 
 ```rust
-use oxml::parse;
+use oxml::{parse, XPath};
 
 let text = "<library><book id='b1'>Dune</book></library>";
 let doc = parse(text)?;
@@ -158,8 +158,8 @@ assert_eq!(doc.attribute(book, "id"), Some("b1"));
 assert_eq!(doc.text(book), "Dune");
 
 // Or with XPath 1.0:
-let titles = doc.select("//book[@id='b1']/text()")?;
-assert_eq!(titles[0].to_str(&doc), "Dune");
+let titles = XPath::compile("//book[@id='b1']/text()")?;
+assert_eq!(titles.evaluate(&doc).to_str(&doc), "Dune");
 ```
 
 ### 2. Modifying Nodes and Serializing (Impossible in roxmltree)
@@ -167,35 +167,33 @@ assert_eq!(titles[0].to_str(&doc), "Dune");
 `roxmltree` cannot mutate document trees. In `oxml`:
 
 ```rust
-use oxml::{Document, parse};
+use oxml::parse;
 
 let mut doc = parse("<library/>")?;
 let root = doc.root_element().unwrap();
 
 // Create and append a new book element
-let book = doc.create_element("book");
-doc.set_attribute(book, "id", "b2");
-doc.append_child(root, book);
+let book = doc.append_element(root, None, "book")?;
+doc.set_attribute(book, None, "id", "b2")?;
 
 // Add text content
-let text = doc.create_text("Neuromancer");
-doc.append_child(book, text);
+doc.append_text(book, "Neuromancer")?;
 
-// Serialize formatted output
-let output = doc.serialize();
-assert!(output.contains("<book id=\"b2\">Neuromancer</book>"));
+// Serialise
+let output = doc.to_xml();
+assert_eq!(output, r#"<library><book id="b2">Neuromancer</book></library>"#);
 ```
 
-### 3. Zero-Copy Streaming Borrowing
+### 3. Streaming Without a Tree
 
-Both libraries support zero-allocation scanning. In `oxml`, `Reader::next_borrowed()` yields `BorrowedEvent<'a>` items that borrow string slices directly from the input buffer:
+`roxmltree` always builds a tree. In `oxml`, `Reader::next_borrowed()` yields `BorrowedEvent<'a>` items without building one; text and attribute values borrow from the input where it holds them verbatim:
 
 ```rust
 use oxml::stream::{BorrowedEvent, Reader};
 
 let mut reader = Reader::new("<items><item id='1'>Data</item></items>")?;
 while let Some(event) = reader.next_borrowed()? {
-    if let BorrowedEvent::StartElement { name, attributes } = event {
+    if let BorrowedEvent::StartElement { name, .. } = event {
         println!("Element: {}", name.local);
     }
 }

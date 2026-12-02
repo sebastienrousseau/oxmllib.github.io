@@ -117,7 +117,7 @@ screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemp
 | **Sérialisation et Formatage XML** | Non | Oui | Contrôle fin de l'indentation et des balises vides |
 | **Moteur XPath 1.0** | Non | Oui | 13 axes de navigation + fonctions standard |
 | **Conformité W3C XML Schema (XSD)** | Non | Oui | 96,1 % de réussite sur 35 963 tests tranchés |
-| **Streaming Zéro-Copie** | Emprunt de tranches | BorrowedEvent | `Reader::next_borrowed()` sans allocation |
+| **Lecture en flux (sans arbre)** | Non | Oui | Événements `Reader::next_borrowed()`, texte emprunté quand il figure tel quel |
 | **Outil en Ligne de Commande (CLI)** | Non | Oui | Traitement en flux via `oxml-cli` |
 | **Outils pour Agents IA (MCP)** | Non | Oui | 5 outils MCP pour Claude et Cursor |
 
@@ -145,7 +145,7 @@ for node in doc.descendants() {
 Avec `oxml` :
 
 ```rust
-use oxml::parse;
+use oxml::{parse, XPath};
 
 let text = "<library><book id='b1'>Dune</book></library>";
 let doc = parse(text)?;
@@ -158,8 +158,8 @@ assert_eq!(doc.attribute(book, "id"), Some("b1"));
 assert_eq!(doc.text(book), "Dune");
 
 // Ou directement avec XPath 1.0 :
-let titles = doc.select("//book[@id='b1']/text()")?;
-assert_eq!(titles[0].to_str(&doc), "Dune");
+let titles = XPath::compile("//book[@id='b1']/text()")?;
+assert_eq!(titles.evaluate(&doc).to_str(&doc), "Dune");
 ```
 
 ### 2. Modification de Nœuds et Sérialisation (Impossible avec roxmltree)
@@ -167,35 +167,33 @@ assert_eq!(titles[0].to_str(&doc), "Dune");
 `roxmltree` ne permet aucune modification. Avec `oxml` :
 
 ```rust
-use oxml::{Document, parse};
+use oxml::parse;
 
 let mut doc = parse("<library/>")?;
 let root = doc.root_element().unwrap();
 
 // Création et ajout d'un élément livre
-let book = doc.create_element("book");
-doc.set_attribute(book, "id", "b2");
-doc.append_child(root, book);
+let book = doc.append_element(root, None, "book")?;
+doc.set_attribute(book, None, "id", "b2")?;
 
 // Ajout du contenu textuel
-let text = doc.create_text("Neuromancien");
-doc.append_child(book, text);
+doc.append_text(book, "Neuromancien")?;
 
-// Sérialisation du résultat formaté
-let output = doc.serialize();
-assert!(output.contains("<book id=\"b2\">Neuromancien</book>"));
+// Sérialisation
+let output = doc.to_xml();
+assert_eq!(output, r#"<library><book id="b2">Neuromancien</book></library>"#);
 ```
 
-### 3. Emprunt en Flux Zéro-Copie
+### 3. Lecture en Flux Sans Arbre
 
-Les deux bibliothèques supportent l'analyse sans allocation. Avec `oxml`, `Reader::next_borrowed()` produit des `BorrowedEvent<'a>` empruntant directement les chaînes depuis le tampon :
+`roxmltree` construit toujours un arbre. Avec `oxml`, `Reader::next_borrowed()` produit des `BorrowedEvent<'a>` sans en construire ; le texte et les valeurs d'attributs empruntent l'entrée quand elle les contient tels quels :
 
 ```rust
 use oxml::stream::{BorrowedEvent, Reader};
 
 let mut reader = Reader::new("<items><item id='1'>Data</item></items>")?;
 while let Some(event) = reader.next_borrowed()? {
-    if let BorrowedEvent::StartElement { name, attributes } = event {
+    if let BorrowedEvent::StartElement { name, .. } = event {
         println!("Élément : {}", name.local);
     }
 }
