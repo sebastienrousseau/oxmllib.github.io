@@ -42,19 +42,18 @@ const SAMPLES = {
     <description>Zero-unsafe XML high-throughput engineering</description>
     <language>en-gb</language>
     <item>
-      <title>v0.0.13: Zero-Copy Streaming Borrowing Released</title>
-      <link>https://oxmllib.com/architecture/</link>
-      <pubDate>Mon, 05 Oct 2026 10:00:00 GMT</pubDate>
+      <title>oxml 0.0.17 Released</title>
+      <link>https://oxmllib.com/installation/</link>
+      <pubDate>Wed, 02 Dec 2026 12:37:35 GMT</pubDate>
     </item>
     <item>
-      <title>XPath 1.0 Performance: O(1) Index Predicates</title>
+      <title>XPath 1.0: Constant Position Predicates Skip Evaluation</title>
       <link>https://oxmllib.com/xpath/</link>
-      <pubDate>Sun, 04 Oct 2026 14:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>W3C XML Schema Suite Pass Rate Hits 95.2%</title>
+      <title>xmlschema 0.0.12 Passes 96.1% of Decided W3C XSD Tests</title>
       <link>https://oxmllib.com/schema/</link>
-      <pubDate>Sat, 03 Oct 2026 09:30:00 GMT</pubDate>
+      <pubDate>Sat, 31 Oct 2026 11:54:38 GMT</pubDate>
     </item>
   </channel>
 </rss>`
@@ -69,10 +68,10 @@ const SAMPLES = {
   <updated>2026-10-05T12:00:00Z</updated>
   <id>urn:uuid:60a76c80-d399-11d9-b93C-0003939e0af6</id>
   <entry>
-    <title>Zero-Copy Memory Bounded Parser</title>
+    <title>Streaming Reader with Bounded Memory</title>
     <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>
     <updated>2026-10-05T11:45:00Z</updated>
-    <summary>Constant 34 KB memory footprint across gigabyte streams.</summary>
+    <summary>Held 34,722 bytes reading both a 185 KB and a 1,929 KB document.</summary>
   </entry>
   <entry>
     <title>Native Model Context Protocol (MCP) XML Server</title>
@@ -772,7 +771,7 @@ async function bootstrap() {
       layerWf.className = 'layer-state-pass';
       layerMem.textContent = 'Arena recycled (Generational O(1))';
       layerMem.className = 'layer-state-pass';
-      layerScan.textContent = 'SWAR SIMD 8-byte chunked';
+      layerScan.textContent = 'SWAR 8-byte chunked';
       layerScan.className = 'layer-state-pass';
 
       // Evaluate XPath
