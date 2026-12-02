@@ -104,7 +104,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 Install `oxml-cli` with Cargo:
 
 ```bash
-cargo install oxml-cli --version 0.0.17 --locked
+cargo install oxml-cli --version 0.0.18 --locked
 ```
 
 Verify the installation:

@@ -42,9 +42,9 @@ const SAMPLES = {
     <description>Zero-unsafe XML high-throughput engineering</description>
     <language>en-gb</language>
     <item>
-      <title>oxml 0.0.17 Released</title>
+      <title>oxml 0.0.18 Released</title>
       <link>https://oxmllib.com/installation/</link>
-      <pubDate>Wed, 02 Dec 2026 12:37:35 GMT</pubDate>
+      <pubDate>Wed, 02 Dec 2026 21:54:11 GMT</pubDate>
     </item>
     <item>
       <title>XPath 1.0: Constant Position Predicates Skip Evaluation</title>
@@ -347,7 +347,7 @@ async function bootstrap() {
     statusEl.textContent = 'Loading oxml-wasm WebAssembly binary...';
     await loadWasmWithRetry(3);
     wasmReady = true;
-    statusEl.textContent = 'oxml-wasm 0.0.17 engine active (#![forbid(unsafe_code)])';
+    statusEl.textContent = 'oxml-wasm 0.0.18 engine active (#![forbid(unsafe_code)])';
     statusEl.className = 'status-tag status-success';
   } catch (err) {
     statusEl.textContent = 'WASM initialization failed: ' + (err.message || err);
