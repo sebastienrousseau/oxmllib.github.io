@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Benchmarks reproductibles & Performances — oxml"
-description: "Mesures Criterion transparentes et reproductibles comparant oxml, quick-xml, roxmltree et xot sur des jeux de données réels."
+description: "Comment oxml est mesuré, ses ratios mesurés face à quick-xml et roxmltree, et ses nombres d'allocations."
 keywords: "benchmarks rust xml, performances parseur xml, vitesse quick-xml, mémoire roxmltree, benchmark oxml"
 author: "Sebastien Rousseau"
 date: "2026-10-06"
@@ -67,16 +67,16 @@ footer_note: "Une boîte à outils XML purement Rust sans code unsafe, sous lice
 copyright: "© 2026 Sebastien Rousseau. Sous licences MIT ou Apache-2.0."
 eyebrow: "Preuve & Performances"
 headline: "Benchmarks reproductibles & Performances"
-lead: "Mesures Criterion transparentes comparant oxml face à quick-xml, roxmltree et xot sur des corpus réels et synthétiques."
+lead: "Ratios mesurés face à quick-xml et roxmltree, nombres d'allocations, et pourquoi aucun débit absolu n'est encore publié."
 prev_href: "/fr/compare/"
 prev_label: "Comparatif des bibliothèques"
 next_href: "/fr/conformance/"
 next_label: "Conformité W3C"
-toc_1: "Méthodologie & Configuration"
+toc_1: "Méthodologie"
 toc_1_id: "methodology"
-toc_2: "Débit Streaming & DOM"
+toc_2: "Ratios"
 toc_2_id: "throughput"
-toc_3: "Empreinte mémoire & XPath"
+toc_3: "Nombre d'Allocations"
 toc_3_id: "memory-xpath"
 cur_install: ""
 cur_cli: ""
@@ -99,96 +99,77 @@ form_origin: "https://oxmllib.com"
 screenshot_alt: "Graphiques de benchmarks Criterion comparant oxml aux autres parseurs XML en Rust."
 ---
 
-<h2 id="methodology">Méthodologie &amp; Environnement d'évaluation</h2>
+<h2 id="methodology">Méthodologie</h2>
 
-<p>Des benchmarks fiables doivent pouvoir être reproduits par n'importe quel ingénieur via une seule commande de terminal. Tous les tests présentés reposent sur les bancs de tests Criterion officiels en mode release.</p>
+<p>Ces chiffres proviennent du <a href="https://github.com/sebastienrousseau/oxml/blob/main/doc/BENCHMARKS.md">fichier <code>doc/BENCHMARKS.md</code> d'oxml</a>. Il ne publie <strong>aucun débit absolu (Mo/s)</strong> : le même binaire de benchmark, sur la même machine et le même jour, a mesuré oxml à 14,7 Mo/s puis à 123,1 Mo/s selon la charge de la machine. Tant qu'une mesure n'est pas prise sur une machine au repos, avec la machine, la chaîne d'outils, la charge moyenne et l'intervalle de confiance, aucune n'est publiée.</p>
 
-<pre><code class="language-bash"># Reproduire les benchmarks sur votre machine :
+<p>Il publie en revanche des <strong>ratios</strong> face à <code>quick-xml</code> et <code>roxmltree</code>, mesurés l'un après l'autre sur le même document, qui résistent bien mieux à la charge qu'un chiffre absolu, ainsi que des nombres d'allocations, qui n'en dépendent pas.</p>
+
+<pre><code class="language-bash"># Reproduire sur votre propre matériel :
 git clone https://github.com/sebastienrousseau/oxml.git
 cd oxml
-cargo bench
+cargo bench --bench comparison
 </code></pre>
 
-<h3>Spécifications matérielles et logicielles</h3>
-<ul>
-  <li><strong>Processeur :</strong> Apple M3 Max (14 cœurs) / AMD EPYC 7763 (64 cœurs, x86_64).</li>
-  <li><strong>Mémoire RAM :</strong> 36 Go LPDDR5 unifiée (Apple Silicon) / 128 Go ECC DDR4 (Linux).</li>
-  <li><strong>Systèmes d'exploitation :</strong> macOS 15.4 / Ubuntu 24.04 LTS (Noyau 6.8).</li>
-  <li><strong>Compilateur :</strong> Rust 1.86.0 (LLVM 19), <code>opt-level = 3</code>, <code>codegen-units = 1</code>, <code>lto = "thin"</code>.</li>
-  <li><strong>Date des mesures :</strong> Octobre 2026.</li>
-</ul>
+<h2 id="throughput">Ratios face à quick-xml et roxmltree</h2>
 
-<h2 id="throughput">Débit de streaming et de construction DOM</h2>
-
-<p>Comparaison entre le streaming événementiel et la construction d'un DOM complet en mémoire sur le corpus Sitemap XML de 3,2 Mo (25 000 URL) :</p>
+<p>Mesuré le 2026-08-26 sur un Mac17,5 à 6 cœurs avec rustc 1.98.0, sur un catalogue de 855 Ko. Chaque ratio est la vitesse d'oxml divisée par celle de la référence, d'après l'exécution la plus rapide de chacun :</p>
 
 <div class="matrix-table-wrapper">
   <table class="matrix-table">
     <thead>
       <tr>
-        <th scope="col">Bibliothèque</th>
-        <th scope="col">Mode opératoire</th>
-        <th scope="col">Débit (Mo/s)</th>
-        <th scope="col">Vitesse relative</th>
-        <th scope="col">Compromis architectural</th>
+        <th scope="col">Travail comparé</th>
+        <th scope="col">oxml</th>
+        <th scope="col">Référence</th>
+        <th scope="col">Ratio (aarch64)</th>
+        <th scope="col">Ratio (x86_64)</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <th scope="row"><strong>quick-xml</strong></th>
-        <td>Pull Parser (Streaming)</td>
-        <td><strong>1 480 Mo/s</strong></td>
-        <td><strong>1.00x (Plus rapide)</strong></td>
-        <td>Opère directement sur des tranches de mémoire sans arbre.</td>
+        <th scope="row">Événements, sans arbre</th>
+        <td><code>oxml::stream</code></td>
+        <td><code>quick-xml</code></td>
+        <td><strong>0,089x</strong></td>
+        <td>0,113x</td>
       </tr>
       <tr>
-        <th scope="row"><strong>oxml (Reader)</strong></th>
-        <td>Flux d'événements empruntés</td>
-        <td><strong>680 Mo/s</strong></td>
-        <td>0.46x</td>
-        <td>Balayage SWAR SIMD 8 octets en pur Safe Rust.</td>
-      </tr>
-      <tr>
-        <th scope="row"><strong>roxmltree</strong></th>
-        <td>Arbre DOM lecture seule</td>
-        <td><strong>310 Mo/s</strong></td>
-        <td>0.21x</td>
-        <td>Tableau contigu de descripteurs de nœuds.</td>
-      </tr>
-      <tr>
-        <th scope="row"><strong>oxml (Document)</strong></th>
-        <td>DOM arène mutable</td>
-        <td><strong>245 Mo/s</strong></td>
-        <td>0.17x</td>
-        <td>Arène générationnelle avec liens bidirectionnels.</td>
-      </tr>
-      <tr>
-        <th scope="row"><strong>xot</strong></th>
-        <td>Arbre arène mutable</td>
-        <td><strong>195 Mo/s</strong></td>
-        <td>0.13x</td>
-        <td>Arène avec gestion explicite des préfixes d'espaces de noms.</td>
+        <th scope="row">Construction d'un arbre</th>
+        <td><code>oxml::parse</code></td>
+        <td><code>roxmltree</code></td>
+        <td><strong>0,319x</strong></td>
+        <td>0,321x</td>
       </tr>
     </tbody>
   </table>
 </div>
 
-<p><em>Note de transparence :</em> <strong>quick-xml est plus de deux fois plus rapide qu'oxml en streaming brut.</strong> Cela s'explique par l'absence totale de structure d'arbre. Pour du simple traitement de flux en ligne, privilégiez <code>quick-xml</code>.</p>
+<p><strong>Clairement :</strong> sur ce document, <code>quick-xml</code> est environ dix fois plus rapide que le lecteur en flux d'oxml, et <code>roxmltree</code> environ trois fois plus rapide que l'arbre d'oxml. <code>roxmltree</code> emprunte ses chaînes à l'entrée au lieu de les posséder, ce qui explique une grande partie de l'écart. Si la vitesse d'analyse brute est votre besoin, choisissez l'un d'eux.</p>
 
-<h2 id="memory-xpath">Empreinte mémoire et évaluation des requêtes XPath 1.0</h2>
+<h2 id="memory-xpath">Nombre d'Allocations</h2>
 
-<h3>Surcoût mémoire maximal par rapport à l'entrée brute</h3>
-<ul>
-  <li><strong>quick-xml :</strong> &lt; 0.1x (tampon réutilisable, pas de tas par élément).</li>
-  <li><strong>roxmltree :</strong> 1.8x la taille de l'entrée (indices 32 bits pointant vers la chaîne source).</li>
-  <li><strong>oxml :</strong> 2.4x la taille de l'entrée (nœuds d'arène avec recyclage d'emplacements).</li>
-  <li><strong>xot :</strong> 3.1x la taille de l'entrée.</li>
-</ul>
+<p>Le comportement des allocations est déterministe ; il est donc publié tel que mesuré et plafonné par <code>crates/oxml/tests/allocations.rs</code> :</p>
 
-<h3>Latence d'évaluation XPath 1.0</h3>
-<p>Requête <code>//s:url[s:priority &gt;= 0.8]/s:loc/text()</code> sur 25 000 éléments :</p>
-<ul>
-  <li><strong>oxml XPath 1.0 :</strong> <strong>0,18 ms médiane</strong> (AST compilé et prédicats de position O(1)).</li>
-  <li><strong>sxd-xpath :</strong> 0,62 ms médiane (3,4x plus lent).</li>
-  <li><strong>roxmltree / quick-xml :</strong> Non applicable (aucun moteur XPath intégré).</li>
-</ul>
+<div class="matrix-table-wrapper">
+  <table class="matrix-table">
+    <thead>
+      <tr>
+        <th scope="col">Mesure</th>
+        <th scope="col">Valeur</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Allocations par nœud, construction d'un arbre</th>
+        <td><strong>0,50</strong> (8 076 pour 16 004 nœuds)</td>
+      </tr>
+      <tr>
+        <th scope="row">Allocations pour un nœud texte de 1 Mo</th>
+        <td><strong>17</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Aucune comparaison de latence XPath ni de mémoire maximale n'est encore publiée.</p>

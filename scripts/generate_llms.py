@@ -81,7 +81,7 @@ PAGES = [
         "url": "https://oxmllib.com/benchmarks/",
         "md_url": "https://oxmllib.com/benchmarks.md",
         "file": "benchmarks.md",
-        "desc": "Criterion streaming and DOM throughput numbers, memory overhead ratios, and XPath latency metrics on real-world datasets."
+        "desc": "Measured speed ratios against quick-xml and roxmltree, allocation counts, and why no absolute throughput figure is published yet."
     },
     {
         "title": "W3C Standards Conformance",
