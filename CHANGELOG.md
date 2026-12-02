@@ -16,10 +16,11 @@ suite ships the same version number, and this website is a member.
 ## [0.0.18] - Unreleased
 
 The site's first tagged release. Until now it was versioned only by
-its `VERSION` file (0.0.13 on the deployed `main`, 0.0.17 on the
-unreleased `feat/v0.0.14` branch) and never tagged. It joins the
-family in lockstep at the family's current version, 0.0.18, so the
-changes below run from the last deployed `main` (1843a3e).
+its `VERSION` file and never tagged: 0.0.13 (1843a3e), then 0.0.17,
+deployed on 2026-12-02 from pull request #2 without a tag. It joins
+the family in lockstep at the family's current version, 0.0.18. With
+no earlier release to compare against, the changes below run from
+0.0.13 and include the untagged 0.0.17 work.
 
 ### Changed
 
@@ -27,9 +28,10 @@ changes below run from the last deployed `main` (1843a3e).
   the JSON-LD version, the playground and `VERSION`, in English and
   French. The snippet crate in `examples/` builds against oxml
   0.0.18.
-- **The playground runs oxml-wasm 0.0.18.** The deployed
-  `oxml_wasm_bg.wasm` had been built from oxml 0.0.9; it is rebuilt
-  from the oxml-wasm v0.0.18 tag with `wasm-pack build --target web
+- **The playground runs oxml-wasm 0.0.18.** At 0.0.13 its
+  `oxml_wasm_bg.wasm` had been built from oxml 0.0.9, and 0.0.17
+  rebuilt it from oxml-wasm 0.0.17; it is now rebuilt from the
+  oxml-wasm v0.0.18 tag with `wasm-pack build --target web
   --release`, and two builds give the same SHA-256.
 - **Built with ssg 0.0.77**, the latest release, in CI and the
   README, replacing 0.0.63.
