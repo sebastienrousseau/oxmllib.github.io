@@ -128,7 +128,7 @@ L'écosystème `oxml` est articulé en crates découplés partageant le même c�
 <figure class="diagram-card">
   <svg viewBox="0 0 800 400" width="800" height="400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-diag1-fr-title arch-diag1-fr-desc">
     <title id="arch-diag1-fr-title">Diagramme d'Architecture de l'Écosystème oxml</title>
-    <desc id="arch-diag1-fr-desc">Diagramme illustrant le moteur central oxml (Analyseur, DOM, XPath 1.0) se ramifiant en six crates d'intégrations et outils : oxml-cli, oxml-wasm, oxml-mcp, oxml-lsp, oxml-json et xmlschema.</desc>
+    <desc id="arch-diag1-fr-desc">Diagramme illustrant le moteur central oxml (Analyseur, DOM, XPath 1.0) se ramifiant en cinq crates d'intégrations et outils : oxml-cli, oxml-wasm, oxml-mcp, oxml-lsp et xmlschema ; oxml-json, une valeur et un analyseur JSON sans dépendance, sert oxml-lsp.</desc>
     <defs>
       <marker id="arrow-fr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-soft)" />
@@ -169,7 +169,7 @@ L'écosystème `oxml` est articulé en crates découplés partageant le même c�
     <text x="150" y="338" font-family="var(--sans)" font-size="12" fill="var(--ink-soft)" text-anchor="middle">Serveur de Langage IDE</text>
     <rect x="290" y="295" width="220" height="60" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1" />
     <text x="400" y="318" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">oxml-json</text>
-    <text x="400" y="338" font-family="var(--sans)" font-size="12" fill="var(--ink-soft)" text-anchor="middle">Convertisseur JSON</text>
+    <text x="400" y="338" font-family="var(--sans)" font-size="12" fill="var(--ink-soft)" text-anchor="middle">Valeur et analyseur JSON-RPC</text>
     <rect x="540" y="295" width="220" height="60" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="1" />
     <text x="650" y="318" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">xmlschema</text>
     <text x="650" y="338" font-family="var(--sans)" font-size="12" fill="var(--ink-soft)" text-anchor="middle">Validation XSD W3C</text>
@@ -184,14 +184,14 @@ L'écosystème `oxml` est articulé en crates découplés partageant le même c�
     WASM["oxml-wasm&lt;br/&gt;(WebAssembly Navigateur)"]
     MCP["oxml-mcp&lt;br/&gt;(JSON-RPC Agents IA)"]
     LSP["oxml-lsp&lt;br/&gt;(Serveur de Langage IDE)"]
-    JSON["oxml-json&lt;br/&gt;(Convertisseur JSON)"]
+    JSON["oxml-json&lt;br/&gt;(Valeur et analyseur JSON-RPC)"]
     XSD["xmlschema&lt;br/&gt;(Validation XSD W3C)"]
   end
   OXML --&gt; CLI
   OXML --&gt; WASM
   OXML --&gt; MCP
   OXML --&gt; LSP
-  OXML --&gt; JSON
+  JSON --&gt; LSP
   OXML --&gt; XSD</code></pre></details>
 </figure>
 
