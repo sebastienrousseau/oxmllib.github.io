@@ -118,7 +118,7 @@ Python's `lxml` has powered XML processing for two decades by wrapping the C lib
 | `XPath(expr)(tree)` | `oxml::XPath::compile(expr)?` | Precompiled expression reuse across threads |
 | `etree.iterparse(...)` | `reader.next_borrowed()` | Zero-copy `&str` borrowing directly from buffer |
 | `etree.tostring(el)` | `oxml::format_xml(doc, ...)` | Indentation, minification, and empty element style control |
-| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Pure-Rust XSD validator with 95.2% W3C conformance |
+| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Pure-Rust XSD validator with 96.1% W3C conformance |
 | Custom LLM agent scripts | `oxml-mcp` | 5 native MCP tools for Claude, Cursor, and AI agents |
 
 ## Code Comparisons

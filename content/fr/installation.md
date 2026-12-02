@@ -120,14 +120,13 @@ cargo add oxml
 
 Personnalisez le comportement d'exécution avec les fonctionnalités optionnelles :
 
-| Fonctionnalité | Description | Dépendances |
-| :
---- | :
---- | :
---- |
-| `async` | Lecteur de flux non-bloquant pour `tokio::io::AsyncBufRead` | `tokio` |
-| `tracing` | Spans de diagnostic OpenTelemetry et Tokio | `tracing` |
-| `serde` | Sérialisation et désérialisation intégrées | `serde` |
+| Fonctionnalité | Par défaut | Description | Dépendances |
+| :--- | :--- | :--- | :--- |
+| `std` | oui | Intégration à la bibliothèque standard, dont `std::error::Error` | aucune |
+| `xpath` | oui | Le moteur XPath 1.0 ; désactivez les fonctionnalités par défaut pour seulement analyser | aucune |
+| `libm` | non | Fonctions flottantes pour `xpath` sans `std` | `libm` |
+| `async` | non | Lecteur de flux non bloquant pour `tokio::io::AsyncBufRead` ; implique `std` | `tokio` |
+| `tracing` | non | Spans `tracing` autour de l'analyse, de l'évaluation, de la sérialisation et du flux | `tracing` |
 
 Activez les fonctionnalités souhaitées dans votre manifeste :
 
@@ -140,7 +139,7 @@ oxml = { version = "0.0.17", features = ["async", "tracing"] }
 
 Installez les outils spécialisés de l'écosystème synchronisé `oxml` :
 
-- **Outil en ligne de commande :** `cargo install oxml-cli`
-- **Module WebAssembly :** `npm install @oxml/wasm`
-- **Serveur MCP pour agents IA :** `cargo install oxml-mcp`
+- **Outil en ligne de commande :** `cargo install oxml-cli --version 0.0.17 --locked`
+- **Module WebAssembly :** construit avec `wasm-pack` depuis le dépôt [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) (non publié sur npm)
+- **Serveur MCP pour agents IA :** `cargo install oxml-mcp --version 0.0.17 --locked`
 - **Validateur de Schéma XML :** `cargo add xmlschema`

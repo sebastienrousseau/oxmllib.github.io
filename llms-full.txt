@@ -29,14 +29,13 @@ cargo add oxml
 
 Customize the runtime behavior and dependencies with optional feature flags:
 
-| Feature | Description | Extra Dependencies |
-| :
---- | :
---- | :
---- |
-| `async` | Non-blocking streaming reader for `tokio::io::AsyncBufRead` | `tokio` |
-| `tracing` | OpenTelemetry and Tokio diagnostic instrumentation spans | `tracing` |
-| `serde` | Serialisation and deserialisation integration | `serde` |
+| Feature | Default | Description | Extra Dependencies |
+| :--- | :--- | :--- | :--- |
+| `std` | yes | Standard library integration, including `std::error::Error` | none |
+| `xpath` | yes | The XPath 1.0 engine; turn off default features if you only parse | none |
+| `libm` | no | Floating-point functions for `xpath` without `std` | `libm` |
+| `async` | no | Non-blocking streaming reader for `tokio::io::AsyncBufRead`; implies `std` | `tokio` |
+| `tracing` | no | `tracing` spans around parsing, evaluation, serialisation and streaming | `tracing` |
 
 Enable features in your manifest:
 
@@ -49,9 +48,9 @@ oxml = { version = "0.0.17", features = ["async", "tracing"] }
 
 Install additional specialized tools from the synchronized `oxml` ecosystem:
 
-- **Command-line tool:** `cargo install oxml-cli`
-- **WebAssembly bundle:** `npm install @oxml/wasm`
-- **Model Context Protocol server:** `cargo install oxml-mcp`
+- **Command-line tool:** `cargo install oxml-cli --version 0.0.17 --locked`
+- **WebAssembly bundle:** built with `wasm-pack` from the [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) repository (not published to npm)
+- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.17 --locked`
 - **XML Schema validator:** `cargo add xmlschema`
 
 ================================================================================
@@ -84,17 +83,17 @@ Built-in support for all core XPath 1.0 function libraries:
 Evaluate queries easily from Rust code:
 
 ```rust
-use oxml::{Document, Value};
+use oxml::{parse, XPath};
 
 let xml = r#"<store><book price="20"/><book price="40"/></store>"#;
-let doc = Document::parse(xml)?;
+let doc = parse(xml)?;
 
 // Select nodes
-let books = doc.select("//book[@price > 25]")?;
-assert_eq!(books.len(), 1);
+let books = XPath::compile("//book[@price > 25]")?.evaluate(&doc);
+assert_eq!(books.nodes().map(<[_]>::len), Some(1));
 
 // Evaluate numerical expressions
-let total: f64 = doc.eval_number("sum(//book/@price)")?;
+let total = XPath::compile("sum(//book/@price)")?.evaluate(&doc).to_number(&doc);
 assert_eq!(total, 60.0);
 ```
 
@@ -148,7 +147,7 @@ if report.is_valid() {
 - **Restriction facets:** minInclusive, maxInclusive, minExclusive, maxExclusive, length, minLength, maxLength, pattern (regex engine), enumeration
 - **Value-space comparisons:** enumerations compare in the datatype value space (e.g. `true` and `1`, numeric formatting, case-insensitive `hexBinary`)
 - **Binary length validation:** octet-based length validation for `xs:hexBinary` and `xs:base64Binary`
-- **W3C Conformance:** **95.2% pass rate** over 35,942 decided tests (34,226 pass, 0 panics) across the 39,420-test W3C XSD test suite.
+- **W3C Conformance:** **96.1% pass rate** over 35,963 decided tests (34,564 pass, 0 panics) across the 39,420-test W3C XSD test suite.
 
 ================================================================================
 
@@ -161,7 +160,7 @@ Canonical URL: https://oxmllib.com/cli/
 Install `oxml-cli` with Cargo:
 
 ```bash
-cargo install oxml-cli
+cargo install oxml-cli --version 0.0.17 --locked
 ```
 
 Verify the installation:
@@ -181,8 +180,8 @@ oxml query '//book[@available="true"]/title' catalog.xml
 # Count elements matching a pattern
 oxml query --count '//item' feed.xml
 
-# Output results as structured JSON
-oxml query --json '//record' data.xml
+# Print the text of each match rather than a summary
+oxml query -t '//record' data.xml
 ```
 
 ## Piping & CI
@@ -207,11 +206,11 @@ Canonical URL: https://oxmllib.com/mcp/
 
 `oxml-mcp` exposes five high-level, structured tools to LLMs:
 
-- **`xml_check`**: Fast syntax and well-formedness diagnostics without building an in-memory tree.
-- **`xml_format`**: Format, indent (customizable spaces), or minify XML with empty-element style controls (`self-closing`, `spaced`, `expanded`).
-- **`xml_inspect`**: Structural inspection returning root name, depth, element frequencies, and declared namespaces.
-- **`xml_query`**: Evaluate XPath 1.0 expressions and return matching string values or counts.
-- **`xml_validate`**: Validate documents against W3C XML Schema (XSD) definitions with exact line and column diagnostics.
+- **`xml_check`**: Report whether a document is well-formed, with a line and column if it is not.
+- **`xml_format`**: Format with configurable indentation (spaces) and empty-element style (`self-closing`, `spaced`, `expanded`), or minify.
+- **`xml_inspect`**: Summarise a document's shape: root element, maximum depth, every element name with its count, and the namespaces it uses.
+- **`xml_query`**: Evaluate an XPath 1.0 expression, with optional namespace bindings, and return the matching values, or the number, string or boolean it computes.
+- **`xml_validate`**: Validate against an XML Schema (XSD), returning every violation with the path to the element it concerns.
 
 ## Configuration
 
@@ -230,11 +229,17 @@ Add `oxml-mcp` to your `claude_desktop_config.json`:
 
 ## Transports
 
-`oxml-mcp` supports multiple production transport protocols:
+`oxml-mcp` serves MCP `2026-07-28` (stateless, with `server/discover`) and `2025-11-25`, and older revisions back to `2024-11-05` on request, over three transports:
 
-1. **Standard I/O (`stdio`):** Default for local subprocess invocation in desktop clients.
-2. **Server-Sent Events (`sse`):** HTTP streaming for remote agent clusters and web clients.
-3. **Streamable WebSockets:** Low-latency bidirectional RPC communication.
+1. **Standard I/O (`stdio`):** the default (`oxml-mcp`), for clients that start the server as a subprocess.
+2. **Streamable HTTP:** `oxml-mcp --transport streamable-http --host 127.0.0.1 --port 8000`, served at `/mcp`.
+3. **HTTP+SSE:** `oxml-mcp --transport sse --port 8001`, the `2024-11-05` transport, deprecated by the specification and kept for hosts that still expect it.
+
+The HTTP transports bind the loopback interface unless `--host` says otherwise, and they do not authenticate.
+
+## Conformance
+
+Every change to `oxml-mcp` is checked against MCP `2026-07-28` by [passmcp](https://github.com/sebastienrousseau/passmcp) in CI, over stdio and streamable HTTP.
 
 ================================================================================
 
@@ -244,10 +249,11 @@ Canonical URL: https://oxmllib.com/wasm/
 
 ## Installation
 
-Install via npm or yarn:
+`oxml-wasm` is not published to npm. Build the package with `wasm-pack` in a clone of [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) and install it from the directory that produces:
 
 ```bash
-npm install @oxml/wasm
+wasm-pack build --target web      # or nodejs, or bundler
+npm install ./pkg                 # the generated package is named oxml-wasm
 ```
 
 ## JavaScript Usage
@@ -255,7 +261,9 @@ npm install @oxml/wasm
 Use `oxml-wasm` in Node.js or browser ES modules:
 
 ```javascript
-import { Document } from '@oxml/wasm';
+import init, { parse } from 'oxml-wasm';
+
+await init();
 
 const xml = `
   <catalog>
@@ -264,14 +272,15 @@ const xml = `
   </catalog>
 `;
 
-const doc = Document.parse(xml);
-const results = doc.select("//product[price < 25]/name");
-console.log(results[0].textContent); // Widget
+const doc = parse(xml);
+const names = doc.queryText("//product[price < 25]/name");
+console.log(names[0]); // Widget
+doc.free();
 ```
 
 ## Memory Benefits
 
-Unlike the native browser `DOMParser`, which leaves cyclic references in the garbage collector and consumes unbounded memory on long-lived pages, `oxml-wasm` operates on a deterministic linear memory buffer with explicit, instant deallocation.
+Unlike the native browser `DOMParser`, which leaves cyclic references in the garbage collector and consumes unbounded memory on long-lived pages, `oxml-wasm` operates on a deterministic linear memory buffer that you release explicitly with `free()`.
 
 ================================================================================
 
@@ -284,7 +293,7 @@ Canonical URL: https://oxmllib.com/lsp/
 Install `oxml-lsp` from crates.io:
 
 ```bash
-cargo install oxml-lsp
+cargo install oxml-lsp --version 0.0.17 --locked
 ```
 
 ## Editor Configuration
@@ -306,9 +315,8 @@ Add `oxml-lsp` as the language server binary for XML mode in settings.
 
 ## Capabilities
 
-- **Diagnostics as you type:** Catch unclosed tags, attribute duplicates, and mismatched quotes instantly.
-- **Hover information:** View element documentation and attribute types directly under your cursor.
-- **Formatting on save:** Deterministic, whitespace-preserving reformatting.
+- **Diagnostics as you type:** `not-well-formed` (one per document, at the first error), `duplicate-id` and `empty-element`, published over stdio with full-document sync.
+- **Not implemented:** completion, hover, formatting and go-to-definition. The server does not advertise them.
 
 ================================================================================
 
@@ -543,7 +551,7 @@ Every XML library makes deliberate trade-offs between memory footprint, mutation
       </tr>
       <tr>
         <th scope="row">XML Schema (XSD)</th>
-        <td class="matrix-badge-pass">Partial (95.2% W3C)</td>
+        <td class="matrix-badge-pass">Partial (96.1% W3C)</td>
         <td class="matrix-badge-fail">None</td>
         <td class="matrix-badge-fail">None</td>
         <td class="matrix-badge-fail">None</td>
@@ -551,7 +559,7 @@ Every XML library makes deliberate trade-offs between memory footprint, mutation
       </tr>
       <tr>
         <th scope="row">WebAssembly</th>
-        <td class="matrix-badge-pass">Native (&lt;220 KB)</td>
+        <td class="matrix-badge-pass">Native (&lt;270 KB)</td>
         <td>Supported (Reader)</td>
         <td>Supported (Read-Only)</td>
         <td>Supported (Tree)</td>
@@ -791,17 +799,17 @@ Canonical URL: https://oxmllib.com/conformance/
       </tr>
       <tr>
         <th scope="row">Decided Test Cases</th>
-        <td>35,942 tests</td>
+        <td>35,963 tests</td>
         <td class="matrix-badge-pass">Evaluated under release mode</td>
       </tr>
       <tr>
         <th scope="row">Passing Test Cases</th>
-        <td>34,226 passed</td>
-        <td class="matrix-badge-pass">**95.2% pass rate**</td>
+        <td>34,564 passed</td>
+        <td class="matrix-badge-pass">**96.1% pass rate**</td>
       </tr>
       <tr>
         <th scope="row">Failing Test Cases</th>
-        <td>1,716 failed</td>
+        <td>1,399 failed</td>
         <td>Cataloged in baseline ratchet</td>
       </tr>
       <tr>
@@ -1061,7 +1069,7 @@ Python's `lxml` has powered XML processing for two decades by wrapping the C lib
 | `XPath(expr)(tree)` | `oxml::XPath::compile(expr)?` | Precompiled expression reuse across threads |
 | `etree.iterparse(...)` | `reader.next_borrowed()` | Zero-copy `&str` borrowing directly from buffer |
 | `etree.tostring(el)` | `oxml::format_xml(doc, ...)` | Indentation, minification, and empty element style control |
-| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Pure-Rust XSD validator with 95.2% W3C conformance |
+| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Pure-Rust XSD validator with 96.1% W3C conformance |
 | Custom LLM agent scripts | `oxml-mcp` | 5 native MCP tools for Claude, Cursor, and AI agents |
 
 ## Code Comparisons
@@ -1170,7 +1178,7 @@ Canonical URL: https://oxmllib.com/migrate-roxmltree/
 
 1. **Read-Only Wall:** `roxmltree` cannot modify nodes, insert children, update attributes, or serialize XML. `oxml` provides a mutable generational arena DOM.
 2. **Missing XPath 1.0:** `roxmltree` requires manual recursive tree-walking functions. `oxml` includes a complete, compliant XPath 1.0 engine with standard functions and $O(1)$ integer predicate optimization.
-3. **No Schema Validation:** `roxmltree` only verifies XML well-formedness. The `oxml` ecosystem includes `xmlschema` with 95.2% W3C XSD conformance.
+3. **No Schema Validation:** `roxmltree` only verifies XML well-formedness. The `oxml` ecosystem includes `xmlschema` with 96.1% W3C XSD conformance.
 4. **Beyond a Library:** `oxml` ships a CLI binary (`oxml-cli`), WebAssembly bindings (`oxml-wasm`), Language Server (`oxml-lsp`), and AI Model Context Protocol server (`oxml-mcp`).
 
 ## Feature Comparison
@@ -1181,7 +1189,7 @@ Canonical URL: https://oxmllib.com/migrate-roxmltree/
 | **DOM Tree Mutation** | No (Read-only) | Yes | Generational slot recycling arena |
 | **XML Serialization & Formatting** | No | Yes | Indentation and empty-element controls |
 | **XPath 1.0 Engine** | No | Yes | 13 navigational axes + standard functions |
-| **W3C XML Schema (XSD)** | No | Yes | 95.2% conformance over 35,942 tests |
+| **W3C XML Schema (XSD)** | No | Yes | 96.1% conformance over 35,963 decided tests |
 | **Zero-Copy Streaming** | Slice borrowing | BorrowedEvent | `Reader::next_borrowed()` zero-copy slices |
 | **CLI & Shell Integration** | No | Yes | `oxml-cli` pipe processing |
 | **AI / MCP Tools** | No | Yes | 5 native tools for Claude & Cursor |

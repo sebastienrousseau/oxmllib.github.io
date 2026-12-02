@@ -101,10 +101,11 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 
 ## Installation
 
-Install via npm or yarn:
+`oxml-wasm` is not published to npm. Build the package with `wasm-pack` in a clone of [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) and install it from the directory that produces:
 
 ```bash
-npm install @oxml/wasm
+wasm-pack build --target web      # or nodejs, or bundler
+npm install ./pkg                 # the generated package is named oxml-wasm
 ```
 
 ## JavaScript Usage
@@ -112,7 +113,9 @@ npm install @oxml/wasm
 Use `oxml-wasm` in Node.js or browser ES modules:
 
 ```javascript
-import { Document } from '@oxml/wasm';
+import init, { parse } from 'oxml-wasm';
+
+await init();
 
 const xml = `
   <catalog>
@@ -121,11 +124,12 @@ const xml = `
   </catalog>
 `;
 
-const doc = Document.parse(xml);
-const results = doc.select("//product[price < 25]/name");
-console.log(results[0].textContent); // Widget
+const doc = parse(xml);
+const names = doc.queryText("//product[price < 25]/name");
+console.log(names[0]); // Widget
+doc.free();
 ```
 
 ## Memory Benefits
 
-Unlike the native browser `DOMParser`, which leaves cyclic references in the garbage collector and consumes unbounded memory on long-lived pages, `oxml-wasm` operates on a deterministic linear memory buffer with explicit, instant deallocation.
+Unlike the native browser `DOMParser`, which leaves cyclic references in the garbage collector and consumes unbounded memory on long-lived pages, `oxml-wasm` operates on a deterministic linear memory buffer that you release explicitly with `free()`.

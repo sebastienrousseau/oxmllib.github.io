@@ -120,14 +120,13 @@ cargo add oxml
 
 Customize the runtime behavior and dependencies with optional feature flags:
 
-| Feature | Description | Extra Dependencies |
-| :
---- | :
---- | :
---- |
-| `async` | Non-blocking streaming reader for `tokio::io::AsyncBufRead` | `tokio` |
-| `tracing` | OpenTelemetry and Tokio diagnostic instrumentation spans | `tracing` |
-| `serde` | Serialisation and deserialisation integration | `serde` |
+| Feature | Default | Description | Extra Dependencies |
+| :--- | :--- | :--- | :--- |
+| `std` | yes | Standard library integration, including `std::error::Error` | none |
+| `xpath` | yes | The XPath 1.0 engine; turn off default features if you only parse | none |
+| `libm` | no | Floating-point functions for `xpath` without `std` | `libm` |
+| `async` | no | Non-blocking streaming reader for `tokio::io::AsyncBufRead`; implies `std` | `tokio` |
+| `tracing` | no | `tracing` spans around parsing, evaluation, serialisation and streaming | `tracing` |
 
 Enable features in your manifest:
 
@@ -140,7 +139,7 @@ oxml = { version = "0.0.17", features = ["async", "tracing"] }
 
 Install additional specialized tools from the synchronized `oxml` ecosystem:
 
-- **Command-line tool:** `cargo install oxml-cli`
-- **WebAssembly bundle:** `npm install @oxml/wasm`
-- **Model Context Protocol server:** `cargo install oxml-mcp`
+- **Command-line tool:** `cargo install oxml-cli --version 0.0.17 --locked`
+- **WebAssembly bundle:** built with `wasm-pack` from the [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) repository (not published to npm)
+- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.17 --locked`
 - **XML Schema validator:** `cargo add xmlschema`

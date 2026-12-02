@@ -105,7 +105,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 
 1. **Read-Only Wall:** `roxmltree` cannot modify nodes, insert children, update attributes, or serialize XML. `oxml` provides a mutable generational arena DOM.
 2. **Missing XPath 1.0:** `roxmltree` requires manual recursive tree-walking functions. `oxml` includes a complete, compliant XPath 1.0 engine with standard functions and $O(1)$ integer predicate optimization.
-3. **No Schema Validation:** `roxmltree` only verifies XML well-formedness. The `oxml` ecosystem includes `xmlschema` with 95.2% W3C XSD conformance.
+3. **No Schema Validation:** `roxmltree` only verifies XML well-formedness. The `oxml` ecosystem includes `xmlschema` with 96.1% W3C XSD conformance.
 4. **Beyond a Library:** `oxml` ships a CLI binary (`oxml-cli`), WebAssembly bindings (`oxml-wasm`), Language Server (`oxml-lsp`), and AI Model Context Protocol server (`oxml-mcp`).
 
 ## Feature Comparison
@@ -116,7 +116,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 | **DOM Tree Mutation** | No (Read-only) | Yes | Generational slot recycling arena |
 | **XML Serialization & Formatting** | No | Yes | Indentation and empty-element controls |
 | **XPath 1.0 Engine** | No | Yes | 13 navigational axes + standard functions |
-| **W3C XML Schema (XSD)** | No | Yes | 95.2% conformance over 35,942 tests |
+| **W3C XML Schema (XSD)** | No | Yes | 96.1% conformance over 35,963 decided tests |
 | **Zero-Copy Streaming** | Slice borrowing | BorrowedEvent | `Reader::next_borrowed()` zero-copy slices |
 | **CLI & Shell Integration** | No | Yes | `oxml-cli` pipe processing |
 | **AI / MCP Tools** | No | Yes | 5 native tools for Claude & Cursor |

@@ -36,11 +36,11 @@ The website hosts in-depth documentation for all seven crates and tools in the `
 | Section | Topic | Description |
 | :--- | :--- | :--- |
 | [`/installation/`](https://oxmllib.com/installation/) | **Installation & Quick Start** | Cargo manifest setup, feature flags, and binary installation |
-| [`/cli/`](https://oxmllib.com/cli/) | **`oxml-cli`** | Streaming XPath extraction, formatting, linting, and batch processing |
+| [`/cli/`](https://oxmllib.com/cli/) | **`oxml-cli`** | XPath queries, XSD validation, well-formedness checks, and document summaries |
 | [`/xpath/`](https://oxmllib.com/xpath/) | **XPath 1.0 Engine** | 13 axis steps, predicates, standard functions, and variable binding |
 | [`/mcp/`](https://oxmllib.com/mcp/) | **`oxml-mcp`** | Model Context Protocol server enabling LLMs to query XML documents |
 | [`/wasm/`](https://oxmllib.com/wasm/) | **`oxml-wasm`** | Browser and Edge runtime WebAssembly bindings with TypeScript types |
-| [`/lsp/`](https://oxmllib.com/lsp/) | **`oxml-lsp`** | Language Server Protocol daemon for editor diagnostics and hover docs |
+| [`/lsp/`](https://oxmllib.com/lsp/) | **`oxml-lsp`** | Language Server Protocol server for editor diagnostics |
 | [`/schema/`](https://oxmllib.com/schema/) | **`xmlschema`** | W3C XML Schema (XSD 1.0) structural validator in pure safe Rust |
 | [`/architecture/`](https://oxmllib.com/architecture/) | **Architecture** | Generational arena DOM, SWAR chunked scanning, zero unsafe code |
 | [`/conformance/`](https://oxmllib.com/conformance/) | **Conformance** | W3C XML recommendation test suite compliance and benchmarks |

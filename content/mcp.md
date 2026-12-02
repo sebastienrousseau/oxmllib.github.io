@@ -103,11 +103,11 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 
 `oxml-mcp` exposes five high-level, structured tools to LLMs:
 
-- **`xml_check`**: Fast syntax and well-formedness diagnostics without building an in-memory tree.
-- **`xml_format`**: Format, indent (customizable spaces), or minify XML with empty-element style controls (`self-closing`, `spaced`, `expanded`).
-- **`xml_inspect`**: Structural inspection returning root name, depth, element frequencies, and declared namespaces.
-- **`xml_query`**: Evaluate XPath 1.0 expressions and return matching string values or counts.
-- **`xml_validate`**: Validate documents against W3C XML Schema (XSD) definitions with exact line and column diagnostics.
+- **`xml_check`**: Report whether a document is well-formed, with a line and column if it is not.
+- **`xml_format`**: Format with configurable indentation (spaces) and empty-element style (`self-closing`, `spaced`, `expanded`), or minify.
+- **`xml_inspect`**: Summarise a document's shape: root element, maximum depth, every element name with its count, and the namespaces it uses.
+- **`xml_query`**: Evaluate an XPath 1.0 expression, with optional namespace bindings, and return the matching values, or the number, string or boolean it computes.
+- **`xml_validate`**: Validate against an XML Schema (XSD), returning every violation with the path to the element it concerns.
 
 ## Configuration
 
@@ -126,8 +126,14 @@ Add `oxml-mcp` to your `claude_desktop_config.json`:
 
 ## Transports
 
-`oxml-mcp` supports multiple production transport protocols:
+`oxml-mcp` serves MCP `2026-07-28` (stateless, with `server/discover`) and `2025-11-25`, and older revisions back to `2024-11-05` on request, over three transports:
 
-1. **Standard I/O (`stdio`):** Default for local subprocess invocation in desktop clients.
-2. **Server-Sent Events (`sse`):** HTTP streaming for remote agent clusters and web clients.
-3. **Streamable WebSockets:** Low-latency bidirectional RPC communication.
+1. **Standard I/O (`stdio`):** the default (`oxml-mcp`), for clients that start the server as a subprocess.
+2. **Streamable HTTP:** `oxml-mcp --transport streamable-http --host 127.0.0.1 --port 8000`, served at `/mcp`.
+3. **HTTP+SSE:** `oxml-mcp --transport sse --port 8001`, the `2024-11-05` transport, deprecated by the specification and kept for hosts that still expect it.
+
+The HTTP transports bind the loopback interface unless `--host` says otherwise, and they do not authenticate.
+
+## Conformance
+
+Every change to `oxml-mcp` is checked against MCP `2026-07-28` by [passmcp](https://github.com/sebastienrousseau/passmcp) in CI, over stdio and streamable HTTP.

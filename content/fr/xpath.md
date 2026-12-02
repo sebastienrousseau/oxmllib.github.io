@@ -123,15 +123,15 @@ Support complet des bibliothèques de fonctions XPath 1.0 :
 Évaluez des requêtes directement en Rust :
 
 ```rust
-use oxml::{Document, Value};
+use oxml::{parse, XPath};
 
 let xml = r#"<store><book price="20"/><book price="40"/></store>"#;
-let doc = Document::parse(xml)?;
+let doc = parse(xml)?;
 
-let books = doc.select("//book[@price > 25]")?;
-assert_eq!(books.len(), 1);
+let books = XPath::compile("//book[@price > 25]")?.evaluate(&doc);
+assert_eq!(books.nodes().map(<[_]>::len), Some(1));
 
-let total: f64 = doc.eval_number("sum(//book/@price)")?;
+let total = XPath::compile("sum(//book/@price)")?.evaluate(&doc).to_number(&doc);
 assert_eq!(total, 60.0);
 ```
 

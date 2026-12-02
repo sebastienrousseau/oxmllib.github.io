@@ -118,7 +118,7 @@ En Python, `lxml` a longtemps dominé en encapsulant les bibliothèques C `libxm
 | `XPath(expr)(tree)` | `oxml::XPath::compile(expr)?` | Expression précompilée partageable entre threads |
 | `etree.iterparse(...)` | `reader.next_borrowed()` | Emprunt `&str` zéro-copie sans allocation sur le tas |
 | `etree.tostring(el)` | `oxml::format_xml(doc, ...)` | Indentation, minification et balises vides personnalisables |
-| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Validateur XSD en Rust pur (95,2 % conformité W3C) |
+| `etree.XMLSchema(xsd).validate(doc)` | `xmlschema::validate(&doc, &schema)` | Validateur XSD en Rust pur (96,1 % conformité W3C) |
 | Scripts d'agents LLM sur mesure | `oxml-mcp` | 5 outils MCP natifs pour Claude, Cursor et agents IA |
 
 ## Comparaisons de Code

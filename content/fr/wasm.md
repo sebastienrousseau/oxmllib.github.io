@@ -101,10 +101,11 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 
 ## Installation
 
-Installez via npm ou yarn :
+`oxml-wasm` n'est pas publié sur npm. Construisez le paquet avec `wasm-pack` dans un clone d'[oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) et installez-le depuis le répertoire produit :
 
 ```bash
-npm install @oxml/wasm
+wasm-pack build --target web      # ou nodejs, ou bundler
+npm install ./pkg                 # le paquet généré s'appelle oxml-wasm
 ```
 
 ## Utilisation JavaScript
@@ -112,7 +113,9 @@ npm install @oxml/wasm
 Utilisez `oxml-wasm` dans Node.js ou les modules ES du navigateur :
 
 ```javascript
-import { Document } from '@oxml/wasm';
+import init, { parse } from 'oxml-wasm';
+
+await init();
 
 const xml = `
   <catalog>
@@ -121,11 +124,12 @@ const xml = `
   </catalog>
 `;
 
-const doc = Document.parse(xml);
-const results = doc.select("//product[price < 25]/name");
-console.log(results[0].textContent); // Widget
+const doc = parse(xml);
+const names = doc.queryText("//product[price < 25]/name");
+console.log(names[0]); // Widget
+doc.free();
 ```
 
 ## Avantages Mémoire
 
-Contrairement au `DOMParser` natif du navigateur, qui peut générer des cycles de références complexes, `oxml-wasm` fonctionne dans un tampon mémoire linéaire déterministe avec désallocation immédiate.
+Contrairement au `DOMParser` natif du navigateur, qui peut générer des cycles de références complexes, `oxml-wasm` fonctionne dans un tampon mémoire linéaire déterministe que vous libérez explicitement avec `free()`.

@@ -150,7 +150,7 @@ screenshot_alt: "Tableau comparatif technique entre oxml et les autres crates Ru
       </tr>
       <tr>
         <th scope="row">Schéma XML (XSD)</th>
-        <td class="matrix-badge-pass">Partiel (95.2% W3C)</td>
+        <td class="matrix-badge-pass">Partiel (96,1 % W3C)</td>
         <td class="matrix-badge-fail">Aucun</td>
         <td class="matrix-badge-fail">Aucun</td>
         <td class="matrix-badge-fail">Aucun</td>
@@ -158,7 +158,7 @@ screenshot_alt: "Tableau comparatif technique entre oxml et les autres crates Ru
       </tr>
       <tr>
         <th scope="row">WebAssembly</th>
-        <td class="matrix-badge-pass">Natif (&lt;220 Ko)</td>
+        <td class="matrix-badge-pass">Natif (&lt;270 Ko)</td>
         <td>Supporté (Lecteur)</td>
         <td>Supporté (Lecture seule)</td>
         <td>Supporté (Arbre)</td>

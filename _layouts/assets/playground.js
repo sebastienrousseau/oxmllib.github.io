@@ -597,16 +597,16 @@ async function bootstrap() {
 
     let cmd = '';
     if (currentOutputTab === 'formatted') {
-      cmd = 'oxml format --indent 2 document.xml';
+      cmd = '# oxml-cli does not format; xmllint --format document.xml does';
     } else if (currentOutputTab === 'stats') {
-      cmd = 'oxml inspect document.xml';
+      cmd = 'oxml stats document.xml';
     } else if (currentOutputTab === 'json') {
-      cmd = 'oxml convert --to json document.xml';
+      cmd = '# oxml-cli has no JSON output; this view is computed in the browser';
     } else {
       let nsArgs = '';
       if (nsStr) {
         const parts = nsStr.split(',').map((s) => s.trim()).filter(Boolean);
-        nsArgs = parts.map((p) => `-N ${p}`).join(' ') + ' ';
+        nsArgs = parts.map((p) => `-n ${p}`).join(' ') + ' ';
       }
       cmd = `oxml query ${nsArgs}"${xpath}" document.xml`;
     }

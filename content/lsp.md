@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Language Server Protocol (oxml-lsp) — oxml"
-description: "Real-time XML diagnostics, schema validation, syntax checking, and hover info in your editor."
+description: "Real-time XML diagnostics in your editor: well-formedness, duplicate ids, and empty elements."
 keywords: "rust xml parser, xpath 1.0, oxml, zero unsafe code, xml schema, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -104,7 +104,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 Install `oxml-lsp` from crates.io:
 
 ```bash
-cargo install oxml-lsp
+cargo install oxml-lsp --version 0.0.17 --locked
 ```
 
 ## Editor Configuration
@@ -126,6 +126,5 @@ Add `oxml-lsp` as the language server binary for XML mode in settings.
 
 ## Capabilities
 
-- **Diagnostics as you type:** Catch unclosed tags, attribute duplicates, and mismatched quotes instantly.
-- **Hover information:** View element documentation and attribute types directly under your cursor.
-- **Formatting on save:** Deterministic, whitespace-preserving reformatting.
+- **Diagnostics as you type:** `not-well-formed` (one per document, at the first error), `duplicate-id` and `empty-element`, published over stdio with full-document sync.
+- **Not implemented:** completion, hover, formatting and go-to-definition. The server does not advertise them.

@@ -105,7 +105,7 @@ screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemp
 
 1. **La Limite du Lecture-Seule :** `roxmltree` ne permet pas de modifier des nœuds, d'insérer des éléments enfants, de mettre à jour des attributs ou de sérialiser du XML. `oxml` propose un DOM en arène générationnelle entièrement mutable.
 2. **Absence de XPath 1.0 :** `roxmltree` impose un parcours d'arbre récursif manuel. `oxml` inclut un moteur XPath 1.0 complet avec fonctions standard et raccourci entier $O(1)$.
-3. **Zéro Validation de Schéma :** `roxmltree` vérifie uniquement la bonne formation syntaxique. L'écosystème `oxml` intègre `xmlschema` avec 95,2 % de conformité W3C XSD.
+3. **Zéro Validation de Schéma :** `roxmltree` vérifie uniquement la bonne formation syntaxique. L'écosystème `oxml` intègre `xmlschema` avec 96,1 % de conformité W3C XSD.
 4. **Un Véritable Écosystème :** `oxml` propose un binaire CLI (`oxml-cli`), des liaisons WebAssembly (`oxml-wasm`), un serveur de langage (`oxml-lsp`) et un serveur Model Context Protocol pour agents IA (`oxml-mcp`).
 
 ## Comparatif des Capacités
@@ -116,7 +116,7 @@ screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemp
 | **Mutation de l'Arbre DOM** | Non (Lecture seule) | Oui | Arène à recyclage générationnel d'emplacements |
 | **Sérialisation et Formatage XML** | Non | Oui | Contrôle fin de l'indentation et des balises vides |
 | **Moteur XPath 1.0** | Non | Oui | 13 axes de navigation + fonctions standard |
-| **Conformité W3C XML Schema (XSD)** | Non | Oui | 95,2 % de réussite sur 35 942 tests |
+| **Conformité W3C XML Schema (XSD)** | Non | Oui | 96,1 % de réussite sur 35 963 tests tranchés |
 | **Streaming Zéro-Copie** | Emprunt de tranches | BorrowedEvent | `Reader::next_borrowed()` sans allocation |
 | **Outil en Ligne de Commande (CLI)** | Non | Oui | Traitement en flux via `oxml-cli` |
 | **Outils pour Agents IA (MCP)** | Non | Oui | 5 outils MCP pour Claude et Cursor |

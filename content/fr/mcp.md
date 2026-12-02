@@ -103,11 +103,11 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 
 `oxml-mcp` expose cinq outils structurés pour les modèles de langage :
 
-- **`xml_check`** : Diagnostic instantané de syntaxe et de conformité sans construire d'arbre en mémoire.
-- **`xml_format`** : Mise en forme, indentation personnalisable et minification avec gestion des balises vides (`self-closing`, `spaced`, `expanded`).
-- **`xml_inspect`** : Inspection structurelle (racine, profondeur, fréquences des éléments, espaces de noms).
-- **`xml_query`** : Évaluation d'expressions XPath 1.0 retournant les valeurs textuelles ou comptages.
-- **`xml_validate`** : Validation stricte selon les schémas W3C XML Schema (XSD) avec localisation précise des erreurs.
+- **`xml_check`** : Indique si un document est bien formé, avec la ligne et la colonne s'il ne l'est pas.
+- **`xml_format`** : Mise en forme avec indentation configurable (en espaces) et style des éléments vides (`self-closing`, `spaced`, `expanded`), ou minification.
+- **`xml_inspect`** : Résume la forme d'un document : élément racine, profondeur maximale, chaque nom d'élément avec son nombre, et les espaces de noms utilisés.
+- **`xml_query`** : Évalue une expression XPath 1.0, avec des liaisons d'espaces de noms facultatives, et renvoie les valeurs trouvées, ou le nombre, la chaîne ou le booléen calculé.
+- **`xml_validate`** : Valide selon un schéma XML (XSD) et renvoie chaque violation avec le chemin de l'élément concerné.
 
 ## Configuration
 
@@ -126,8 +126,14 @@ Ajoutez `oxml-mcp` à votre configuration `claude_desktop_config.json` :
 
 ## Transports
 
-`oxml-mcp` supporte plusieurs protocoles de transport :
+`oxml-mcp` sert MCP `2026-07-28` (sans état, avec `server/discover`) et `2025-11-25`, ainsi que les révisions antérieures jusqu'à `2024-11-05` sur demande, par trois transports :
 
-1. **Standard I/O (`stdio`) :** Par défaut pour les applications locales.
-2. **Server-Sent Events (`sse`) :** Flux HTTP pour grappes d'agents distantes.
-3. **WebSockets :** Communication RPC bidirectionnelle à faible latence.
+1. **Standard I/O (`stdio`) :** le mode par défaut (`oxml-mcp`), pour les clients qui lancent le serveur en sous-processus.
+2. **Streamable HTTP :** `oxml-mcp --transport streamable-http --host 127.0.0.1 --port 8000`, servi sur `/mcp`.
+3. **HTTP+SSE :** `oxml-mcp --transport sse --port 8001`, le transport `2024-11-05`, déprécié par la spécification et conservé pour les hôtes qui l'attendent encore.
+
+Les transports HTTP écoutent sur l'interface de bouclage sauf si `--host` en décide autrement, et ils n'authentifient pas.
+
+## Conformité
+
+Chaque modification d'`oxml-mcp` est vérifiée en CI contre MCP `2026-07-28` par [passmcp](https://github.com/sebastienrousseau/passmcp), sur stdio et streamable HTTP.

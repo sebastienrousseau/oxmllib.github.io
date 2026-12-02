@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "Command Line Interface (oxml-cli) — oxml"
-description: "Query, validate, format, and filter XML directly from the terminal or shell scripts."
+description: "Query, validate, check, and summarise XML directly from the terminal or shell scripts."
 keywords: "rust xml parser, xpath 1.0, oxml, zero unsafe code, xml schema, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -104,7 +104,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 Install `oxml-cli` with Cargo:
 
 ```bash
-cargo install oxml-cli
+cargo install oxml-cli --version 0.0.17 --locked
 ```
 
 Verify the installation:
@@ -124,8 +124,8 @@ oxml query '//book[@available="true"]/title' catalog.xml
 # Count elements matching a pattern
 oxml query --count '//item' feed.xml
 
-# Output results as structured JSON
-oxml query --json '//record' data.xml
+# Print the text of each match rather than a summary
+oxml query -t '//record' data.xml
 ```
 
 ## Piping & CI

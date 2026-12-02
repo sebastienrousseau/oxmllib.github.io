@@ -150,7 +150,7 @@ screenshot_alt: "Technical comparison table between oxml and other Rust XML crat
       </tr>
       <tr>
         <th scope="row">XML Schema (XSD)</th>
-        <td class="matrix-badge-pass">Partial (95.2% W3C)</td>
+        <td class="matrix-badge-pass">Partial (96.1% W3C)</td>
         <td class="matrix-badge-fail">None</td>
         <td class="matrix-badge-fail">None</td>
         <td class="matrix-badge-fail">None</td>
@@ -158,7 +158,7 @@ screenshot_alt: "Technical comparison table between oxml and other Rust XML crat
       </tr>
       <tr>
         <th scope="row">WebAssembly</th>
-        <td class="matrix-badge-pass">Native (&lt;220 KB)</td>
+        <td class="matrix-badge-pass">Native (&lt;270 KB)</td>
         <td>Supported (Reader)</td>
         <td>Supported (Read-Only)</td>
         <td>Supported (Tree)</td>
