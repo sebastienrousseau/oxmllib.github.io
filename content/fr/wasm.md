@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "WebAssembly & Navigateur (oxml-wasm) — oxml"
-description: "Analyse XML haute performance et requêtes XPath dans les navigateurs et Node.js."
+description: "Analyse XML et requêtes XPath 1.0 dans les navigateurs et Node.js, via WebAssembly."
 keywords: "parseur rust xml, xpath 1.0, oxml, zero code unsafe, schema xml, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -67,7 +67,7 @@ footer_note: "Boîte à outils XML en pur Rust avec zéro code unsafe, sous lice
 copyright: "© 2026 Sebastien Rousseau. Sous licence MIT ou Apache-2.0."
 eyebrow: "Documentation"
 headline: "oxml-wasm — Moteur XML WebAssembly"
-lead: "Une alternative sûre et moderne au DOMParser du navigateur avec zéro fuite mémoire."
+lead: "L'analyseur et le moteur XPath 1.0 d'oxml dans le navigateur et Node.js, compilés en WebAssembly depuis du Rust sûr."
 prev_href: "/fr/mcp/"
 prev_label: "Serveur MCP"
 next_href: "/fr/lsp/"
@@ -76,7 +76,7 @@ toc_1: "Installation"
 toc_1_id: "install"
 toc_2: "Utilisation JavaScript"
 toc_2_id: "usage"
-toc_3: "Avantages Mémoire"
+toc_3: "Mémoire et Durée de Vie"
 toc_3_id: "memory"
 cur_install: ""
 cur_cli: ""
@@ -130,6 +130,6 @@ console.log(names[0]); // Widget
 doc.free();
 ```
 
-## Avantages Mémoire
+## Mémoire et Durée de Vie
 
-Contrairement au `DOMParser` natif du navigateur, qui peut générer des cycles de références complexes, `oxml-wasm` fonctionne dans un tampon mémoire linéaire déterministe que vous libérez explicitement avec `free()`.
+Un `Document` occupe de la mémoire dans l'instance WebAssembly, pas sur le tas JavaScript. Le ramasse-miettes JavaScript ne connaît pas sa taille et ne se déclenchera pas pour lui : appelez `free()` quand vous avez fini avec un grand document.

@@ -2,7 +2,7 @@
 name: "oxml"
 short_name: "OXML"
 title: "WebAssembly & Browser Runtime (oxml-wasm) — oxml"
-description: "High performance, zero-leak XML parsing and XPath queries in modern browsers and Node.js."
+description: "XML parsing and XPath 1.0 queries in browsers and Node.js, through WebAssembly."
 keywords: "rust xml parser, xpath 1.0, oxml, zero unsafe code, xml schema, webassembly xml, mcp xml"
 author: "Sebastien Rousseau"
 date: "2026-10-04"
@@ -67,7 +67,7 @@ footer_note: "A pure Rust XML toolkit with zero unsafe code, published under MIT
 copyright: "© 2026 Sebastien Rousseau. Licensed under MIT or Apache-2.0."
 eyebrow: "Documentation"
 headline: "oxml-wasm — WebAssembly XML Engine"
-lead: "A safe, modern alternative to browser DOMParser with zero memory leaks and identical API ergonomics."
+lead: "oxml's parser and XPath 1.0 engine in the browser and Node.js, compiled to WebAssembly from safe Rust."
 prev_href: "/mcp/"
 prev_label: "MCP Server"
 next_href: "/lsp/"
@@ -76,7 +76,7 @@ toc_1: "Installation"
 toc_1_id: "install"
 toc_2: "JavaScript Usage"
 toc_2_id: "usage"
-toc_3: "Memory Benefits"
+toc_3: "Memory and Lifetimes"
 toc_3_id: "memory"
 cur_install: ""
 cur_cli: ""
@@ -130,6 +130,6 @@ console.log(names[0]); // Widget
 doc.free();
 ```
 
-## Memory Benefits
+## Memory and Lifetimes
 
-Unlike the native browser `DOMParser`, which leaves cyclic references in the garbage collector and consumes unbounded memory on long-lived pages, `oxml-wasm` operates on a deterministic linear memory buffer that you release explicitly with `free()`.
+A `Document` holds memory inside the WebAssembly instance, not on the JavaScript heap. The JavaScript garbage collector does not know how large it is and will not run on its account, so call `free()` when you are done with a large document.
