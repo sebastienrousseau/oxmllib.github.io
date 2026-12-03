@@ -14,7 +14,7 @@ Add `oxml` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-oxml = "0.0.17"
+oxml = "0.0.18"
 ```
 
 Or install using the Cargo command line:
@@ -41,16 +41,16 @@ Enable features in your manifest:
 
 ```toml
 [dependencies]
-oxml = { version = "0.0.17", features = ["async", "tracing"] }
+oxml = { version = "0.0.18", features = ["async", "tracing"] }
 ```
 
 ## Satellite Tools
 
 Install additional specialized tools from the synchronized `oxml` ecosystem:
 
-- **Command-line tool:** `cargo install oxml-cli --version 0.0.17 --locked`
+- **Command-line tool:** `cargo install oxml-cli --version 0.0.18 --locked`
 - **WebAssembly bundle:** built with `wasm-pack` from the [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) repository (not published to npm)
-- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.17 --locked`
+- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.18 --locked`
 - **XML Schema validator:** `cargo add xmlschema`
 
 ================================================================================
@@ -114,7 +114,7 @@ Add `xmlschema` to your dependencies:
 
 ```toml
 [dependencies]
-xmlschema = "0.0.17"
+xmlschema = "0.0.18"
 ```
 
 ## Validation Example
@@ -160,7 +160,7 @@ Canonical URL: https://oxmllib.com/cli/
 Install `oxml-cli` with Cargo:
 
 ```bash
-cargo install oxml-cli --version 0.0.17 --locked
+cargo install oxml-cli --version 0.0.18 --locked
 ```
 
 Verify the installation:
@@ -293,7 +293,7 @@ Canonical URL: https://oxmllib.com/lsp/
 Install `oxml-lsp` from crates.io:
 
 ```bash
-cargo install oxml-lsp --version 0.0.17 --locked
+cargo install oxml-lsp --version 0.0.18 --locked
 ```
 
 ## Editor Configuration
@@ -793,7 +793,7 @@ Historically, XML parsers implemented in C and C++ (including `libxml2`, `Expat`
 <ul>
   <li>**`#![forbid(unsafe_code)]`:** Statically enforced at the root of every crate in the workspace. Any attempt to introduce an `unsafe` block fails compilation during `cargo check` and CI gating.</li>
   <li>**Generational Arena Management:** DOM node lifetimes are bounded by the document container. Node relationships use safe generational indices instead of raw pointers, eliminating dangling references and use-after-free bugs.</li>
-  <li>**Zero External Dependencies:** The core parser and DOM modules depend strictly on the Rust standard library (and `core`/`alloc` under `no_std`), eliminating transitive supply-chain risks.</li>
+  <li>**No third-party dependency by default:** With its default features, `oxml` depends only on the Rust standard library (and `core`/`alloc` under `no_std`). The optional `async`, `tracing` and `libm` features each add one dependency.</li>
 </ul>
 
 ## XML Attack Mitigations & Threat Model
@@ -817,17 +817,17 @@ Untrusted XML documents can be crafted maliciously to exhaust CPU, consume unbou
       <tr>
         <th scope="row">**Billion Laughs (CWE-776)**</th>
         <td>Exponential entity expansion where recursive internal general entities expand into gigabytes of memory.</td>
-        <td class="matrix-badge-pass">**Bounded expansion depth.** Recursion depth is capped at 32 levels, and total expanded entity byte count is capped at 10 MB. Exceeding limits aborts parsing immediately.</td>
+        <td class="matrix-badge-pass">**Bounded expansion depth.** Entity expansion may nest 10 levels (`Limits::max_entity_depth`), and one document may expand at most 10,000,000 characters (`Limits::max_entity_expansion`). Exceeding either stops parsing with `ErrorKind::EntityLimitExceeded`.</td>
       </tr>
       <tr>
         <th scope="row">**Quadratic Blowup**</th>
         <td>Thousands of large entities defined within a single DTD to consume CPU time quadratically.</td>
-        <td class="matrix-badge-pass">**Linear scan threshold.** Cumulative entity expansion length is tracked globally against input length.</td>
+        <td class="matrix-badge-pass">**Per-document expansion budget.** Every expanded character counts against `Limits::max_entity_expansion`, so one large entity referenced many times at depth one still stops at the budget.</td>
       </tr>
       <tr>
         <th scope="row">**Stack Overflow / Deep Nesting**</th>
         <td>XML documents with thousands of deeply nested open tags designed to smash the call stack.</td>
-        <td class="matrix-badge-pass">**Maximum depth limit.** Maximum element nesting depth is enforced (default 512). Parsing fails deterministically with `SyntaxError::DepthLimitExceeded`.</td>
+        <td class="matrix-badge-pass">**Maximum depth limit.** Element nesting depth is bounded by `Limits::max_depth` (default 256). Parsing fails deterministically with `ErrorKind::DepthLimitExceeded`.</td>
       </tr>
     </tbody>
   </table>
@@ -835,11 +835,11 @@ Untrusted XML documents can be crafted maliciously to exhaust CPU, consume unbou
 ## Continuous Fuzzing & Vulnerability Disclosure
 
 ### Continuous Fuzzing Harnesses
-All parsers and XPath evaluators are subjected to continuous fuzzing using `cargo-fuzz` (backed by LLVM LibFuzzer) and `honggfuzz-rs`:
+The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with `cargo-fuzz` (LLVM libFuzzer) on every pull request and every push to `main`:
 
 <ul>
-  <li>Fuzz targets cover streaming token parsing, XPath query compilation, and XSD facet validation.</li>
-  <li>Corpus includes W3C XML conformance suites, AFL/LibFuzzer regression dictionaries, and mutated malformed XML inputs.</li>
+  <li>`oxml` runs eight targets for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. `xmlschema` fuzzes schema parsing and validation.</li>
+  <li>Each target starts from committed seeds, including the inputs it has failed on, with an XML dictionary, and CI keeps the corpus between runs.</li>
   <li>Automated GitHub Actions CI runs `cargo-deny` and `cargo-audit` to verify that dependencies have no known security advisories.</li>
 </ul>
 
@@ -847,9 +847,9 @@ All parsers and XPath evaluators are subjected to continuous fuzzing using `carg
 If you identify a security defect, unexpected panic, or resource exhaustion vulnerability in any `oxml` crate:
 
 <ol>
-  <li>**Email:** Send a confidential report to <a href="mailto:security@oxmllib.com">`security@oxmllib.com`</a>.</li>
+  <li>**Email:** Send a confidential report to <a href="mailto:sebastian.rousseau@gmail.com">`sebastian.rousseau@gmail.com`</a>, as <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md">`SECURITY.md`</a> gives.</li>
   <li>**GitHub Security Advisories:** Alternatively, open a private vulnerability report via <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisory</a>.</li>
-  <li>**SLA:** We acknowledge reports within **24 hours**, provide an initial assessment within **48 hours**, and coordinate CVE assignment and patch release within **7 days**.</li>
+  <li>**Response:** You should get an acknowledgement within **72 hours** and a fix or a written assessment within **90 days**. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>
 
 ================================================================================

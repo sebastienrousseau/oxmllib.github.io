@@ -104,7 +104,7 @@ screenshot_alt: "The oxml documentation website showing navigation, code example
 Installez `oxml-lsp` depuis crates.io :
 
 ```bash
-cargo install oxml-lsp --version 0.0.17 --locked
+cargo install oxml-lsp --version 0.0.18 --locked
 ```
 
 <h2 id="editors">Configuration Éditeur</h2>

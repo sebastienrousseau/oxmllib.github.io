@@ -108,7 +108,7 @@ screenshot_alt: "Documentation sur l'architecture de sécurité et le modèle de
 <ul>
   <li><strong><code>#![forbid(unsafe_code)]</code> :</strong> Règle absolue déclarée à la racine de chacun des crates. L'insertion d'un bloc <code>unsafe</code> bloque immédiatement la compilation.</li>
   <li><strong>Arène générationnelle sécurisée :</strong> Les durées de vie des nœuds sont encapsulées dans le conteneur du document. Les relations entre nœuds reposent sur des index générationnels sans pointeurs bruts.</li>
-  <li><strong>Zéro dépendance externe dans le cœur :</strong> Le moteur de parsing n'embarque aucune dépendance tierce dans son noyau.</li>
+  <li><strong>Aucune dépendance tierce par défaut :</strong> Avec ses fonctionnalités par défaut, <code>oxml</code> ne dépend que de la bibliothèque standard de Rust (et de <code>core</code>/<code>alloc</code> en <code>no_std</code>). Les fonctionnalités optionnelles <code>async</code>, <code>tracing</code> et <code>libm</code> ajoutent chacune une dépendance.</li>
 </ul>
 
 <h2 id="threat-model">Atténuation des attaques XML & Modèle de menaces</h2>
@@ -133,12 +133,12 @@ screenshot_alt: "Documentation sur l'architecture de sécurité et le modèle de
       <tr>
         <th scope="row"><strong>Attaque Billion Laughs (CWE-776)</strong></th>
         <td>Expansion exponentielle d'entités internes récursives saturant la mémoire vive.</td>
-        <td class="matrix-badge-pass"><strong>Profondeur bornée.</strong> La récursion est limitée à 32 niveaux, et le volume cumulé d'expansion est bridé à 10 Mo.</td>
+        <td class="matrix-badge-pass"><strong>Profondeur bornée.</strong> L'expansion d'entités peut s'imbriquer sur 10 niveaux (<code>Limits::max_entity_depth</code>), et un document peut produire au plus 10 000 000 caractères d'expansion (<code>Limits::max_entity_expansion</code>). Le dépassement de l'une ou l'autre limite arrête l'analyse avec <code>ErrorKind::EntityLimitExceeded</code>.</td>
       </tr>
       <tr>
         <th scope="row"><strong>Dépassement de pile</strong></th>
         <td>Documents XML contenant des milliers de balises imbriquées pour saturer la pile d'exécution.</td>
-        <td class="matrix-badge-pass"><strong>Profondeur maximale fixée.</strong> La profondeur maximale d'imbrication est fixée (512 par défaut), déclenchant une erreur immédiate.</td>
+        <td class="matrix-badge-pass"><strong>Profondeur maximale fixée.</strong> La profondeur d'imbrication des éléments est bornée par <code>Limits::max_depth</code> (256 par défaut), et son dépassement renvoie <code>ErrorKind::DepthLimitExceeded</code>.</td>
       </tr>
     </tbody>
   </table>
@@ -147,13 +147,13 @@ screenshot_alt: "Documentation sur l'architecture de sécurité et le modèle de
 <h2 id="fuzzing-policy">Fuzzing continu & Politique de divulgation</h2>
 
 <h3>Bancs de tests automatisés (Fuzzing)</h3>
-<p>Tous les parseurs et évaluateurs XPath sont soumis à un fuzzing continu avec <code>cargo-fuzz</code> (LLVM LibFuzzer) et <code>honggfuzz-rs</code> couvrant les flux malformés et les suites de conformité W3C.</p>
+<p>Le parseur, le lecteur en flux, le moteur XPath et le validateur de schémas sont soumis au fuzzing avec <code>cargo-fuzz</code> (LLVM libFuzzer) à chaque pull request et à chaque push sur <code>main</code> : huit cibles de 300 secondes chacune dans <code>oxml</code> (analyse, analyse sous limites, lecteur en flux sur entrée complète et découpée, parcours de l'arbre, mutation, compilation et évaluation XPath), et l'analyse et la validation de schémas dans <code>xmlschema</code>. Chaque cible part de graines versionnées, dont les entrées sur lesquelles elle a déjà échoué, avec un dictionnaire XML, et la CI conserve le corpus d'une exécution à l'autre.</p>
 
 <h3>Divulgation responsable des vulnérabilités</h3>
 <p>Pour signaler une anomalie de sécurité ou un cas d'épuisement de ressources :</p>
 
 <ol>
-  <li><strong>Courriel :</strong> Envoyez un rapport confidentiel à <a href="mailto:security@oxmllib.com"><code>security@oxmllib.com</code></a>.</li>
+  <li><strong>Courriel :</strong> Envoyez un rapport confidentiel à <a href="mailto:sebastian.rousseau@gmail.com"><code>sebastian.rousseau@gmail.com</code></a>, l'adresse que donne <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</li>
   <li><strong>GitHub Security Advisories :</strong> Déposez un signalement privé via l'avis de sécurité GitHub.</li>
-  <li><strong>Délais (SLA) :</strong> Accusé de réception sous <strong>24 heures</strong>, évaluation initiale sous <strong>48 heures</strong>, et correctif coordonné sous <strong>7 jours</strong>.</li>
+  <li><strong>Délais :</strong> Accusé de réception sous <strong>72 heures</strong>, puis un correctif ou une évaluation écrite sous <strong>90 jours</strong>. Un signalement fondé est crédité dans l'avis de sécurité, sauf demande contraire.</li>
 </ol>
