@@ -847,8 +847,7 @@ The parser, the streaming reader, the XPath engine and the schema validator are 
 If you identify a security defect, unexpected panic, or resource exhaustion vulnerability in any `oxml` crate:
 
 <ol>
-  <li>**Email:** Send a confidential report to <a href="mailto:sebastian.rousseau@gmail.com">`sebastian.rousseau@gmail.com`</a>, as <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md">`SECURITY.md`</a> gives.</li>
-  <li>**GitHub Security Advisories:** Alternatively, open a private vulnerability report via <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisory</a>.</li>
+  <li>**Report privately:** Open a private vulnerability report through <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, the channel <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md">`SECURITY.md`</a> gives. Please do not open a public issue.</li>
   <li>**Response:** You should get an acknowledgement within **72 hours** and a fix or a written assessment within **90 days**. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>
 
