@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 oxml. All rights reserved.
 
-import initWasm, { parse, isWellFormed } from './wasm/oxml_wasm.js';
+import initWasm, { parse, isWellFormed } from './wasm/oxml_wasm.js?v=0.0.19';
 
 const SAMPLES = {
   books: {
@@ -321,7 +321,7 @@ async function bootstrap() {
   if (!statusEl || !xmlArea) return;
 
   async function loadWasmWithRetry(maxAttempts = 3) {
-    const wasmUrl = new URL('./wasm/oxml_wasm_bg.wasm', import.meta.url);
+    const wasmUrl = new URL('./wasm/oxml_wasm_bg.wasm?v=0.0.19', import.meta.url);
     let lastError = null;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
