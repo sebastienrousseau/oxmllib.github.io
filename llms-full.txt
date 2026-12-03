@@ -14,7 +14,7 @@ Add `oxml` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-oxml = "0.0.18"
+oxml = "0.0.19"
 ```
 
 Or install using the Cargo command line:
@@ -41,16 +41,16 @@ Enable features in your manifest:
 
 ```toml
 [dependencies]
-oxml = { version = "0.0.18", features = ["async", "tracing"] }
+oxml = { version = "0.0.19", features = ["async", "tracing"] }
 ```
 
 ## Satellite Tools
 
 Install additional specialized tools from the synchronized `oxml` ecosystem:
 
-- **Command-line tool:** `cargo install oxml-cli --version 0.0.18 --locked`
+- **Command-line tool:** `cargo install oxml-cli --version 0.0.19 --locked`
 - **WebAssembly bundle:** built with `wasm-pack` from the [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) repository (not published to npm)
-- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.18 --locked`
+- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.19 --locked`
 - **XML Schema validator:** `cargo add xmlschema`
 
 ================================================================================
@@ -114,7 +114,7 @@ Add `xmlschema` to your dependencies:
 
 ```toml
 [dependencies]
-xmlschema = "0.0.18"
+xmlschema = "0.0.19"
 ```
 
 ## Validation Example
@@ -160,7 +160,7 @@ Canonical URL: https://oxmllib.com/cli/
 Install `oxml-cli` with Cargo:
 
 ```bash
-cargo install oxml-cli --version 0.0.18 --locked
+cargo install oxml-cli --version 0.0.19 --locked
 ```
 
 Verify the installation:
@@ -293,7 +293,7 @@ Canonical URL: https://oxmllib.com/lsp/
 Install `oxml-lsp` from crates.io:
 
 ```bash
-cargo install oxml-lsp --version 0.0.18 --locked
+cargo install oxml-lsp --version 0.0.19 --locked
 ```
 
 ## Editor Configuration
@@ -847,8 +847,7 @@ The parser, the streaming reader, the XPath engine and the schema validator are 
 If you identify a security defect, unexpected panic, or resource exhaustion vulnerability in any `oxml` crate:
 
 <ol>
-  <li>**Email:** Send a confidential report to <a href="mailto:sebastian.rousseau@gmail.com">`sebastian.rousseau@gmail.com`</a>, as <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md">`SECURITY.md`</a> gives.</li>
-  <li>**GitHub Security Advisories:** Alternatively, open a private vulnerability report via <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisory</a>.</li>
+  <li>**Report privately:** Open a private vulnerability report through <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, the channel <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md">`SECURITY.md`</a> gives. Please do not open a public issue.</li>
   <li>**Response:** You should get an acknowledgement within **72 hours** and a fix or a written assessment within **90 days**. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>
 

@@ -153,7 +153,6 @@ screenshot_alt: "Documentation sur l'architecture de sécurité et le modèle de
 <p>Pour signaler une anomalie de sécurité ou un cas d'épuisement de ressources :</p>
 
 <ol>
-  <li><strong>Courriel :</strong> Envoyez un rapport confidentiel à <a href="mailto:sebastian.rousseau@gmail.com"><code>sebastian.rousseau@gmail.com</code></a>, l'adresse que donne <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a>.</li>
-  <li><strong>GitHub Security Advisories :</strong> Déposez un signalement privé via l'avis de sécurité GitHub.</li>
+  <li><strong>Signalement privé :</strong> Déposez un signalement de vulnérabilité privé via <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, le canal que donne <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a>. N'ouvrez pas de ticket public.</li>
   <li><strong>Délais :</strong> Accusé de réception sous <strong>72 heures</strong>, puis un correctif ou une évaluation écrite sous <strong>90 jours</strong>. Un signalement fondé est crédité dans l'avis de sécurité, sauf demande contraire.</li>
 </ol>

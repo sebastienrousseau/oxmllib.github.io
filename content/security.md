@@ -164,7 +164,6 @@ screenshot_alt: "Security architecture and XML threat model documentation for ox
 <p>If you identify a security defect, unexpected panic, or resource exhaustion vulnerability in any <code>oxml</code> crate:</p>
 
 <ol>
-  <li><strong>Email:</strong> Send a confidential report to <a href="mailto:sebastian.rousseau@gmail.com"><code>sebastian.rousseau@gmail.com</code></a>, as <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a> gives.</li>
-  <li><strong>GitHub Security Advisories:</strong> Alternatively, open a private vulnerability report via <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisory</a>.</li>
+  <li><strong>Report privately:</strong> Open a private vulnerability report through <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, the channel <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a> gives. Please do not open a public issue.</li>
   <li><strong>Response:</strong> You should get an acknowledgement within <strong>72 hours</strong> and a fix or a written assessment within <strong>90 days</strong>. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>

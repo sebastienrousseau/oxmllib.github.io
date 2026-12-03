@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com>
+SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 SPDX-License-Identifier: Apache-2.0 OR MIT
 -->
 
@@ -13,7 +13,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Every member of the [oxml](https://github.com/sebastienrousseau/oxml)
 suite ships the same version number, and this website is a member.
 
-## [0.0.18] - Unreleased
+## [0.0.19] - Unreleased
+
+### Changed
+
+- **Family versions read 0.0.19** in install snippets, the hero tag,
+  the JSON-LD version, the playground and `VERSION`, in English and
+  French. The snippet crate in `examples/` builds against oxml 0.0.19.
+- **The playground runs oxml-wasm 0.0.19.** `oxml_wasm_bg.wasm` is
+  rebuilt from the oxml-wasm v0.0.19 tag with `wasm-pack build --target
+  web --release` (wasm-pack 0.15.1, the version CI installs); two builds
+  give the same SHA-256, and the generated JavaScript bindings are
+  unchanged.
+- **The security page gives one reporting channel.** In English and
+  French it sends reports to GitHub's private vulnerability reporting,
+  as the family's `SECURITY.md` files do, instead of a personal email
+  address. The SPDX headers name the GitHub noreply address.
+- **The Pages workflow runs the current rust-toolchain commit**, as
+  every family repository now does.
+
+### Fixed
+
+- **The playground's "Link copied" toast showed on every page load.**
+  Its `display: flex` outranked the theme's `[hidden]` rule, which sits
+  in a cascade layer, and the click handler toggled a class no rule
+  styled. The toast now stays hidden until a link is copied and hides
+  again 2.5 seconds later.
+
+## [0.0.18] - 2026-12-03
 
 The site's first tagged release. Until now it was versioned only by
 its `VERSION` file and never tagged: 0.0.13 (1843a3e), then 0.0.17,
