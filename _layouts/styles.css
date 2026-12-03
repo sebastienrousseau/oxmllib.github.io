@@ -877,6 +877,11 @@ html.no-js .tab-list {
   gap: 0.5rem;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
+/* The display above outranks the theme's layered [hidden] rule, so the
+   toast showed on every page load. Hide it until a link is copied. */
+.share-toast[hidden] {
+  display: none;
+}
 
 /* ---------- Comparison & Feature Matrix ---------- */
 .matrix-table-wrapper {

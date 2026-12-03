@@ -1149,8 +1149,8 @@ async function bootstrap() {
       try {
         await navigator.clipboard.writeText(url);
         if (shareToast) {
-          shareToast.classList.add('visible');
-          setTimeout(() => { shareToast.classList.remove('visible'); }, 2500);
+          shareToast.hidden = false;
+          setTimeout(() => { shareToast.hidden = true; }, 2500);
         }
       } catch {
         prompt('Copy playground URL:', url);
