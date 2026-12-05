@@ -31,6 +31,7 @@ test-snippets:
 	cargo check --manifest-path examples/Cargo.toml --bins
 
 check: build test-snippets
+	python3 scripts/check_asset_versions.py
 	ssg check --config ssg.toml
 
 clean:

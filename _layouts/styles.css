@@ -1194,7 +1194,16 @@ html.no-js .tab-list {
 .footer-name { display: block; font-weight: 800; }
 .footer-note { color: var(--ink-soft); font-size: 0.9375rem; margin-top: 0.4rem; max-width: 32rem; }
 .footer-h { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 0.6rem; }
-.footer-nav ul { list-style: none; padding: 0; }
+/* Every docs page is linked here; the masthead keeps four, so the
+   tools stay on its row at laptop widths. Columns keep 13 links short. */
+.footer-nav { flex: 1 1 30rem; }
+.footer-nav ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  column-gap: 1.5rem;
+}
 .footer-nav a {
   display: inline-flex;
   align-items: center;
