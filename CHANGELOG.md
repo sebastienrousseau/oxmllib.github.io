@@ -13,7 +13,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Every member of the [oxml](https://github.com/sebastienrousseau/oxml)
 suite ships the same version number, and this website is a member.
 
-## [0.0.19] - Unreleased
+## [0.0.20] - Unreleased
+
+### Changed
+
+- **Family versions read 0.0.20** in install snippets, the hero tag,
+  the JSON-LD version, the playground and `VERSION`, in English and
+  French. The snippet crate in `examples/` builds against oxml 0.0.20,
+  and `llms-full.txt` is regenerated.
+- **The playground runs oxml-wasm 0.0.20.** `oxml_wasm_bg.wasm` is
+  rebuilt from the oxml-wasm v0.0.20 tag with `wasm-pack build --target
+  web --release` (wasm-pack 0.15.1); two builds give the same SHA-256,
+  and the generated JavaScript bindings are unchanged.
+
+### Fixed
+
+- **A release reached visitors up to a week late.** Cloudflare caches
+  `/assets/*` for seven days, and the playground loaded its WebAssembly
+  engine and bindings from unversioned URLs, so after the 0.0.19 deploy
+  the site kept serving the 0.0.18 engine. Both URLs now end in
+  `?v=<VERSION>`, and `make check` fails if they do not name the
+  site's version.
+- **The masthead wrapped onto two rows on laptops.** Seven links pushed
+  the language, search and theme controls to a second row at 1393px.
+  It now keeps four (Installation, Playground, Compare Libraries,
+  Benchmarks); CLI Tool, XPath 1.0 and Security move to a new
+  Documentation list in the footer that links all thirteen docs pages.
+
+## [0.0.19] - 2026-12-03
 
 ### Changed
 
