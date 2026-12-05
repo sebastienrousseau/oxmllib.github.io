@@ -1,11 +1,11 @@
 [package]
 name = "oxml-site-snippets"
-version = "0.0.19"
+version = "0.0.20"
 edition = "2021"
 publish = false
 
 [dependencies]
-oxml = "0.0.19"
+oxml = "0.0.20"
 
 [[bin]]
 name = "hero"

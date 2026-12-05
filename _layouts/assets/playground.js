@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 oxml. All rights reserved.
 
-import initWasm, { parse, isWellFormed } from './wasm/oxml_wasm.js?v=0.0.19';
+import initWasm, { parse, isWellFormed } from './wasm/oxml_wasm.js?v=0.0.20';
 
 const SAMPLES = {
   books: {
@@ -42,7 +42,7 @@ const SAMPLES = {
     <description>Zero-unsafe XML high-throughput engineering</description>
     <language>en-gb</language>
     <item>
-      <title>oxml 0.0.19 Released</title>
+      <title>oxml 0.0.20 Released</title>
       <link>https://oxmllib.com/installation/</link>
       <pubDate>Thu, 03 Dec 2026 11:24:10 GMT</pubDate>
     </item>
@@ -321,7 +321,7 @@ async function bootstrap() {
   if (!statusEl || !xmlArea) return;
 
   async function loadWasmWithRetry(maxAttempts = 3) {
-    const wasmUrl = new URL('./wasm/oxml_wasm_bg.wasm?v=0.0.19', import.meta.url);
+    const wasmUrl = new URL('./wasm/oxml_wasm_bg.wasm?v=0.0.20', import.meta.url);
     let lastError = null;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
@@ -347,7 +347,7 @@ async function bootstrap() {
     statusEl.textContent = 'Loading oxml-wasm WebAssembly binary...';
     await loadWasmWithRetry(3);
     wasmReady = true;
-    statusEl.textContent = 'oxml-wasm 0.0.19 engine active (#![forbid(unsafe_code)])';
+    statusEl.textContent = 'oxml-wasm 0.0.20 engine active (#![forbid(unsafe_code)])';
     statusEl.className = 'status-tag status-success';
   } catch (err) {
     statusEl.textContent = 'WASM initialization failed: ' + (err.message || err);

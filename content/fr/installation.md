@@ -105,7 +105,7 @@ Ajoutez `oxml` à votre fichier `Cargo.toml` :
 
 ```toml
 [dependencies]
-oxml = "0.0.19"
+oxml = "0.0.20"
 ```
 
 Ou installez-le directement via la ligne de commande Cargo :
@@ -132,14 +132,14 @@ Activez les fonctionnalités souhaitées dans votre manifeste :
 
 ```toml
 [dependencies]
-oxml = { version = "0.0.19", features = ["async", "tracing"] }
+oxml = { version = "0.0.20", features = ["async", "tracing"] }
 ```
 
 <h2 id="satellites">Outils Satellites</h2>
 
 Installez les outils spécialisés de l'écosystème synchronisé `oxml` :
 
-- **Outil en ligne de commande :** `cargo install oxml-cli --version 0.0.19 --locked`
+- **Outil en ligne de commande :** `cargo install oxml-cli --version 0.0.20 --locked`
 - **Module WebAssembly :** construit avec `wasm-pack` depuis le dépôt [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) (non publié sur npm)
-- **Serveur MCP pour agents IA :** `cargo install oxml-mcp --version 0.0.19 --locked`
+- **Serveur MCP pour agents IA :** `cargo install oxml-mcp --version 0.0.20 --locked`
 - **Validateur de Schéma XML :** `cargo add xmlschema`

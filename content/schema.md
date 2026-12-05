@@ -105,7 +105,7 @@ Add `xmlschema` to your dependencies:
 
 ```toml
 [dependencies]
-xmlschema = "0.0.19"
+xmlschema = "0.0.20"
 ```
 
 <h2 id="example">Validation Example</h2>
