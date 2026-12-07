@@ -15,6 +15,17 @@ suite ships the same version number, and this website is a member.
 
 ## [0.0.21] - Unreleased
 
+### Changed
+
+- **An oxml logo replaces the theme's placeholder.** The Lucid "L" mark
+  gives way to `<o/>`, an empty XML element named o, in the same blues.
+  `assets/logo.svg` and `favicon.ico` are the masters cloudcdn.pro
+  syncs from.
+- **The favicon comes from cloudcdn.pro.** Pages link
+  `cloudcdn.pro/oxml/v1/favicon.ico` and `logos/oxml.svg`, the build no
+  longer publishes `favicon.ico` or `assets/logo.svg`, and the
+  `ai-plugin.json` `logo_url` points at cloudcdn.pro.
+
 ### Fixed
 
 - **The logo is labelled oxml.** `assets/logo.svg` carried the Lucid
