@@ -25,6 +25,12 @@ suite ships the same version number, and this website is a member.
   `cloudcdn.pro/oxml/v1/favicon.ico` and `logos/oxml.svg`, the build no
   longer publishes `favicon.ico` or `assets/logo.svg`, and the
   `ai-plugin.json` `logo_url` points at cloudcdn.pro.
+- **No agent manifests until ssg writes correct ones.** ssg 0.0.77's
+  `.well-known/ai-plugin.json` names `/openapi.yaml`, `/legal` and a
+  mail address that do not exist, and its `mcp.json` an MCP endpoint
+  that does not exist, so both are switched off in `ssg.toml`. They had
+  never been deployed: the Pages upload skips dot-directories. The
+  `logo_url` rewrite goes with them.
 
 ### Fixed
 
