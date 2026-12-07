@@ -13,7 +13,13 @@ build:
 	@mkdir -p public/images public/assets
 	@cp -f images/*.webp images/*.png public/images/ 2>/dev/null || true
 	@cp -Rf _layouts/assets/* public/assets/ 2>/dev/null || true
-	@cp -f _layouts/favicon.ico public/favicon.ico 2>/dev/null || true
+	@# The logo and favicon are served from cloudcdn.pro; the files here are
+	@# only the masters it syncs from, so they are not published.
+	@rm -f public/assets/logo.svg
+	@# ssg copies _layouts/favicon.ico and points ai-plugin.json's logo_url
+	@# at <base_url>/favicon.ico; both go to cloudcdn.pro instead.
+	@rm -f public/favicon.ico
+	@python3 -c 'import json, pathlib; p = pathlib.Path("public/.well-known/ai-plugin.json"); d = json.loads(p.read_text()) if p.exists() else None; d and d.update(logo_url="https://cloudcdn.pro/oxml/v1/favicon.ico"); d and p.write_text(json.dumps(d, indent=2) + "\n")'
 	@cp -f CNAME public/CNAME
 	@cp -f public/404/index.html public/404.html 2>/dev/null || true
 	@touch public/.nojekyll
