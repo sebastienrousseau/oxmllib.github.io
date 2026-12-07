@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Every member of the [oxml](https://github.com/sebastienrousseau/oxml)
 suite ships the same version number, and this website is a member.
 
+## [0.0.21] - Unreleased
+
+### Fixed
+
+- **The logo is labelled oxml.** `assets/logo.svg` carried the Lucid
+  theme's `aria-label="Lucid"`, so screen readers announced the oxml
+  logo and favicon as "Lucid".
+
 ## [0.0.20] - Unreleased
 
 ### Changed
