@@ -15,10 +15,13 @@ url_prefix = "sub_path"
 
 [agents]
 agents_txt = true
-ai_plugin = true
+# Off until ssg writes manifests that point only at what exists (ssg plan
+# WP-N12): 0.0.77's ai-plugin.json names /openapi.yaml, /legal and a mail
+# address that do not exist, and its mcp.json an endpoint that does not.
+ai_plugin = false
 
 [agents.mcp]
-enabled = true
+enabled = false
 
 [edge_headers]
 targets = ["netlify", "cloudflare"]

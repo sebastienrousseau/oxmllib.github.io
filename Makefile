@@ -16,10 +16,9 @@ build:
 	@# The logo and favicon are served from cloudcdn.pro; the files here are
 	@# only the masters it syncs from, so they are not published.
 	@rm -f public/assets/logo.svg
-	@# ssg copies _layouts/favicon.ico and points ai-plugin.json's logo_url
-	@# at <base_url>/favicon.ico; both go to cloudcdn.pro instead.
+	@# ssg copies _layouts/favicon.ico into the site; it is served from
+	@# cloudcdn.pro instead (ssg plan F73).
 	@rm -f public/favicon.ico
-	@python3 -c 'import json, pathlib; p = pathlib.Path("public/.well-known/ai-plugin.json"); d = json.loads(p.read_text()) if p.exists() else None; d and d.update(logo_url="https://cloudcdn.pro/oxml/v1/favicon.ico"); d and p.write_text(json.dumps(d, indent=2) + "\n")'
 	@cp -f CNAME public/CNAME
 	@cp -f public/404/index.html public/404.html 2>/dev/null || true
 	@touch public/.nojekyll
