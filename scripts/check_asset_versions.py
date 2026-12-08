@@ -8,6 +8,7 @@ playground.js itself, but not the files it loads at run time: the
 wasm-bindgen glue and the WebAssembly binary. Each reference below must
 name the site's VERSION, which the release bumps.
 """
+
 import pathlib
 import re
 import sys
@@ -25,7 +26,9 @@ def main() -> int:
     for url in URLS:
         found = re.findall(re.escape(url) + r"(\?v=[0-9.]+)?['\"]", text)
         if not found or any(q != want for q in found):
-            bad.append(f"{PLAYGROUND}: {url} must end in {want}, found {found or 'nothing'}")
+            bad.append(
+                f"{PLAYGROUND}: {url} must end in {want}, found {found or 'nothing'}"
+            )
     for line in bad:
         print(f"FAIL {line}")
     return 1 if bad else 0
