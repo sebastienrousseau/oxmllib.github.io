@@ -14,7 +14,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PLAYGROUND = "_layouts/assets/playground.js"
+PLAYGROUND = "static/assets/playground.js"
 URLS = ("./wasm/oxml_wasm.js", "./wasm/oxml_wasm_bg.wasm")
 
 

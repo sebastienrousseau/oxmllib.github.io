@@ -8,3 +8,4 @@ examples/target/
 .theme/
 .DS_Store
 *.log
+.build/

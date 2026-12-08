@@ -57,7 +57,8 @@ jobs:
             if [ -e "public/$f" ]; then echo "::error::public/$f must not be published"; exit 1; fi
           done
 
-  # The layouts come from the oxmllib theme in ssg-themes.github.io.
+  # The layouts come from the Document theme (themes/document) in
+  # ssg-themes.github.io.
   # Check the theme out at a pinned commit and fail when the committed
   # _layouts/ differ from it, so a layout change made here without the
   # theme change (or the reverse) is caught in review. Bump THEME_SHA in
@@ -67,14 +68,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      # Pending: themes/oxmllib is not published in ssg-themes.github.io
+      # Pending: themes/document is not published in ssg-themes.github.io
       # yet. Replace with the commit that adds it.
-      THEME_SHA: "PENDING-oxmllib-theme"
+      THEME_SHA: "PENDING-document"
     steps:
       - name: Require a pinned theme commit
         run: |
           if ! printf '%s' "${THEME_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
-            echo "::error::THEME_SHA is not pinned yet: publish themes/oxmllib in ssg-themes.github.io and set THEME_SHA to that commit."
+            echo "::error::THEME_SHA is not pinned yet: publish themes/document in ssg-themes.github.io and set THEME_SHA to that commit."
             exit 1
           fi
 
@@ -93,8 +94,8 @@ jobs:
 
       - name: Diff _layouts/ against the theme
         run: |
-          make theme-sync THEME_DIR=.theme/themes/oxmllib
+          make theme-sync THEME_DIR=.theme/themes/document
           if ! git diff --exit-code -- _layouts || [ -n "$(git status --porcelain -- _layouts)" ]; then
-            echo "::error::_layouts/ differs from themes/oxmllib at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
+            echo "::error::_layouts/ differs from themes/document at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
             exit 1
           fi

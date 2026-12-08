@@ -1,4 +1,4 @@
-# Typed front-matter contract for oxmllib.com (Lucid theme)
+# Typed front-matter contract for oxmllib.com (Document theme)
 
 [[schemas]]
 name = "page"
@@ -19,11 +19,6 @@ type = "string"
 required = true
 
 [[schemas.fields]]
-name = "copyright"
-type = "string"
-required = true
-
-[[schemas.fields]]
 name = "copyright_year"
 type = "string"
 required = true
@@ -39,17 +34,7 @@ type = "string"
 required = true
 
 [[schemas.fields]]
-name = "en_current"
-type = "string"
-required = false
-
-[[schemas.fields]]
 name = "footer_note"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "fr_current"
 type = "string"
 required = false
 
@@ -75,11 +60,6 @@ required = false
 
 [[schemas.fields]]
 name = "label_langs"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "label_made_with"
 type = "string"
 required = false
 
@@ -149,99 +129,9 @@ type = "string"
 required = false
 
 [[schemas.fields]]
-name = "nav_install"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_cli"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_xpath"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_wasm"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_mcp"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_lsp"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_schema"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_arch"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_conformance"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_a11y"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_migrate_lxml"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_migrate_roxmltree"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_cookbook"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_playground"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_compare"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_benchmarks"
-type = "string"
-required = false
-
-[[schemas.fields]]
-name = "nav_security"
-type = "string"
-required = false
-
-[[schemas.fields]]
 name = "schema"
 type = "string"
 required = true
-
-[[schemas.fields]]
-name = "screenshot_alt"
-type = "string"
-required = false
 
 [[schemas.fields]]
 name = "short_name"

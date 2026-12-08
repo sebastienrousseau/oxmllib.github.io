@@ -19,8 +19,8 @@ suite ships the same version number, and this website is a member.
 
 - **An oxml logo replaces the theme's placeholder.** The Lucid "L" mark
   gives way to `<o/>`, an empty XML element named o, in the same blues.
-  `assets/logo.svg` and `favicon.ico` are the masters cloudcdn.pro
-  syncs from.
+  `static/assets/logo.svg` and `static/favicon.ico` are the masters
+  cloudcdn.pro syncs from.
 - **The favicon comes from cloudcdn.pro.** Pages link
   `cloudcdn.pro/oxml/v1/favicon.ico` and `logos/oxml.svg`, the build no
   longer publishes `favicon.ico` or `assets/logo.svg`, and the
@@ -59,9 +59,25 @@ suite ships the same version number, and this website is a member.
 - **ssg 0.0.77 comes from mise.** `mise.toml` pins it, and CI installs
   the same release from its archive after checking its SHA-256, instead
   of compiling it with `cargo install`.
-- **The layouts are the `oxmllib` theme.** CI fails when `_layouts/`
-  differs from `themes/oxmllib` in ssg-themes.github.io at the pinned
-  commit; `make theme-sync` copies it.
+- **The layouts are the anonymous Document theme.** `_layouts/` is
+  `themes/document` in ssg-themes.github.io byte for byte, a theme that
+  passes every gallery gate. It prints no site of its own: the name,
+  logo, links, labels, software facts, images and copyright holder are
+  front matter, kept once per locale in `brand/<locale>.yml` and copied
+  into every page by `scripts/brand_keys.py` (`make brand`; `make build`
+  fails when a page is stale). The playground's engine moves to
+  `static/assets/` and the build stages it beside the layouts, so ssg
+  still fingerprints it and pins it with SRI, and only the playground
+  page loads it. CI fails when `_layouts/` differs from the theme at the
+  pinned commit (`THEME_SHA` is pending until the theme is published);
+  `make theme-sync` copies it.
+- **`make build` checks the URLs search engines report.**
+  `scripts/check-seo.py` fails on `/x/index.html` links, sitemap entries
+  that are not canonical, hreflang alternates that are not built pages,
+  `og:url` that differs from the canonical and development hosts.
+- **The French pages are labelled in French.** The skip link, footer
+  note and copy-as-Markdown button now read the same on every French
+  page, instead of three wordings of the note and an English button.
 - **The build publishes only what the site serves.**
   `scripts/prune-output.py` drops the per-page copies of sitemap, RSS,
   robots and manifest files, the news and per-language sitemaps, ssg's
@@ -72,6 +88,17 @@ suite ships the same version number, and this website is a member.
 
 ### Fixed
 
+- **The home page code samples show their XML.** The Rust, MCP and
+  WebAssembly tabs printed `parse("Dune")` because the browser read
+  `<library><book>` in the sample as markup; the samples are escaped.
+- **The search button's name matches its label.** The generator's
+  shortcut hint made the visible text "Search K" while the accessible
+  name was "Search" (WCAG 2.5.3); the hint is no longer shown.
+- **Every control is a 44 px target.** The code tabs (40 px), the
+  copy-as-Markdown button and playground buttons (38 px) and the
+  `llms.txt` link (36 px) were below the AAA target size.
+- **The playground has no blocked inline styles.** Four `style`
+  attributes the page's CSP blocks, and the console reported, are gone.
 - **The logo is labelled oxml.** `assets/logo.svg` carried the Lucid
   theme's `aria-label="Lucid"`, so screen readers announced the oxml
   logo and favicon as "Lucid".

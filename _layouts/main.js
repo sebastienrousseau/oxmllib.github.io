@@ -197,7 +197,13 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
           var original = copyMdBtn.innerHTML;
-          copyMdBtn.innerHTML = '<span aria-hidden="true">✓</span> Copied!';
+          var done = copyMdBtn.getAttribute("data-label-copied") || "Copied";
+          copyMdBtn.textContent = "";
+          var tick = document.createElement("span");
+          tick.setAttribute("aria-hidden", "true");
+          tick.textContent = "\u2713";
+          copyMdBtn.appendChild(tick);
+          copyMdBtn.appendChild(document.createTextNode(" " + done));
           setTimeout(function () { copyMdBtn.innerHTML = original; }, 2000);
         });
       }

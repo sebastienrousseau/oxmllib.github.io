@@ -10,7 +10,7 @@
   sitemap.xml), ssg's caches, and the CNAME and .nojekyll files only
   GitHub Pages read.
 - The logo and favicon are served from cloudcdn.pro, so the copy ssg
-  fingerprints from _layouts/assets/logo.svg is removed.
+  fingerprints from static/assets/logo.svg is removed.
 - Internal links and hreflang alternates use the directory form /x/,
   never /x/index.html, so they match the canonical URL.
 - The 404 page is published only as the root 404.html, marked noindex,

@@ -3,72 +3,72 @@
 <section class="hero" aria-labelledby="hero-h">
   <div class="lu-shell hero-in">
     <p class="eyebrow"><span class="eyebrow-tag">{{hero_tag}}</span> {{hero_tagline}}</p>
-    <div class="version-banner" role="status"><span class="version-banner-dot" aria-hidden="true"></span> {{version_banner_text}}</div>
+    {{#if version_banner_text}}<div class="version-banner" role="status"><span class="version-banner-dot" aria-hidden="true"></span> {{version_banner_text}}</div>{{/if}}
     <h1 id="hero-h" class="hero-h">{{headline}}</h1>
     <p class="hero-lead">{{lead}}</p>
     <p class="hero-actions">
-      <a class="btn btn-primary" href="{{locale_path}}{{slug_install}}/">{{cta_primary}}</a>
-      <a class="btn btn-quiet" href="{{locale_path}}{{slug_arch}}/">{{cta_secondary}}</a>
+      <a class="btn btn-primary" href="{{cta_primary_url}}">{{cta_primary}}</a>
+      {{#if cta_secondary}}<a class="btn btn-quiet" href="{{cta_secondary_url}}">{{cta_secondary}}</a>{{/if}}
     </p>
-    <figure class="hero-photo">
-      <img src="https://cloudcdn.pro/oxml/v1/images/conny-schneider-xuTJZ7uD7PI-640.webp" srcset="https://cloudcdn.pro/oxml/v1/images/conny-schneider-xuTJZ7uD7PI-320.webp 320w, https://cloudcdn.pro/oxml/v1/images/conny-schneider-xuTJZ7uD7PI-480.webp 480w, https://cloudcdn.pro/oxml/v1/images/conny-schneider-xuTJZ7uD7PI-640.webp 640w, https://cloudcdn.pro/oxml/v1/images/conny-schneider-xuTJZ7uD7PI-768.webp 768w, https://cloudcdn.pro/oxml/v1/images/conny-schneider-xuTJZ7uD7PI-960.webp 960w, https://cloudcdn.pro/oxml/v1/images/conny-schneider-xuTJZ7uD7PI-1200.webp 1200w" sizes="(max-width: 54rem) 100vw, 54rem" width="1200" height="672" alt="{{hero_image_alt}}" fetchpriority="high">
-    </figure>
+    {{#if hero_img}}<figure class="hero-photo">
+      <img src="{{hero_img}}" srcset="{{hero_img_srcset}}" sizes="(max-width: 54rem) 100vw, 54rem" width="{{hero_img_width}}" height="{{hero_img_height}}" alt="{{hero_image_alt}}" fetchpriority="high">
+    </figure>{{/if}}
   </div>
 </section>
 
-<section class="band" aria-labelledby="start-h">
+{{#if start_h}}<section class="band" aria-labelledby="start-h">
   <div class="lu-shell">
     <h2 id="start-h" class="band-h">{{start_h}}</h2>
     <p class="band-lead">{{start_lead}}</p>
     <div class="code-tabs">
       <div class="tab-list" role="tablist" aria-label="{{tabs_label}}">
-        <button class="tab-btn" type="button" role="tab" id="tab-rust" aria-selected="true" aria-controls="panel-rust">{{tab_rust}}</button>
-        <button class="tab-btn" type="button" role="tab" id="tab-cli" aria-selected="false" tabindex="-1" aria-controls="panel-cli">{{tab_cli}}</button>
-        <button class="tab-btn" type="button" role="tab" id="tab-mcp" aria-selected="false" tabindex="-1" aria-controls="panel-mcp">{{tab_mcp}}</button>
-        <button class="tab-btn" type="button" role="tab" id="tab-wasm" aria-selected="false" tabindex="-1" aria-controls="panel-wasm">{{tab_wasm}}</button>
+        <button class="tab-btn" type="button" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">{{tab_1}}</button>
+        {{#if tab_2}}<button class="tab-btn" type="button" role="tab" id="tab-2" aria-selected="false" tabindex="-1" aria-controls="panel-2">{{tab_2}}</button>{{/if}}
+        {{#if tab_3}}<button class="tab-btn" type="button" role="tab" id="tab-3" aria-selected="false" tabindex="-1" aria-controls="panel-3">{{tab_3}}</button>{{/if}}
+        {{#if tab_4}}<button class="tab-btn" type="button" role="tab" id="tab-4" aria-selected="false" tabindex="-1" aria-controls="panel-4">{{tab_4}}</button>{{/if}}
       </div>
-      <div class="tab-panel is-active" id="panel-rust" role="tabpanel" tabindex="0" aria-labelledby="tab-rust">
-        <pre class="snippet-body"><code>{{code_rust}}</code></pre>
+      <div class="tab-panel is-active" id="panel-1" role="tabpanel" tabindex="0" aria-labelledby="tab-1">
+        <pre class="snippet-body"><code>{{code_1}}</code></pre>
       </div>
-      <div class="tab-panel" id="panel-cli" role="tabpanel" tabindex="0" aria-labelledby="tab-cli" hidden>
-        <pre class="snippet-body"><code>{{code_cli}}</code></pre>
-      </div>
-      <div class="tab-panel" id="panel-mcp" role="tabpanel" tabindex="0" aria-labelledby="tab-mcp" hidden>
-        <pre class="snippet-body"><code>{{code_mcp}}</code></pre>
-      </div>
-      <div class="tab-panel" id="panel-wasm" role="tabpanel" tabindex="0" aria-labelledby="tab-wasm" hidden>
-        <pre class="snippet-body"><code>{{code_wasm}}</code></pre>
-      </div>
+      {{#if tab_2}}<div class="tab-panel" id="panel-2" role="tabpanel" tabindex="0" aria-labelledby="tab-2" hidden>
+        <pre class="snippet-body"><code>{{code_2}}</code></pre>
+      </div>{{/if}}
+      {{#if tab_3}}<div class="tab-panel" id="panel-3" role="tabpanel" tabindex="0" aria-labelledby="tab-3" hidden>
+        <pre class="snippet-body"><code>{{code_3}}</code></pre>
+      </div>{{/if}}
+      {{#if tab_4}}<div class="tab-panel" id="panel-4" role="tabpanel" tabindex="0" aria-labelledby="tab-4" hidden>
+        <pre class="snippet-body"><code>{{code_4}}</code></pre>
+      </div>{{/if}}
     </div>
   </div>
-</section>
+</section>{{/if}}
 
-<section class="band band-soft" aria-labelledby="feat-h">
+{{#if features_h}}<section class="band band-soft" aria-labelledby="feat-h">
   <div class="lu-shell">
     <h2 id="feat-h" class="band-h">{{features_h}}</h2>
     <p class="band-lead">{{features_lead}}</p>
     <ul class="cards">
-      <li class="card">
+      {{#if f1_h}}<li class="card">
         <h3 class="card-h">{{f1_h}}</h3>
         <p>{{f1_body}}</p>
-      </li>
-      <li class="card">
+      </li>{{/if}}
+      {{#if f2_h}}<li class="card">
         <h3 class="card-h">{{f2_h}}</h3>
         <p>{{f2_body}}</p>
-      </li>
-      <li class="card">
+      </li>{{/if}}
+      {{#if f3_h}}<li class="card">
         <h3 class="card-h">{{f3_h}}</h3>
         <p>{{f3_body}}</p>
-      </li>
-      <li class="card">
+      </li>{{/if}}
+      {{#if f4_h}}<li class="card">
         <h3 class="card-h">{{f4_h}}</h3>
         <p>{{f4_body}}</p>
-      </li>
+      </li>{{/if}}
     </ul>
   </div>
-</section>
+</section>{{/if}}
 
-<section class="band" aria-labelledby="matrix-h">
+{{#if matrix_h}}<section class="band" aria-labelledby="matrix-h">
   <div class="lu-shell">
     <h2 id="matrix-h" class="band-h">{{matrix_h}}</h2>
     <p class="band-lead">{{matrix_lead}}</p>
@@ -76,122 +76,130 @@
       <table class="matrix-table">
         <thead>
           <tr>
-            <th scope="col">{{th_feature}}</th>
-            <th scope="col">{{th_oxml}}</th>
-            <th scope="col">{{th_quick_xml}}</th>
-            <th scope="col">{{th_roxmltree}}</th>
-            <th scope="col">{{th_xot}}</th>
-            <th scope="col">{{th_xee}}</th>
+            <th scope="col">{{m_col_0}}</th>
+            {{#if m_col_1}}<th scope="col">{{m_col_1}}</th>{{/if}}
+            {{#if m_col_2}}<th scope="col">{{m_col_2}}</th>{{/if}}
+            {{#if m_col_3}}<th scope="col">{{m_col_3}}</th>{{/if}}
+            {{#if m_col_4}}<th scope="col">{{m_col_4}}</th>{{/if}}
+            {{#if m_col_5}}<th scope="col">{{m_col_5}}</th>{{/if}}
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th scope="row">{{feat_safety}}</th>
-            <td class="matrix-badge-pass">{{val_oxml_safety}}</td>
-            <td class="matrix-badge-pass">{{val_quick_xml_safety}}</td>
-            <td class="matrix-badge-pass">{{val_roxmltree_safety}}</td>
-            <td class="matrix-badge-pass">{{val_xot_safety}}</td>
-            <td class="matrix-badge-pass">{{val_xee_safety}}</td>
-          </tr>
-          <tr>
-            <th scope="row">{{feat_mutation}}</th>
-            <td class="matrix-badge-pass">{{val_oxml_mutation}}</td>
-            <td>{{val_quick_xml_mutation}}</td>
-            <td class="matrix-badge-fail">{{val_roxmltree_mutation}}</td>
-            <td class="matrix-badge-pass">{{val_xot_mutation}}</td>
-            <td class="matrix-badge-fail">{{val_xee_mutation}}</td>
-          </tr>
-          <tr>
-            <th scope="row">{{feat_xpath}}</th>
-            <td class="matrix-badge-pass">{{val_oxml_xpath}}</td>
-            <td class="matrix-badge-fail">{{val_quick_xml_xpath}}</td>
-            <td class="matrix-badge-fail">{{val_roxmltree_xpath}}</td>
-            <td class="matrix-badge-fail">{{val_xot_xpath}}</td>
-            <td class="matrix-badge-pass">{{val_xee_xpath}}</td>
-          </tr>
-          <tr>
-            <th scope="row">{{feat_xsd}}</th>
-            <td class="matrix-badge-pass">{{val_oxml_xsd}}</td>
-            <td class="matrix-badge-fail">{{val_quick_xml_xsd}}</td>
-            <td class="matrix-badge-fail">{{val_roxmltree_xsd}}</td>
-            <td class="matrix-badge-fail">{{val_xot_xsd}}</td>
-            <td class="matrix-badge-fail">{{val_xee_xsd}}</td>
-          </tr>
-          <tr>
-            <th scope="row">{{feat_wasm}}</th>
-            <td class="matrix-badge-pass">{{val_oxml_wasm}}</td>
-            <td>{{val_quick_xml_wasm}}</td>
-            <td>{{val_roxmltree_wasm}}</td>
-            <td>{{val_xot_wasm}}</td>
-            <td>{{val_xee_wasm}}</td>
-          </tr>
-          <tr>
-            <th scope="row">{{feat_mcp}}</th>
-            <td class="matrix-badge-pass">{{val_oxml_mcp}}</td>
-            <td class="matrix-badge-fail">{{val_quick_xml_mcp}}</td>
-            <td class="matrix-badge-fail">{{val_roxmltree_mcp}}</td>
-            <td class="matrix-badge-fail">{{val_xot_mcp}}</td>
-            <td class="matrix-badge-fail">{{val_xee_mcp}}</td>
-          </tr>
-          <tr>
-            <th scope="row">{{feat_best_for}}</th>
-            <td>{{val_oxml_best_for}}</td>
-            <td>{{val_quick_xml_best_for}}</td>
-            <td>{{val_roxmltree_best_for}}</td>
-            <td>{{val_xot_best_for}}</td>
-            <td>{{val_xee_best_for}}</td>
-          </tr>
+          {{#if m_row_1}}<tr>
+            <th scope="row">{{m_row_1}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_1_1_s}}">{{m_row_1_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_1_2_s}}">{{m_row_1_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_1_3_s}}">{{m_row_1_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_1_4_s}}">{{m_row_1_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_1_5_s}}">{{m_row_1_5}}</td>{{/if}}
+          </tr>{{/if}}
+          {{#if m_row_2}}<tr>
+            <th scope="row">{{m_row_2}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_2_1_s}}">{{m_row_2_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_2_2_s}}">{{m_row_2_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_2_3_s}}">{{m_row_2_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_2_4_s}}">{{m_row_2_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_2_5_s}}">{{m_row_2_5}}</td>{{/if}}
+          </tr>{{/if}}
+          {{#if m_row_3}}<tr>
+            <th scope="row">{{m_row_3}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_3_1_s}}">{{m_row_3_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_3_2_s}}">{{m_row_3_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_3_3_s}}">{{m_row_3_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_3_4_s}}">{{m_row_3_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_3_5_s}}">{{m_row_3_5}}</td>{{/if}}
+          </tr>{{/if}}
+          {{#if m_row_4}}<tr>
+            <th scope="row">{{m_row_4}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_4_1_s}}">{{m_row_4_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_4_2_s}}">{{m_row_4_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_4_3_s}}">{{m_row_4_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_4_4_s}}">{{m_row_4_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_4_5_s}}">{{m_row_4_5}}</td>{{/if}}
+          </tr>{{/if}}
+          {{#if m_row_5}}<tr>
+            <th scope="row">{{m_row_5}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_5_1_s}}">{{m_row_5_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_5_2_s}}">{{m_row_5_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_5_3_s}}">{{m_row_5_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_5_4_s}}">{{m_row_5_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_5_5_s}}">{{m_row_5_5}}</td>{{/if}}
+          </tr>{{/if}}
+          {{#if m_row_6}}<tr>
+            <th scope="row">{{m_row_6}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_6_1_s}}">{{m_row_6_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_6_2_s}}">{{m_row_6_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_6_3_s}}">{{m_row_6_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_6_4_s}}">{{m_row_6_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_6_5_s}}">{{m_row_6_5}}</td>{{/if}}
+          </tr>{{/if}}
+          {{#if m_row_7}}<tr>
+            <th scope="row">{{m_row_7}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_7_1_s}}">{{m_row_7_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_7_2_s}}">{{m_row_7_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_7_3_s}}">{{m_row_7_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_7_4_s}}">{{m_row_7_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_7_5_s}}">{{m_row_7_5}}</td>{{/if}}
+          </tr>{{/if}}
+          {{#if m_row_8}}<tr>
+            <th scope="row">{{m_row_8}}</th>
+            {{#if m_col_1}}<td class="matrix-badge-{{m_row_8_1_s}}">{{m_row_8_1}}</td>{{/if}}
+            {{#if m_col_2}}<td class="matrix-badge-{{m_row_8_2_s}}">{{m_row_8_2}}</td>{{/if}}
+            {{#if m_col_3}}<td class="matrix-badge-{{m_row_8_3_s}}">{{m_row_8_3}}</td>{{/if}}
+            {{#if m_col_4}}<td class="matrix-badge-{{m_row_8_4_s}}">{{m_row_8_4}}</td>{{/if}}
+            {{#if m_col_5}}<td class="matrix-badge-{{m_row_8_5_s}}">{{m_row_8_5}}</td>{{/if}}
+          </tr>{{/if}}
         </tbody>
       </table>
     </div>
   </div>
-</section>
+</section>{{/if}}
 
-<section class="band band-soft" aria-labelledby="limits-h">
+{{#if limits_h}}<section class="band band-soft" aria-labelledby="limits-h">
   <div class="lu-shell">
     <h2 id="limits-h" class="band-h">{{limits_h}}</h2>
     <p class="band-lead">{{limits_lead}}</p>
     <div class="limits-grid">
-      <div class="limit-card">
+      {{#if l1_h}}<div class="limit-card">
         <h3 class="limit-title">{{l1_h}}</h3>
         <p>{{l1_body}}</p>
-      </div>
-      <div class="limit-card">
+      </div>{{/if}}
+      {{#if l2_h}}<div class="limit-card">
         <h3 class="limit-title">{{l2_h}}</h3>
         <p>{{l2_body}}</p>
-      </div>
-      <div class="limit-card">
+      </div>{{/if}}
+      {{#if l3_h}}<div class="limit-card">
         <h3 class="limit-title">{{l3_h}}</h3>
         <p>{{l3_body}}</p>
-      </div>
+      </div>{{/if}}
     </div>
   </div>
-</section>
+</section>{{/if}}
 
 <section class="band" aria-labelledby="proof-h">
   <div class="lu-shell">
     <h2 id="proof-h" class="band-h">{{proof_h}}</h2>
     <p class="band-lead">{{proof_lead}}</p>
     <dl class="facts">
-      <div class="fact">
+      {{#if proof_1_t}}<div class="fact">
         <dt class="fact-t">{{proof_1_t}}</dt>
         <dd class="fact-d">{{proof_1_d}}</dd>
-      </div>
-      <div class="fact">
+      </div>{{/if}}
+      {{#if proof_2_t}}<div class="fact">
         <dt class="fact-t">{{proof_2_t}}</dt>
         <dd class="fact-d">{{proof_2_d}}</dd>
-      </div>
-      <div class="fact">
+      </div>{{/if}}
+      {{#if proof_3_t}}<div class="fact">
         <dt class="fact-t">{{proof_3_t}}</dt>
         <dd class="fact-d">{{proof_3_d}}</dd>
-      </div>
-      <div class="fact">
+      </div>{{/if}}
+      {{#if proof_4_t}}<div class="fact">
         <dt class="fact-t">{{proof_4_t}}</dt>
         <dd class="fact-d">{{proof_4_d}}</dd>
-      </div>
+      </div>{{/if}}
     </dl>
     <p class="band-cta">
-      <a class="btn btn-primary" href="{{locale_path}}{{slug_install}}/">{{cta_final}}</a>
+      <a class="btn btn-primary" href="{{cta_final_url}}">{{cta_final}}</a>
     </p>
   </div>
 </section>

@@ -21,7 +21,7 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
 
 `oxmllib.com` is the official documentation platform and knowledge base for the [`oxml`](https://github.com/sebastienrousseau/oxml) ecosystem—a fast, ergonomic, memory-safe pure Rust XML toolkit built with `#![forbid(unsafe_code)]`.
 
-Built with its own `oxmllib` theme (derived from [Lucid](https://ssg-themes.github.io/lucid/), kept in [ssg-themes](https://github.com/sebastienrousseau/ssg-themes.github.io)) on the [Static Site Generator (SSG)](https://static-site-generator.com/) engine, `oxmllib.com` enforces rigorous standards:
+Built with the anonymous Document theme (`themes/document` in [ssg-themes](https://github.com/sebastienrousseau/ssg-themes.github.io); the site's brand lives in `brand/<locale>.yml`) on the [Static Site Generator (SSG)](https://static-site-generator.com/) engine, `oxmllib.com` enforces rigorous standards:
 - **WCAG 2.2 AAA Accessibility**: 7:1 minimum contrast ratios, 44px minimum target sizes, full keyboard navigation, zero client-side JavaScript required for baseline readability.
 - **Bilingual Internationalization**: Complete parallel English (`en`) and French (`fr`) manuals.
 - **High-Resolution Photography**: Optimized responsive stock photography hosted on [CloudCDN](https://cloudcdn.pro).

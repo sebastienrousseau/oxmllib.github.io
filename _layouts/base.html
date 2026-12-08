@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Document theme shell. Every brand string (site name, logo, links,
+     software facts, copyright holder) comes from the front matter of each
+     page, so the layouts carry no site of their own. README.md lists the
+     keys. `no-js` is removed by theme-init.js. -->
 <html lang="{{language}}" class="no-js">
   <head>
     <meta charset="utf-8" />
@@ -6,8 +11,10 @@
     <title>{{title}}</title>
     <meta name="description" content="{{description}}" />
 
-    <!-- Strict same-origin policy; see README "Security". `form_origin`
-         must name your form endpoint or the browser blocks the POST. -->
+    <!-- Same-origin policy. `wasm-unsafe-eval` lets a playground page
+         compile its own WebAssembly; it does not allow eval. `img_origin`
+         names the one extra host images may come from, and `form_origin`
+         a form endpoint; leave either empty and it is same-origin only. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self';
@@ -15,7 +22,7 @@
                object-src 'none';
                script-src 'self' 'wasm-unsafe-eval';
                style-src 'self';
-               img-src 'self' data: https://cloudcdn.pro;
+               img-src 'self' data: {{img_origin}};
                font-src 'self';
                connect-src 'self';
                manifest-src 'self';
@@ -27,22 +34,31 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="{{permalink}}" />
     <meta property="og:locale" content="{{language}}" />
-    <meta property="og:image" content="https://cloudcdn.pro/oxml/v1/og/home.png" />
-    <meta property="og:image:width" content="1500" />
-    <meta property="og:image:height" content="1000" />
-    <meta property="og:image:alt" content="{{screenshot_alt}}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{title}}" />
     <meta name="twitter:description" content="{{description}}" />
-    <meta name="twitter:image" content="https://cloudcdn.pro/oxml/v1/og/home.png" />
-    <meta name="twitter:image:alt" content="{{screenshot_alt}}" />
+    <!-- Open Graph consumers do not resolve relative paths: `og_image` is
+         an absolute URL, and `og_image_local` a path on this site, joined
+         to its URL here. Set one of them. -->
+    {{#if og_image}}<meta property="og:image" content="{{og_image}}" />
+    <meta property="og:image:width" content="{{og_image_width}}" />
+    <meta property="og:image:height" content="{{og_image_height}}" />
+    <meta property="og:image:alt" content="{{og_image_alt}}" />
+    <meta name="twitter:image" content="{{og_image}}" />
+    <meta name="twitter:image:alt" content="{{og_image_alt}}" />{{/if}}
+    {{#if og_image_local}}<meta property="og:image" content="{{site_url}}{{og_image_local}}" />
+    <meta property="og:image:alt" content="{{og_image_alt}}" />
+    <meta name="twitter:image" content="{{site_url}}{{og_image_local}}" />{{/if}}
 
     <link rel="canonical" href="{{permalink}}" />
-    <link rel="icon" href="https://cloudcdn.pro/oxml/v1/favicon.ico" sizes="any" />
-    <link rel="icon" href="https://cloudcdn.pro/oxml/v1/logos/oxml.svg" type="image/svg+xml" />
+    {{#if favicon}}<link rel="icon" href="{{favicon}}" sizes="any" />{{/if}}
+    {{#if logo}}<link rel="icon" href="{{logo}}" type="image/svg+xml" />{{/if}}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
 
+    <!-- Authored structured data; see README. The software node names
+         the library the site documents, the application node its
+         command-line tool when it has one. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -54,46 +70,35 @@
           "description": "{{description}}",
           "inLanguage": "{{language}}",
           "url": "{{permalink}}",
-          "author": {
-            "@type": "Person",
-            "name": "{{author}}",
-            "sameAs": [
-              "https://github.com/sebastienrousseau",
-              "https://crates.io/users/sebastienrousseau"
-            ]
-          }
+          "author": { "@id": "{{site_url}}#author" }
+        },
+        {
+          "@type": "{{org_type}}",
+          "@id": "{{site_url}}#author",
+          "name": "{{org_name}}",
+          "url": "{{org_url}}"{{#if org_same_as_1}},
+          "sameAs": ["{{org_same_as_1}}"{{#if org_same_as_2}}, "{{org_same_as_2}}"{{/if}}]{{/if}}
         },
         {
           "@type": "SoftwareSourceCode",
           "@id": "{{site_url}}#software",
-          "name": "oxml",
-          "description": "Pure Rust XML toolkit with zero unsafe code: parsing, mutable arena DOM, XPath 1.0, XSD 1.0 validation, CLI, WebAssembly, and MCP server.",
-          "programmingLanguage": "Rust",
-          "runtimePlatform": ["Linux", "macOS", "Windows", "WebAssembly"],
-          "codeRepository": "https://github.com/sebastienrousseau/oxml",
-          "license": "https://opensource.org/licenses/MIT",
-          "version": "0.0.20",
-          "author": {
-            "@type": "Person",
-            "name": "{{author}}",
-            "sameAs": [
-              "https://github.com/sebastienrousseau",
-              "https://crates.io/users/sebastienrousseau"
-            ]
-          }
-        },
+          "name": "{{software_name}}",
+          "description": "{{software_description}}",
+          "programmingLanguage": "{{software_language}}",
+          "runtimePlatform": "{{software_platforms}}",
+          "codeRepository": "{{software_repo}}",
+          "license": "{{software_licence_url}}",
+          "version": "{{software_version}}",
+          "author": { "@id": "{{site_url}}#author" }
+        },{{#if app_name}}
         {
           "@type": "SoftwareApplication",
-          "@id": "https://oxmllib.com/cli/#application",
-          "name": "oxml-cli",
+          "@id": "{{site_url}}{{app_path}}#application",
+          "name": "{{app_name}}",
           "applicationCategory": "DeveloperApplication",
-          "operatingSystem": "Linux, macOS, Windows",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-          }
-        },
+          "operatingSystem": "{{app_os}}",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        },{{/if}}
         {
           "@type": "WebSite",
           "@id": "{{site_url}}#website",
@@ -106,9 +111,10 @@
     }
     </script>
 
-    <!-- Skeletonic Stylus core, loaded before the theme's own
-         stylesheet so its @layer skeletonic.* blocks are declared
-         first and the theme wins every overlap. -->
+    <!-- Skeletonic Stylus core, loaded before the theme stylesheet
+         so its @layer skeletonic.* blocks are declared first and the
+         theme wins every overlap. No apostrophes in head comments:
+         the ssg quality gate reads one as an opening quote. -->
     <link rel="stylesheet" href="{{base_path}}skeletonic.min.css" />
     <link rel="stylesheet" href="{{base_path}}styles.css" />
     <script src="{{base_path}}theme-init.js"></script>
