@@ -69,7 +69,7 @@ suite ships the same version number, and this website is a member.
   `static/assets/` and the build stages it beside the layouts, so ssg
   still fingerprints it and pins it with SRI, and only the playground
   page loads it. CI fails when `_layouts/` differs from the theme at the
-  pinned commit (`THEME_SHA` is pending until the theme is published);
+  pinned commit (`THEME_SHA` 1d1ee16);
   `make theme-sync` copies it.
 - **`make build` checks the URLs search engines report.**
   `scripts/check-seo.py` fails on `/x/index.html` links, sitemap entries

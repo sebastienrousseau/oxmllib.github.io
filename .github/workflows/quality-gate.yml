@@ -68,9 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      # Pending: themes/document is not published in ssg-themes.github.io
-      # yet. Replace with the commit that adds it.
-      THEME_SHA: "PENDING-document"
+      THEME_SHA: "1d1ee165856e380a75e92c03bd0d2a9c06ade868"
     steps:
       - name: Require a pinned theme commit
         run: |
