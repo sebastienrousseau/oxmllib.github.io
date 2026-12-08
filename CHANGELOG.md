@@ -31,6 +31,13 @@ suite ships the same version number, and this website is a member.
   that does not exist, so both are switched off in `ssg.toml`. They had
   never been deployed: the Pages upload skips dot-directories. The
   `logo_url` rewrite goes with them.
+- **Homepage front matter is read as YAML again.** frontmatter-gen
+  0.0.12 (used by ssg 0.0.77) guesses the format from the content, and
+  takes front matter holding both `{` and `=` for TOML. The homepages'
+  code samples did, so every build logged four TOML errors and ssg's
+  schema check silently skipped both homepages. Their `{` are now
+  written as `\u007B`, which YAML reads back as `{`: the built HTML is
+  byte-identical, and the schema check covers every page.
 
 ### Fixed
 
