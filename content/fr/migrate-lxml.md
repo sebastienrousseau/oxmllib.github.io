@@ -96,7 +96,7 @@ cur_compare: ""
 cur_benchmarks: ""
 cur_security: ""
 form_origin: "https://oxmllib.com"
-screenshot_alt: "Le site de documentation oxml montrant la navigation, des exemples de code et des guides d'architecture."
+screenshot_alt: "oxml — Memory-Safe XML Toolkit for Rust and WebAssembly"
 ---
 
 <h2 id="pourquoi-migrer">Pourquoi migrer ?</h2>

@@ -39,6 +39,16 @@ suite ships the same version number, and this website is a member.
   written as `\u007B`, which YAML reads back as `{`: the built HTML is
   byte-identical, and the schema check covers every page.
 
+- **Every image is served from cloudcdn.pro.** The social-preview
+  image (`og:image`, `twitter:image`) was a screenshot of the Lucid
+  theme demo, with a magazine cover showing a real person; it is now an
+  oxml card at `https://cloudcdn.pro/oxml/v1/og/home.png`, and its alt
+  text names the card. The homepage hero, a stock image with no recorded
+  source or licence, is now Conny Schneider's "A blue background with
+  lines and dots" (Unsplash License), served in six widths from
+  `https://cloudcdn.pro/oxml/v1/images/`. The `images/` folder and the
+  Makefile step that copied it into the site are removed.
+
 ### Fixed
 
 - **The logo is labelled oxml.** `assets/logo.svg` carried the Lucid

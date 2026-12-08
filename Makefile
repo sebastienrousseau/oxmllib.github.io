@@ -9,9 +9,9 @@ build:
 	@command -v ssg >/dev/null || { echo "ssg is required: cargo install ssg"; exit 1; }
 	@rm -rf public
 	ssg build -f ssg.toml
-	@# Copy layout assets, images, and CNAME into public/
-	@mkdir -p public/images public/assets
-	@cp -f images/*.webp images/*.png public/images/ 2>/dev/null || true
+	@# Copy layout assets and CNAME into public/. Images are served from
+	@# cloudcdn.pro, never from this site.
+	@mkdir -p public/assets
 	@cp -Rf _layouts/assets/* public/assets/ 2>/dev/null || true
 	@# The logo and favicon are served from cloudcdn.pro; the files here are
 	@# only the masters it syncs from, so they are not published.

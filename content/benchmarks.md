@@ -96,7 +96,7 @@ cur_compare: ""
 cur_benchmarks: " aria-current=\"page\""
 cur_security: ""
 form_origin: "https://oxmllib.com"
-screenshot_alt: "Criterion performance benchmark charts comparing oxml to other Rust XML parsers."
+screenshot_alt: "oxml — Memory-Safe XML Toolkit for Rust and WebAssembly"
 ---
 
 <h2 id="methodology">Methodology</h2>

@@ -96,7 +96,7 @@ cur_migrate_roxmltree: ""
 cur_cookbook: ""
 cur_playground: " aria-current=\"page\""
 form_origin: "https://oxmllib.com"
-screenshot_alt: "Le studio interactif WebAssembly oxml évaluant des requêtes XPath et inspectant du XML dans le navigateur."
+screenshot_alt: "oxml — Memory-Safe XML Toolkit for Rust and WebAssembly"
 ---
 
 <div class="playground-box" id="oxml-playground">

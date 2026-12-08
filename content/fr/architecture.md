@@ -96,7 +96,7 @@ cur_compare: ""
 cur_benchmarks: ""
 cur_security: ""
 form_origin: "https://oxmllib.com"
-screenshot_alt: "The oxml documentation website showing navigation, code examples, and architecture guides."
+screenshot_alt: "oxml — Memory-Safe XML Toolkit for Rust and WebAssembly"
 ---
 
 <h2 id="zero-unsafe">Règle Zéro Unsafe</h2>
