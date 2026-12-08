@@ -49,11 +49,37 @@ suite ships the same version number, and this website is a member.
   `https://cloudcdn.pro/oxml/v1/images/`. The `images/` folder and the
   Makefile step that copied it into the site are removed.
 
+- **Hosted on Cloudflare Workers, not GitHub Pages.** `wrangler.jsonc`
+  serves `public/` from Workers static assets: `oxmllib-preview` on
+  workers.dev for `feat/**` pushes, `oxmllib` on `oxmllib.com/*` from
+  `main`. A missing page answers 404 with the site's own page, and
+  `/404/` is no longer a 200 page. The Pages workflow and `CNAME` are
+  removed; `docs/WEBSITE-RUNBOOK.md` tracks the domain against the
+  website standard.
+- **ssg 0.0.77 comes from mise.** `mise.toml` pins it, and CI installs
+  the same release from its archive after checking its SHA-256, instead
+  of compiling it with `cargo install`.
+- **The layouts are the `oxmllib` theme.** CI fails when `_layouts/`
+  differs from `themes/oxmllib` in ssg-themes.github.io at the pinned
+  commit; `make theme-sync` copies it.
+- **The build publishes only what the site serves.**
+  `scripts/prune-output.py` drops the per-page copies of sitemap, RSS,
+  robots and manifest files, the news and per-language sitemaps, ssg's
+  caches and the unused logo copy; links and hreflang use `/x/`, not
+  `/x/index.html`; the 404 page is `noindex`; and `security.txt`
+  (RFC 9116) is published at the root and in `.well-known/`. `make
+  build` then runs `ssg audit`.
+
 ### Fixed
 
 - **The logo is labelled oxml.** `assets/logo.svg` carried the Lucid
   theme's `aria-label="Lucid"`, so screen readers announced the oxml
   logo and favicon as "Lucid".
+- **Dependabot watches the repository.** There was no configuration,
+  so the SHA-pinned actions and the oxml release the snippets compile
+  against never got update pull requests.
+- **The build scripts pass ruff.** An unused import is gone and the
+  scripts are formatted.
 
 ## [0.0.20] - Unreleased
 

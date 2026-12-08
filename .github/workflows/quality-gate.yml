@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+name: Quality gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SSG_VERSION: "0.0.77"
+  # SHA-256 of ssg-v0.0.77-x86_64-unknown-linux-musl.tar.gz, as published
+  # with the release; the job stops if the download differs.
+  SSG_SHA256: "4e2633b0eb55bdfeac9f585e1b1f32a8f5d4b12fcf6eaaa36593982db5a55452"
+
+jobs:
+  build:
+    name: Build and gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+
+      - name: Install ssg
+        run: |
+          archive="ssg-v${SSG_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLo "$archive" "https://github.com/sebastienrousseau/static-site-generator/releases/download/v${SSG_VERSION}/${archive}"
+          echo "${SSG_SHA256}  ${archive}" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin" && tar -xzf "$archive" -C "$HOME/.local/bin" ssg
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # make check builds (ssg's quality gate, prune-output.py and every
+      # `ssg audit` gate), compiles the homepage snippets against the
+      # pinned oxml, checks the playground's versioned engine URLs and
+      # runs `ssg check`.
+      - name: Build, audit and check
+        run: make check
+
+      - name: Verify generated artifacts
+        run: |
+          for f in 404.html agents.txt llms.txt llms-full.txt sitemap.xml robots.txt security.txt .well-known/security.txt; do
+            if [ -e "public/$f" ]; then echo "ok      $f"; else echo "::error::missing $f"; exit 1; fi
+          done
+          for f in CNAME .nojekyll 404 favicon.ico; do
+            if [ -e "public/$f" ]; then echo "::error::public/$f must not be published"; exit 1; fi
+          done
+
+  # The layouts come from the oxmllib theme in ssg-themes.github.io.
+  # Check the theme out at a pinned commit and fail when the committed
+  # _layouts/ differ from it, so a layout change made here without the
+  # theme change (or the reverse) is caught in review. Bump THEME_SHA in
+  # the same pull request that runs make theme-sync.
+  layouts-theme:
+    name: Layouts match the theme
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Pending: themes/oxmllib is not published in ssg-themes.github.io
+      # yet. Replace with the commit that adds it.
+      THEME_SHA: "PENDING-oxmllib-theme"
+    steps:
+      - name: Require a pinned theme commit
+        run: |
+          if ! printf '%s' "${THEME_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::THEME_SHA is not pinned yet: publish themes/oxmllib in ssg-themes.github.io and set THEME_SHA to that commit."
+            exit 1
+          fi
+
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the theme at its pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sebastienrousseau/ssg-themes.github.io
+          ref: ${{ env.THEME_SHA }}
+          path: .theme
+          persist-credentials: false
+
+      - name: Diff _layouts/ against the theme
+        run: |
+          make theme-sync THEME_DIR=.theme/themes/oxmllib
+          if ! git diff --exit-code -- _layouts || [ -n "$(git status --porcelain -- _layouts)" ]; then
+            echo "::error::_layouts/ differs from themes/oxmllib at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
+            exit 1
+          fi

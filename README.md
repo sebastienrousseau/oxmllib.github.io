@@ -21,7 +21,7 @@ SPDX-License-Identifier: Apache-2.0 OR MIT
 
 `oxmllib.com` is the official documentation platform and knowledge base for the [`oxml`](https://github.com/sebastienrousseau/oxml) ecosystem—a fast, ergonomic, memory-safe pure Rust XML toolkit built with `#![forbid(unsafe_code)]`.
 
-Built strictly using the [Lucid theme](https://ssg-themes.github.io/lucid/) on the [Static Site Generator (SSG)](https://static-site-generator.com/) engine, `oxmllib.com` enforces rigorous standards:
+Built with its own `oxmllib` theme (derived from [Lucid](https://ssg-themes.github.io/lucid/), kept in [ssg-themes](https://github.com/sebastienrousseau/ssg-themes.github.io)) on the [Static Site Generator (SSG)](https://static-site-generator.com/) engine, `oxmllib.com` enforces rigorous standards:
 - **WCAG 2.2 AAA Accessibility**: 7:1 minimum contrast ratios, 44px minimum target sizes, full keyboard navigation, zero client-side JavaScript required for baseline readability.
 - **Bilingual Internationalization**: Complete parallel English (`en`) and French (`fr`) manuals.
 - **High-Resolution Photography**: Optimized responsive stock photography hosted on [CloudCDN](https://cloudcdn.pro).
@@ -53,12 +53,12 @@ The website hosts in-depth documentation for all seven crates and tools in the `
 ### Prerequisites
 
 - [Rust](https://rustup.rs/) (stable toolchain)
-- [SSG](https://crates.io/crates/ssg) 0.0.77, the version CI installs (`cargo install ssg --version 0.0.77 --locked`)
+- [SSG](https://crates.io/crates/ssg) 0.0.77, pinned in `mise.toml` (`mise install`); CI installs the same release from its checksummed archive
 
 ### Build Commands
 
 ```bash
-# Build the website into public/
+# Build the website into public/ and audit it
 make build
 
 # Validate schemas, frontmatter, and accessibility gates
@@ -72,7 +72,13 @@ make clean
 
 ## Deployment
 
-The website is automatically built and deployed to GitHub Pages on every push to `main` via `.github/workflows/pages.yml`.
+The site is served from Cloudflare Workers static assets (`wrangler.jsonc`), deployed by `.github/workflows/deploy-cloudflare.yml`:
+
+- **Pull request:** a Wrangler dry run of both Workers, plus the quality gate (`make check` and the theme fidelity check).
+- **Push to a `feat/**` branch:** a preview on `https://oxmllib-preview.team-rousseau-account.workers.dev/`.
+- **Push to `main`:** production on `https://oxmllib.com/` (Worker `oxmllib`, route `oxmllib.com/*`).
+
+`worker/notFound.js` answers `/404` with a 404 status. The runbook for the domain is `docs/WEBSITE-RUNBOOK.md`.
 
 ---
 
