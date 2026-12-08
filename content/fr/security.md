@@ -96,7 +96,7 @@ cur_compare: ""
 cur_benchmarks: ""
 cur_security: " aria-current=\"page\""
 form_origin: "https://oxmllib.com"
-screenshot_alt: "Documentation sur l'architecture de sécurité et le modèle de menaces XML pour oxml."
+screenshot_alt: "oxml — Memory-Safe XML Toolkit for Rust and WebAssembly"
 ---
 
 <h2 id="memory-safety">Garanties de sécurité mémoire : Zéro code unsafe</h2>

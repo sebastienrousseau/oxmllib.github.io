@@ -96,7 +96,7 @@ cur_compare: ""
 cur_benchmarks: ""
 cur_security: ""
 form_origin: "https://oxmllib.com"
-screenshot_alt: "The oxml production cookbook showing safe Rust patterns and architecture recipes."
+screenshot_alt: "oxml — Memory-Safe XML Toolkit for Rust and WebAssembly"
 ---
 
 <h2 id="streaming">Streaming Large Documents</h2>

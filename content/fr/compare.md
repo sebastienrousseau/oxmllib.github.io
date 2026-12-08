@@ -96,7 +96,7 @@ cur_compare: " aria-current=\"page\""
 cur_benchmarks: ""
 cur_security: ""
 form_origin: "https://oxmllib.com"
-screenshot_alt: "Tableau comparatif technique entre oxml et les autres crates Rust XML."
+screenshot_alt: "oxml — Memory-Safe XML Toolkit for Rust and WebAssembly"
 ---
 
 <h2 id="matrix">Matrice des fonctionnalités de l'écosystème</h2>
