@@ -13,10 +13,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Every member of the [oxml](https://github.com/sebastienrousseau/oxml)
 suite ships the same version number, and this website is a member.
 
-## [0.0.21] - Unreleased
+## [0.0.22] - Unreleased
+
+The site published no 0.0.21. This release carries the work prepared
+for it and joins the oxml family at 0.0.22.
 
 ### Changed
 
+- **Family versions read 0.0.22** in install snippets, the hero tag,
+  the JSON-LD version, the playground and `VERSION`, in English and
+  French; every family crate is 0.0.22 on crates.io. The snippet crate
+  in `examples/` builds against oxml 0.0.22, and `llms-full.txt` is
+  regenerated.
+- **The playground runs oxml-wasm 0.0.22.** `oxml_wasm_bg.wasm` is
+  rebuilt from the oxml-wasm v0.0.22 tag with `wasm-pack build --target
+  web --release` (wasm-pack 0.15.1, Rust 1.98.0); two builds give the
+  same SHA-256, and the generated JavaScript bindings are unchanged.
+- **The security page lists the published advisories.**
+  GHSA-jxm2-mmgm-ggm5 (streaming reader memory through unique names,
+  Medium, CVSS 3.1 5.3; 0.0.7 to 0.0.21, fixed in 0.0.22) and
+  GHSA-ccjf-58vf-f66c (DTD default checking and entity expansion
+  denial of service, High; 0.0.4 to 0.0.20, fixed in 0.0.21), with the
+  0.0.22 hardening. Its fuzzing section describes nine targets,
+  ClusterFuzzLite on pull requests and the `parse` round-trip check.
+- **A preview for every pull request.** The workers.dev preview is
+  deployed from pull requests from this repository, as
+  WEBSITE-STANDARD section 1 asks, instead of from `feat/**` pushes,
+  and the deploy logs the SHA-256 of every file it uploads.
+- **GitHub Pages stays a current fallback.** `deploy-pages.yml`
+  deploys the same build to Pages from `main` until the Worker has
+  served the site for one full release.
 - **An oxml logo replaces the theme's placeholder.** The Lucid "L" mark
   gives way to `<o/>`, an empty XML element named o, in the same blues.
   `static/assets/logo.svg` and `static/favicon.ico` are the masters
@@ -88,6 +114,21 @@ suite ships the same version number, and this website is a member.
 
 ### Fixed
 
+- **Claims match the oxml 0.0.22 sources.** The XML suite result is
+  100% of 2,557 decided tests (98.9% coverage), not of every test;
+  XPath is checked by oxml's own tests, not an OASIS suite; the XPath
+  page lists all 13 axes and 27 functions and says which entry points
+  are bounded; oxml-lsp gives diagnostics, not completions; "Zero
+  Vulnerabilities" is gone; streaming memory is bounded for names only
+  from 0.0.22; the withdrawn +149% figure and "SIMD" are gone; the
+  engine is 273 KB and uploads stop at 8 MiB; quick-xml has some
+  unsafe; XSD 1.1 points to Xerces; the 96.1% is of the full XSD
+  suite's decided tests; the x86_64 benchmark ratios come from a
+  GitHub runner; the billion-laughs payload has nine levels.
+- **The 404 page names no URL of its own.** Its canonical link and
+  `og:url` pointed at `/404/`, which answers 404.
+- **`security.txt` expires within a year**: 2027-12-01, not
+  2027-12-31.
 - **The home page code samples show their XML.** The Rust, MCP and
   WebAssembly tabs printed `parse("Dune")` because the browser read
   `<library><book>` in the sample as markup; the samples are escaped.
@@ -108,7 +149,7 @@ suite ships the same version number, and this website is a member.
 - **The build scripts pass ruff.** An unused import is gone and the
   scripts are formatted.
 
-## [0.0.20] - Unreleased
+## [0.0.20] - 2026-12-05
 
 ### Changed
 
