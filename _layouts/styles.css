@@ -1,4 +1,12 @@
-/* Document — documentation theme for a document-format library, for SSG.
+/* Lapis: documentation theme for a library with a playground, for SSG.
+ *
+ * Built on Luminous Blue, the WGSN x Coloro Colour of the Year 2027
+ * (Coloro 125-28-38). WGSN publishes the Coloro code, not an sRGB value;
+ * read as CIE LCh (L 28, C 38, hue 125 x 2.25 = 281.25 degrees) it is
+ * #13427c, the light-scheme accent. The dark scheme lifts the same hue
+ * until links clear 7:1 on the navy ground. The home banner, page bands
+ * and the install terminal are navy in both schemes, like a slide, and
+ * carry their own --hero-* tokens.
  *
  * Colour is expressed only through the tokens below. Every pair the theme
  * actually renders is asserted at WCAG AAA (7:1 text, 3:1 non-text) by
@@ -10,53 +18,86 @@
 :root,
 :root[data-theme="light"] {
   --bg: #ffffff;
-  --surface: #f4f6f9;
-  --surface-soft: #e7ebf1;
-  --ink: #0d1117;
-  --ink-soft: #232a35;
-  --ink-muted: #3d4553;
-  --accent: #08417f;
-  --accent-hover: #052c57;
+  --surface: #f4f7fc;
+  --surface-soft: #e6edf8;
+  --ink: #0a1222;
+  --ink-soft: #212d45;
+  --ink-muted: #394862;
+  --accent: #13427c;
+  --accent-hover: #0b2d57;
   --accent-ink: #ffffff;
-  --accent-soft: #dce8f7;
-  --on-accent-soft: #08417f;
-  --focus: #08417f;
-  --line: #5f6976;
+  --accent-soft: #dfe9f8;
+  --on-accent-soft: #13427c;
+  --focus: #13427c;
+  --line: #5d6a82;
+  --hero-bg: #070c18;
+  --hero-surface: #0f1830;
+  --hero-ink: #f3f7ff;
+  --hero-ink-soft: #cdd8ee;
+  --hero-accent: #93b6ff;
+  --hero-line: #8796b3;
+  --hero-button-bg: #93b6ff;
+  --hero-button-ink: #05101f;
+  --term-dot-1: #ff5f57;
+  --term-dot-2: #febc2e;
+  --term-dot-3: #28c840;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0b0e14;
-  --surface: #141922;
-  --surface-soft: #1d2430;
-  --ink: #f2f5f9;
-  --ink-soft: #d3dae4;
-  --ink-muted: #adb7c5;
-  --accent: #93bef7;
-  --accent-hover: #bcd8fc;
-  --accent-ink: #06101d;
-  --accent-soft: #1b2a3f;
-  --on-accent-soft: #c6dbf7;
-  --focus: #93bef7;
-  --line: #7d8b9f;
+  --bg: #070c18;
+  --surface: #0d1427;
+  --surface-soft: #141d35;
+  --ink: #eef3fc;
+  --ink-soft: #cdd7ea;
+  --ink-muted: #a3b0c9;
+  --accent: #93b6ff;
+  --accent-hover: #bdd2ff;
+  --accent-ink: #05101f;
+  --accent-soft: #16264a;
+  --on-accent-soft: #cddcff;
+  --focus: #93b6ff;
+  --line: #74829d;
+  --hero-bg: #070c18;
+  --hero-surface: #0f1830;
+  --hero-ink: #f3f7ff;
+  --hero-ink-soft: #cdd8ee;
+  --hero-accent: #93b6ff;
+  --hero-line: #8796b3;
+  --hero-button-bg: #93b6ff;
+  --hero-button-ink: #05101f;
+  --term-dot-1: #ff5f57;
+  --term-dot-2: #febc2e;
+  --term-dot-3: #28c840;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b0e14;
-    --surface: #141922;
-    --surface-soft: #1d2430;
-    --ink: #f2f5f9;
-    --ink-soft: #d3dae4;
-    --ink-muted: #adb7c5;
-    --accent: #93bef7;
-    --accent-hover: #bcd8fc;
-    --accent-ink: #06101d;
-    --accent-soft: #1b2a3f;
-    --on-accent-soft: #c6dbf7;
-    --focus: #93bef7;
-    --line: #7d8b9f;
+    --bg: #070c18;
+    --surface: #0d1427;
+    --surface-soft: #141d35;
+    --ink: #eef3fc;
+    --ink-soft: #cdd7ea;
+    --ink-muted: #a3b0c9;
+    --accent: #93b6ff;
+    --accent-hover: #bdd2ff;
+    --accent-ink: #05101f;
+    --accent-soft: #16264a;
+    --on-accent-soft: #cddcff;
+    --focus: #93b6ff;
+    --line: #74829d;
+    --hero-bg: #070c18;
+    --hero-surface: #0f1830;
+    --hero-ink: #f3f7ff;
+    --hero-ink-soft: #cdd8ee;
+    --hero-accent: #93b6ff;
+    --hero-line: #8796b3;
+    --hero-button-bg: #93b6ff;
+    --hero-button-ink: #05101f;
+    --term-dot-1: #ff5f57;
+    --term-dot-2: #febc2e;
+    --term-dot-3: #28c840;
   }
   color-scheme: dark;
 }
@@ -66,7 +107,7 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --r: 8px;
   --gap: 1.5rem;
-  --shell: 76rem;
+  --shell: 70rem;
   --read: 42rem;
   /* Both are fallbacks. main.js measures the real masthead and the
    * generator's injected search button and overwrites them, so the offsets
@@ -130,8 +171,11 @@ a:hover { color: var(--accent-hover); }
 
 /* ---------- masthead ---------- */
 .masthead {
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
+  /* A hairline, not a control edge: it separates the bar from the page
+   * and carries no meaning of its own, so it is a tint of --line. */
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
   /* main.js drops this to static when the masthead wraps tall enough that
    * sticking it would cost more viewport than it saves. */
   position: var(--masthead-pos, sticky);
@@ -203,34 +247,52 @@ a:hover { color: var(--accent-hover); }
   gap: 0.6rem;
   color: var(--ink);
   text-decoration: none;
-  font-weight: 700;
-  font-size: 1.0625rem;
+  font-weight: 650;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
   padding: 0.6rem 0;
   min-height: 44px;
 }
-.brand-mark { display: block; color: var(--accent); flex: none; }
-.site-nav { margin-inline-end: auto; }.nav-list { display: flex; gap: 0.35rem; flex-wrap: wrap; }.nav-list a {
+.brand-mark { display: block; width: 2rem; height: 2rem; border-radius: 0.45rem; flex: none; }
+/* The links sit in the middle of the bar, between the brand and the
+ * tools, and read as words rather than tabs: colour and an underline
+ * mark the current page, not a filled box. */
+.site-nav { margin-inline: auto; }
+.nav-list { display: flex; align-items: center; gap: 0.35rem 1.1rem; flex-wrap: wrap; }
+.nav-list a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 0.7rem;
-  border-radius: var(--r);
+  padding: 0 0.25rem;
   color: var(--ink-soft);
   text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9375rem;
-}.nav-list a:hover { background: var(--surface); color: var(--accent-hover); text-decoration: underline; }.nav-list a[aria-current] {
-  background: var(--accent-soft);
-  color: var(--on-accent-soft);
-  font-weight: 700;
+  font-weight: 500;
+  font-size: 0.95rem;
 }
+.nav-list a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 0.4em; }
+.nav-list a[aria-current] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+/* The one action worth pulling out of the list, drawn as a pill. */
+.nav-list .nav-cta {
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.nav-list .nav-cta:hover { background: var(--accent-hover); color: var(--accent-ink); text-decoration: none; }
 .masthead-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .nav-btn, .mode-btn {
   min-height: 44px;
   min-width: 44px;
   padding: 0 0.9rem;
   border: 1px solid var(--line);
-  border-radius: var(--r);
+  border-radius: 999px;
   background: var(--surface);
   color: var(--ink-soft);
   font: inherit;
@@ -244,16 +306,44 @@ a:hover { color: var(--accent-hover); }
 .mode-btn-state::before { content: " — "; }
 
 /* ---------- hero ---------- */
-.hero { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 3.5rem); }
-/* The hero keeps the shell's width and centring so its left edge lines up
- * with every band below; the measure is narrowed on the children instead.
- * Overriding the container's max-width pinned it to the viewport edge and
- * put the hero on a different left edge from the rest of the page. */
-.hero-in > * { max-width: 54rem; }
+/* The home banner is navy in both schemes, like draftlib's: the copy sits
+ * on a solid --hero-bg ground at the left, and the artwork fills the right
+ * half, faded in by a mask so no text ever lies over the picture. Below
+ * 64rem the copy takes the full width, so the artwork is not shown. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  padding: clamp(4rem, 10vw, 7.5rem) 0 clamp(3.5rem, 8vw, 6rem);
+}
+.hero-art {
+  /* Drawn at its own aspect ratio, never cropped: stretched to the full
+   * banner height it kept under 60% of its frame at 1440px. Centred on
+   * the banner, with every edge but the right one faded into it. */
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  z-index: -1;
+  width: 56%;
+  height: auto;
+  transform: translateY(-50%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 45%), linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, black 45%), linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  mask-composite: intersect;
+}
+@media (max-width: 64rem) {
+  .hero-art { display: none; }
+}
+.hero-in > * { max-width: 40rem; }
 .eyebrow {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--accent);
   margin-bottom: 1rem;
   display: flex;
   align-items: center;
@@ -261,64 +351,86 @@ a:hover { color: var(--accent-hover); }
   flex-wrap: wrap;
 }
 .eyebrow-tag {
-  background: var(--accent-soft);
-  color: var(--on-accent-soft);
+  border: 1px solid var(--line);
+  color: var(--ink);
   border-radius: 2rem;
-  padding: 0.2rem 0.7rem;
+  padding: 0.15rem 0.7rem;
   font-weight: 700;
-  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
 }
 .hero-h {
-  font-size: clamp(2.1rem, 5.5vw, 3.4rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  font-weight: 800;
+  font-size: clamp(2.6rem, 6.4vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 700;
   text-wrap: balance;
 }
 .hero-lead {
-  font-size: clamp(1.0625rem, 2vw, 1.25rem);
+  font-size: clamp(1.0625rem, 2vw, 1.3rem);
   color: var(--ink-soft);
-  margin-top: 1.1rem;
-  max-width: 40rem;
+  margin-top: 1.4rem;
+  max-width: 38rem;
 }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-.hero-in > .hero-photo {
-  max-width: 72rem;
-  margin-top: 3rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+
+/* Navy grounds: the home banner and every page band. Their inks are the
+ * --hero-* tokens, held at AAA against --hero-bg by the contrast gate in
+ * both schemes. */
+.hero, .page-band {
+  --ink: var(--hero-ink);
+  --ink-soft: var(--hero-ink-soft);
+  --ink-muted: var(--hero-ink-soft);
+  --accent: var(--hero-accent);
+  --accent-hover: var(--hero-ink);
+  --accent-ink: var(--hero-button-ink);
+  --focus: var(--hero-accent);
+  --line: var(--hero-line);
+  --surface: var(--hero-surface);
+  --surface-soft: var(--hero-surface);
 }
-.hero-photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1200 / 742;
-  object-fit: cover;
+.hero .btn-primary, .page-band .btn-primary { background: var(--hero-button-bg); color: var(--hero-button-ink); }
+.hero .btn-primary:hover, .page-band .btn-primary:hover { background: var(--hero-ink); color: var(--hero-button-ink); }
+.hero .btn-quiet, .page-band .btn-quiet { background: transparent; color: var(--hero-ink); border-color: var(--hero-line); }
+.hero .btn-quiet:hover, .page-band .btn-quiet:hover { border-color: var(--hero-ink); color: var(--hero-ink); }
+
+.page-band {
+  /* A flat ground, no gradient: axe cannot measure text over a
+   * background-image, and pa11y counts its "needs review" as an error. */
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  padding: clamp(2.5rem, 7vw, 4.5rem) 0 clamp(2.25rem, 5vw, 3.5rem);
 }
+.page-band .doc-h {
+  font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  max-width: 22ch;
+}
+.page-band .doc-lead { color: var(--hero-ink-soft); max-width: 58ch; margin-top: 1rem; font-size: clamp(1.0625rem, 1.8vw, 1.2rem); }
+.page-band .crumbs { margin-bottom: 1.25rem; }
+.band-after { border-top: 0; }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 1.4rem;
-  border-radius: var(--r);
+  padding: 0 1.5rem;
+  border-radius: 999px;
   border: 1px solid transparent;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   font-size: 0.9375rem;
 }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
 .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
-.btn-quiet { background: var(--surface); color: var(--ink); border-color: var(--line); }
-.btn-quiet:hover { background: var(--surface-soft); color: var(--ink); }
+.btn-quiet { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-quiet:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---------- bands ---------- */
-.band { padding: clamp(2.5rem, 6vw, 4rem) 0; border-top: 1px solid var(--line); }
+.band { padding: clamp(3rem, 7vw, 5rem) 0; border-top: 1px solid color-mix(in srgb, var(--line) 35%, transparent); }
 .band-soft { background: var(--surface); }
-.band-h { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.015em; text-wrap: balance; }
+.band-h { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
 .band-lead { color: var(--ink-soft); margin-top: 0.75rem; max-width: var(--read); }
 .band-cta { margin-top: 2rem; }
 
@@ -334,55 +446,72 @@ a:hover { color: var(--accent-hover); }
 .snippet-body { margin: 0; padding: 1.1rem; overflow-x: auto; background: var(--surface); }
 .snippet-body code { font-family: var(--mono); font-size: 0.875rem; color: var(--ink); white-space: pre; }
 
+/* The code tabs are a terminal window: navy in both schemes, with the
+ * three window dots before the tabs. */
 .code-tabs {
   margin-top: 1.75rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
+  border: 1px solid var(--hero-line);
+  border-radius: 14px;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--hero-surface);
+  box-shadow: 0 24px 60px -32px color-mix(in srgb, var(--hero-bg) 80%, transparent);
+  --ink: var(--hero-ink);
+  --ink-soft: var(--hero-ink-soft);
+  --accent: var(--hero-accent);
+  --focus: var(--hero-accent);
+  --line: var(--hero-line);
+  --surface: var(--hero-surface);
 }
+.tab-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  padding: 0.4rem 0.75rem 0;
+  background: var(--hero-bg);
+  border-bottom: 1px solid var(--hero-line);
+}
+.term-dots { display: inline-flex; gap: 0.45rem; align-self: center; padding-bottom: 0.4rem; }
+.term-dots span { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--term-dot-1); }
+.term-dots span:nth-child(2) { background: var(--term-dot-2); }
+.term-dots span:nth-child(3) { background: var(--term-dot-3); }
 .tab-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  padding: 0.4rem 0.5rem 0;
-  background: var(--surface-soft);
-  border-bottom: 1px solid var(--line);
   list-style: none;
   margin: 0;
+  padding: 0;
 }
 .tab-btn {
   appearance: none;
   background: transparent;
   border: 1px solid transparent;
   border-bottom: none;
-  border-radius: var(--r) var(--r) 0 0;
-  color: var(--ink-soft);
-  font-family: var(--font);
+  border-radius: 10px 10px 0 0;
+  color: var(--hero-ink-soft);
+  font-family: var(--mono);
   font-size: 0.8125rem;
   font-weight: 500;
   padding: 0.55rem 0.9rem;
   min-height: 44px;
   cursor: pointer;
-  transition: all 0.15s ease;
   position: relative;
   bottom: -1px;
 }
-.tab-btn:hover {
-  color: var(--ink);
-  background: var(--surface);
-}
+.tab-btn:hover { color: var(--hero-ink); }
 .tab-btn[aria-selected="true"] {
-  color: var(--accent);
-  background: var(--surface);
-  border-color: var(--line);
-  border-bottom-color: var(--surface);
+  color: var(--hero-accent);
+  background: var(--hero-surface);
+  border-color: var(--hero-line);
+  border-bottom-color: var(--hero-surface);
   font-weight: 700;
 }
 .tab-btn:focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--hero-accent);
   outline-offset: -2px;
 }
+.code-tabs .snippet-body { background: var(--hero-surface); padding: 1.25rem 1.4rem; }
+.code-tabs .snippet-body code { color: var(--hero-ink); }
 .tab-panel {
   display: none;
 }
@@ -397,14 +526,27 @@ html.no-js .tab-list {
   display: none;
 }
 
-.cards { display: grid; gap: var(--gap); margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
-.card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 1.4rem; }
-.card-h { font-size: 1.0625rem; margin-bottom: 0.5rem; }
+.cards { display: grid; gap: 1.25rem; margin-top: 2.25rem; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
+.card {
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  border-top: 3px solid var(--accent);
+  border-radius: 14px;
+  padding: 1.6rem 1.5rem;
+}
+.card-h { font-size: 1.2rem; letter-spacing: -0.015em; margin-bottom: 0.5rem; }
 .card p { color: var(--ink-soft); font-size: 0.9375rem; }
 
 .facts { display: grid; gap: var(--gap); margin-top: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
-.fact { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; }
-.fact-t { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.fact { padding-inline-start: 0; }
+.fact-t {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
 .fact-d { color: var(--ink-soft); font-size: 0.9375rem; margin-top: 0.25rem; }
 
 
@@ -907,6 +1049,11 @@ html.no-js .tab-list {
 .matrix-table td {
   padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--line);
+  /* A column is never narrower than its longest word: break-word let the
+   * first column shrink until "Capability" broke mid-word. When the table
+   * cannot fit, the wrapper scrolls, which 1.4.10 allows for data tables. */
+  word-break: normal;
+  overflow-wrap: normal;
 }
 .matrix-table th {
   background: var(--surface-soft);
@@ -957,15 +1104,16 @@ html.no-js .tab-list {
 }
 .limit-card {
   background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  border-radius: 14px;
+  padding: 1.6rem 1.5rem;
   display: flex;
   flex-direction: column;
 }
 .limit-title {
-  font-size: 1.0625rem;
+  font-size: 1.2rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--ink);
   margin: 0 0 0.5rem 0;
 }
@@ -1251,14 +1399,22 @@ html.no-js .tab-list {
   .prose pre { overflow-x: visible; }
 }
 
+/* The links, the pill and the tools fit one row from about 74rem; below
+ * that the links fold into the menu rather than wrapping the bar onto a
+ * second row. Without JavaScript the menu button cannot open them, so the
+ * list stays shown. */
+@media (max-width: 74rem) {
+  .nav-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .site-nav { display: none; width: 100%; order: 3; }
+  .site-nav.is-open, html.no-js .site-nav { display: block; }
+  .nav-list { flex-direction: column; align-items: stretch; }
+  .masthead-tools { margin-inline-start: auto; }
+  .masthead-in { padding-bottom: 0.5rem; }
+}
+
 @media (max-width: 48rem) {
   .masthead-in { padding-inline-end: clamp(1rem, 2.5vw, 2rem); }
   .masthead-tools { padding-inline-end: var(--search-gutter); }
-  .nav-btn { display: inline-flex; align-items: center; justify-content: center; }
-  .site-nav { display: none; width: 100%; }
-  .site-nav.is-open { display: block; }
-  .nav-list { flex-direction: column; }
-  .masthead-in { padding-bottom: 0.5rem; }
   /* Fallback for the no-JavaScript case, where --masthead-pos is never set:
    * below this width the masthead wraps to several rows and is not worth
    * sticking. */
@@ -1342,8 +1498,10 @@ html.no-js .tab-list {
    tokens are restated. Neutrals carry almost no chroma, so a wider
    gamut has nothing to give them.
 
-   Each colour keeps its lightness and hue exactly and gains about a
-   fifth more chroma, which is the part sRGB was clipping. Because
+   Each colour keeps its lightness and hue exactly and gains chroma
+   that sRGB cannot show: about a fifth more for the light accents, and
+   a few percent for the dark ones, which already sit near the edge of
+   what a light blue can carry. Because
    lightness is unchanged, contrast is too: `scripts/contrast.py` checks
    these P3 values against the same thresholds as the sRGB ones, via
    their XYZ luminance.
@@ -1351,22 +1509,22 @@ html.no-js .tab-list {
 @media (color-gamut: p3) {
   :root,
   :root[data-theme="light"] {
-    --accent: color(display-p3 0.0587 0.2417 0.5249);
-    --accent-hover: color(display-p3 0.034 0.1638 0.3599);
-    --focus: color(display-p3 0.0587 0.2417 0.5249);
+    --accent: color(display-p3 0.0906 0.2474 0.5112);
+    --accent-hover: color(display-p3 0.0546 0.1683 0.3592);
+    --focus: color(display-p3 0.0906 0.2474 0.5112);
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --accent: color(display-p3 0.5846 0.7395 0.9918);
-      --accent-hover: color(display-p3 0.7449 0.8444 0.9979);
-      --focus: color(display-p3 0.5846 0.7395 0.9918);
+      --accent: color(display-p3 0.598 0.7086 0.9901);
+      --accent-hover: color(display-p3 0.7533 0.8207 0.9928);
+      --focus: color(display-p3 0.598 0.7086 0.9901);
     }
   }
   :root[data-theme="dark"] {
-    --accent: color(display-p3 0.5846 0.7395 0.9918);
-    --accent-hover: color(display-p3 0.7449 0.8444 0.9979);
-    --focus: color(display-p3 0.5846 0.7395 0.9918);
+    --accent: color(display-p3 0.598 0.7086 0.9901);
+    --accent-hover: color(display-p3 0.7533 0.8207 0.9928);
+    --focus: color(display-p3 0.598 0.7086 0.9901);
   }
 }
 
@@ -1580,7 +1738,9 @@ h1 {
   transition: all 0.15s ease;
 }
 .btn-copy-md:hover {
-  background: var(--line);
+  /* --line under --accent fell below 2:1; the soft surface keeps the
+   * label above 8:1 in both schemes. */
+  background: var(--surface-soft);
   color: var(--accent);
 }
 .doc-agent-link {

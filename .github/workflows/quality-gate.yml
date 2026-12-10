@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
 
@@ -57,7 +57,7 @@ jobs:
             if [ -e "public/$f" ]; then echo "::error::public/$f must not be published"; exit 1; fi
           done
 
-  # The layouts come from the Document theme (themes/document) in
+  # The layouts come from the Lapis theme (themes/lapis) in
   # ssg-themes.github.io.
   # Check the theme out at a pinned commit and fail when the committed
   # _layouts/ differ from it, so a layout change made here without the
@@ -68,12 +68,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      THEME_SHA: "1d1ee165856e380a75e92c03bd0d2a9c06ade868"
+      THEME_SHA: "4e315752678f381b99d2fc8bde9347b0421cefda"
     steps:
       - name: Require a pinned theme commit
         run: |
           if ! printf '%s' "${THEME_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
-            echo "::error::THEME_SHA is not pinned yet: publish themes/document in ssg-themes.github.io and set THEME_SHA to that commit."
+            echo "::error::THEME_SHA is not pinned yet: publish themes/lapis in ssg-themes.github.io and set THEME_SHA to that commit."
             exit 1
           fi
 
@@ -92,8 +92,8 @@ jobs:
 
       - name: Diff _layouts/ against the theme
         run: |
-          make theme-sync THEME_DIR=.theme/themes/document
+          make theme-sync THEME_DIR=.theme/themes/lapis
           if ! git diff --exit-code -- _layouts || [ -n "$(git status --porcelain -- _layouts)" ]; then
-            echo "::error::_layouts/ differs from themes/document at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
+            echo "::error::_layouts/ differs from themes/lapis at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
             exit 1
           fi

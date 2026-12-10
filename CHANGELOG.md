@@ -20,6 +20,19 @@ for it and joins the oxml family at 0.0.22.
 
 ### Changed
 
+- **The Lapis theme replaces Document.** The layouts come from
+  `themes/lapis` in ssg-themes, in Luminous Blue (#13427c, read from
+  Coloro 125-28-38, the WGSN x Coloro Colour of the Year 2027): centred
+  links with a GitHub pill, a navy home banner over the hero artwork,
+  code tabs drawn as a terminal window, and a navy band over every
+  page. Lapis keeps Document's front matter, so no page changed beyond
+  the new `nav_cta_label` and `nav_cta_url` brand keys. CI checks the
+  layouts against the pinned Lapis commit.
+- **The logo and favicon move to the same blue.** The `<o/>` tile is
+  #13427c instead of #08417f, with the dark-mode accent #93b6ff on the
+  ring. They are published on cloudcdn.pro under new names,
+  `logos/oxml-0.0.22.svg` and `favicon-0.0.22.ico`, because a
+  published image is never replaced.
 - **Family versions read 0.0.22** in install snippets, the hero tag,
   the JSON-LD version, the playground and `VERSION`, in English and
   French; every family crate is 0.0.22 on crates.io. The snippet crate

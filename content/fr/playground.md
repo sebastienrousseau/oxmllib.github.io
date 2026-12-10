@@ -31,8 +31,8 @@ base_path: "/"
 copyright_year: "2026"
 img_origin: "https://cloudcdn.pro"
 form_origin: "https://oxmllib.com"
-favicon: "https://cloudcdn.pro/oxml/v1/favicon.ico"
-logo: "https://cloudcdn.pro/oxml/v1/logos/oxml.svg"
+favicon: "https://cloudcdn.pro/oxml/v1/favicon-0.0.22.ico"
+logo: "https://cloudcdn.pro/oxml/v1/logos/oxml-0.0.22.svg"
 og_image: "https://cloudcdn.pro/oxml/v1/og/home.png"
 og_image_width: "1500"
 og_image_height: "1000"
@@ -92,6 +92,8 @@ nav_3_label: "Comparatif des bibliothèques"
 nav_3_url: "/fr/compare/"
 nav_4_label: "Benchmarks"
 nav_4_url: "/fr/benchmarks/"
+nav_cta_label: "GitHub"
+nav_cta_url: "https://github.com/sebastienrousseau/oxml"
 side_1_label: "Installation"
 side_1_url: "/fr/installation/"
 side_2_label: "Outil CLI"
@@ -275,7 +277,7 @@ side_17_cur: ""
 <h3 class="step-title">Vérification par Couches &amp; Résultats d'Inspection</h3>
 </div>
 
-<div class="playground-stats" aria-label="Statistiques du document">
+<div class="playground-stats" role="group" aria-label="Statistiques du document">
 <div class="stat-pill">
 <span class="stat-label">Nœud Racine</span>
 <span id="stat-root" class="stat-val">—</span>
@@ -329,7 +331,7 @@ side_17_cur: ""
 <div id="diag-container" hidden></div>
 
 <!-- Terminal CLI Command Equivalent Generator -->
-<div class="cli-preview-box" id="cli-box" aria-label="Équivalent commande terminal">
+<div class="cli-preview-box" id="cli-box" role="group" aria-label="Équivalent commande terminal">
 <div class="cli-preview-header">
 <span class="cli-preview-title">Équivalent CLI (Terminal &amp; CI/CD)</span>
 <button type="button" id="copy-cli-btn" class="pill pill-ghost">Copier la commande</button>

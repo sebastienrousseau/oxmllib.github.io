@@ -1,5 +1,18 @@
 {{#extends "base"}}
 {{#block "main"}}
+<div class="page-band">
+  <div class="lu-shell">
+    <nav class="crumbs" aria-label="{{label_crumbs}}">
+      <ol>
+        <li><a href="{{locale_path}}">{{nav_home}}</a></li>
+        <li><span aria-current="page">{{headline}}</span></li>
+      </ol>
+    </nav>
+    <p class="eyebrow">{{eyebrow}}</p>
+    <h1 class="doc-h">{{headline}}</h1>
+    <p class="doc-lead">{{lead}}</p>
+  </div>
+</div>
 <div class="lu-shell doc-shell">
   <nav class="doc-side" aria-label="{{label_docs_nav}}">
     <p class="side-h">{{label_docs}}</p>
@@ -28,21 +41,11 @@
   </nav>
 
   <article class="doc-main">
-    <nav class="crumbs" aria-label="{{label_crumbs}}">
-      <ol>
-        <li><a href="{{locale_path}}">{{nav_home}}</a></li>
-        <li><span aria-current="page">{{headline}}</span></li>
-      </ol>
-    </nav>
 
     {{#if label_copy_md}}<div class="doc-actions-bar">
       <button type="button" class="btn-copy-md" id="btn-copy-page-md" data-label-copied="{{label_copied}}" title="{{label_copy_md_title}}"><span aria-hidden="true">📋</span> {{label_copy_md}}</button>
       {{#if llms_url}}<a class="doc-agent-link" href="{{llms_url}}" title="{{label_llms_title}}">llms.txt</a>{{/if}}
     </div>{{/if}}
-
-    <p class="eyebrow">{{eyebrow}}</p>
-    <h1 class="doc-h">{{headline}}</h1>
-    <p class="doc-lead">{{lead}}</p>
 
     <div class="prose">
       {{!content}}
