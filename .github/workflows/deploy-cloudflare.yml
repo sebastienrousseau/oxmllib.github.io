@@ -1,14 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # Builds the site and deploys public/ to Cloudflare (Workers static assets).
-# - pull request: validate the config with a dry run, no credentials.
-# - push to a feat/** branch (or a manual run off main): deploy a
-#   preview to workers.dev only.
+# - pull request: validate both configs with a dry run, then deploy a
+#   preview to workers.dev only (WEBSITE-STANDARD section 1). Pull
+#   requests from forks and from Dependabot get no secrets, so they get
+#   the dry run alone.
+# - manual run off a branch other than main: deploy a preview.
 # - push to main: deploy production, serving oxmllib.com.
+# The deploy logs the SHA-256 of every file it uploads, in the format
+# the pull request's Checksums section records.
 name: Deploy Cloudflare
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -16,8 +20,9 @@ on:
 permissions:
   contents: read
 
+# One deploy at a time per Worker: every pull request shares the preview.
 concurrency:
-  group: cloudflare-${{ github.ref }}
+  group: cloudflare-${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
   cancel-in-progress: false
 
 env:
@@ -44,7 +49,10 @@ jobs:
           npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=production
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -62,6 +70,18 @@ jobs:
 
       - name: Build site
         run: make build
+
+      # sbom.cdx.json is left out: its timestamp changes on every build.
+      - name: Record checksums
+        run: |
+          (cd public && find . -type f ! -name sbom.cdx.json -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/public-sha256.txt"
+          {
+            echo '```text'
+            sha256sum "$RUNNER_TEMP/public-sha256.txt" | sed "s|$RUNNER_TEMP/||"
+            grep -E '  \./(index\.html|404\.html|sitemap\.xml|_headers)$' "$RUNNER_TEMP/public-sha256.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/public-sha256.txt"
 
       - name: Deploy preview (workers.dev)
         if: github.ref != 'refs/heads/main'

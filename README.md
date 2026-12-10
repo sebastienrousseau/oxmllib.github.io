@@ -74,9 +74,8 @@ make clean
 
 The site is served from Cloudflare Workers static assets (`wrangler.jsonc`), deployed by `.github/workflows/deploy-cloudflare.yml`:
 
-- **Pull request:** a Wrangler dry run of both Workers, plus the quality gate (`make check` and the theme fidelity check).
-- **Push to a `feat/**` branch:** a preview on `https://oxmllib-preview.team-rousseau-account.workers.dev/`.
-- **Push to `main`:** production on `https://oxmllib.com/` (Worker `oxmllib`, route `oxmllib.com/*`).
+- **Pull request:** a Wrangler dry run of both Workers, the quality gate (`make check` and the theme fidelity check), and a preview on `https://oxmllib-preview.team-rousseau-account.workers.dev/` (pull requests from this repository; forks and Dependabot get no secrets). The deploy logs the SHA-256 of every file it uploads.
+- **Push to `main`:** production on `https://oxmllib.com/` (Worker `oxmllib`, route `oxmllib.com/*`), and the same build to GitHub Pages, the fallback origin, until the Worker has served the site for one full release.
 
 `worker/notFound.js` answers `/404` with a 404 status. The runbook for the domain is `docs/WEBSITE-RUNBOOK.md`.
 

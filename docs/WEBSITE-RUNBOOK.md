@@ -17,16 +17,23 @@ Preview: `https://oxmllib-preview.team-rousseau-account.workers.dev/`.
   (2026-12-08, preview: `/no-such-page` 404 with "Page not found",
   `/404` and `/404/` 404 through `worker/notFound.js`, `/xpath` 307 to
   `/xpath/`)
-- [x] Deploy workflow: dry run on pull requests, preview on `feat/**`
-  pushes, production from main (2026-12-08: Deploy Cloudflare run 1 on
-  `feat/v0.0.21` deployed the preview; `/` answers 200)
+- [x] Deploy workflow: dry run and preview on every pull request from
+  this repository, production from main (2026-12-08: Deploy Cloudflare
+  run 1 on `feat/v0.0.21` deployed the preview; `/` answers 200.
+  2026-12-10: the preview moved from `feat/**` pushes to pull requests,
+  as section 1 asks; forks and Dependabot get the dry run only, having
+  no secrets. `public/` is built by CI, not committed, so the deploy
+  job logs the SHA-256 of every file it uploads, all but
+  `sbom.cdx.json`, in the list the pull request's Checksums record)
 - [x] Deploy token created by the owner and stored as a secret
   (2026-12-08: the preview deploy authenticated with
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; values never read)
-- [x] GitHub Pages kept as fallback until one release has shipped
-  (2026-12-08: the Pages site still serves the apex,
-  `x-github-request-id` present; it is retired by the release finish
-  script once the Worker serves the live domain)
+- [x] GitHub Pages kept as fallback until the Worker has served one
+  full release (2026-12-08: the Pages site still serves the apex,
+  `x-github-request-id` present. 2026-12-10:
+  `.github/workflows/deploy-pages.yml` deploys the same build to Pages
+  from main, so the fallback is current; remove it, then the Pages
+  site, after the first full release served by the Worker)
 
 ## 2. Cloudflare zone
 - [ ] DNSSEC on, DS at registrar, AD returned. Pending: owner zone
@@ -108,7 +115,8 @@ Preview: `https://oxmllib-preview.team-rousseau-account.workers.dev/`.
 - [ ] Fixed issues sent for validation after the release. Pending: owner
 
 ## 6. Release
-- [ ] feat/v0.0.21 pull request, preview checked, merged. Preview checked
+- [ ] feat/v0.0.21 pull request (oxmllib.com 0.0.22), preview checked,
+  merged. Preview checked
   2026-12-08 (36 sitemap URLs 200 with no noindex, 404 page 404, images
   from cloudcdn.pro only); the pull request and merge are pending
 
