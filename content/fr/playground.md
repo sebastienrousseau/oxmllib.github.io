@@ -277,7 +277,7 @@ side_17_cur: ""
 <h3 class="step-title">Vérification par Couches &amp; Résultats d'Inspection</h3>
 </div>
 
-<div class="playground-stats" aria-label="Statistiques du document">
+<div class="playground-stats" role="group" aria-label="Statistiques du document">
 <div class="stat-pill">
 <span class="stat-label">Nœud Racine</span>
 <span id="stat-root" class="stat-val">—</span>
@@ -331,7 +331,7 @@ side_17_cur: ""
 <div id="diag-container" hidden></div>
 
 <!-- Terminal CLI Command Equivalent Generator -->
-<div class="cli-preview-box" id="cli-box" aria-label="Équivalent commande terminal">
+<div class="cli-preview-box" id="cli-box" role="group" aria-label="Équivalent commande terminal">
 <div class="cli-preview-header">
 <span class="cli-preview-title">Équivalent CLI (Terminal &amp; CI/CD)</span>
 <button type="button" id="copy-cli-btn" class="pill pill-ghost">Copier la commande</button>

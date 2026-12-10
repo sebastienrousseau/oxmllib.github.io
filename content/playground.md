@@ -277,7 +277,7 @@ side_17_cur: ""
 <h3 class="step-title">Layered Verification &amp; Inspection Results</h3>
 </div>
 
-<div class="playground-stats" aria-label="Document statistics">
+<div class="playground-stats" role="group" aria-label="Document statistics">
 <div class="stat-pill">
 <span class="stat-label">Root Node</span>
 <span id="stat-root" class="stat-val">—</span>
@@ -331,7 +331,7 @@ side_17_cur: ""
 <div id="diag-container" hidden></div>
 
 <!-- Terminal CLI Command Equivalent Generator -->
-<div class="cli-preview-box" id="cli-box" aria-label="Terminal command equivalent">
+<div class="cli-preview-box" id="cli-box" role="group" aria-label="Terminal command equivalent">
 <div class="cli-preview-header">
 <span class="cli-preview-title">CLI Equivalent (Terminal &amp; CI/CD)</span>
 <button type="button" id="copy-cli-btn" class="pill pill-ghost">Copy Command</button>
