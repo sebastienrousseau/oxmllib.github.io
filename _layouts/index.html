@@ -1,6 +1,7 @@
 {{#extends "base"}}
 {{#block "main"}}
 <section class="hero" aria-labelledby="hero-h">
+  {{#if hero_img}}<img class="hero-art" src="{{hero_img}}" srcset="{{hero_img_srcset}}" sizes="(max-width: 64rem) 1px, 56vw" width="{{hero_img_width}}" height="{{hero_img_height}}" alt="{{hero_image_alt}}" fetchpriority="high">{{/if}}
   <div class="lu-shell hero-in">
     <p class="eyebrow"><span class="eyebrow-tag">{{hero_tag}}</span> {{hero_tagline}}</p>
     {{#if version_banner_text}}<div class="version-banner" role="status"><span class="version-banner-dot" aria-hidden="true"></span> {{version_banner_text}}</div>{{/if}}
@@ -10,9 +11,6 @@
       <a class="btn btn-primary" href="{{cta_primary_url}}">{{cta_primary}}</a>
       {{#if cta_secondary}}<a class="btn btn-quiet" href="{{cta_secondary_url}}">{{cta_secondary}}</a>{{/if}}
     </p>
-    {{#if hero_img}}<figure class="hero-photo">
-      <img src="{{hero_img}}" srcset="{{hero_img_srcset}}" sizes="(max-width: 54rem) 100vw, 54rem" width="{{hero_img_width}}" height="{{hero_img_height}}" alt="{{hero_image_alt}}" fetchpriority="high">
-    </figure>{{/if}}
   </div>
 </section>
 
@@ -21,11 +19,14 @@
     <h2 id="start-h" class="band-h">{{start_h}}</h2>
     <p class="band-lead">{{start_lead}}</p>
     <div class="code-tabs">
+      <div class="tab-bar">
+      <span class="term-dots" aria-hidden="true"><span></span><span></span><span></span></span>
       <div class="tab-list" role="tablist" aria-label="{{tabs_label}}">
         <button class="tab-btn" type="button" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">{{tab_1}}</button>
         {{#if tab_2}}<button class="tab-btn" type="button" role="tab" id="tab-2" aria-selected="false" tabindex="-1" aria-controls="panel-2">{{tab_2}}</button>{{/if}}
         {{#if tab_3}}<button class="tab-btn" type="button" role="tab" id="tab-3" aria-selected="false" tabindex="-1" aria-controls="panel-3">{{tab_3}}</button>{{/if}}
         {{#if tab_4}}<button class="tab-btn" type="button" role="tab" id="tab-4" aria-selected="false" tabindex="-1" aria-controls="panel-4">{{tab_4}}</button>{{/if}}
+      </div>
       </div>
       <div class="tab-panel is-active" id="panel-1" role="tabpanel" tabindex="0" aria-labelledby="tab-1">
         <pre class="snippet-body"><code>{{code_1}}</code></pre>

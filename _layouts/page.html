@@ -1,10 +1,14 @@
 {{#extends "base"}}
 {{#block "main"}}
-<article class="band">
+<div class="page-band">
   <div class="lu-shell lu-shell-narrow">
     <p class="eyebrow">{{eyebrow}}</p>
     <h1 class="doc-h">{{headline}}</h1>
     <p class="doc-lead">{{lead}}</p>
+  </div>
+</div>
+<article class="band band-after">
+  <div class="lu-shell lu-shell-narrow">
     <div class="prose">
       {{!content}}
     </div>

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-# oxmllib.com: static documentation site compiled with ssg (Document theme)
+# oxmllib.com: static documentation site compiled with ssg (Lapis theme)
 
 .PHONY: all build brand clean serve check test-snippets theme-sync
 
@@ -14,7 +14,7 @@ build:
 	@# anonymous theme layouts read them from front matter.
 	python3 scripts/brand_keys.py --check
 	@rm -rf public .build
-	@# _layouts/ is the Document theme, byte for byte. The playground's
+	@# _layouts/ is the Lapis theme, byte for byte. The playground's
 	@# runtime (static/assets/) is this site's own, so the build stages
 	@# both into one template directory: ssg then fingerprints
 	@# playground.js and pins it with SRI. Images are served from
@@ -51,7 +51,7 @@ check: build test-snippets
 	python3 scripts/check_asset_versions.py
 	ssg check --config ssg.toml
 
-# The layouts come from the Document theme (themes/document) in
+# The layouts come from the Lapis theme (themes/lapis) in
 # ssg-themes.github.io; CI fails when _layouts/ differs from the theme at
 # its pinned commit.
 theme-sync:
