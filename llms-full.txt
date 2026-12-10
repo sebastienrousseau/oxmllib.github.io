@@ -14,7 +14,7 @@ Add `oxml` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-oxml = "0.0.20"
+oxml = "0.0.22"
 ```
 
 Or install using the Cargo command line:
@@ -41,16 +41,16 @@ Enable features in your manifest:
 
 ```toml
 [dependencies]
-oxml = { version = "0.0.20", features = ["async", "tracing"] }
+oxml = { version = "0.0.22", features = ["async", "tracing"] }
 ```
 
 ## Satellite Tools
 
 Install additional specialized tools from the synchronized `oxml` ecosystem:
 
-- **Command-line tool:** `cargo install oxml-cli --version 0.0.20 --locked`
+- **Command-line tool:** `cargo install oxml-cli --version 0.0.22 --locked`
 - **WebAssembly bundle:** built with `wasm-pack` from the [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) repository (not published to npm)
-- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.20 --locked`
+- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.22 --locked`
 - **XML Schema validator:** `cargo add xmlschema`
 
 ================================================================================
@@ -114,7 +114,7 @@ Add `xmlschema` to your dependencies:
 
 ```toml
 [dependencies]
-xmlschema = "0.0.20"
+xmlschema = "0.0.22"
 ```
 
 ## Validation Example
@@ -160,7 +160,7 @@ Canonical URL: https://oxmllib.com/cli/
 Install `oxml-cli` with Cargo:
 
 ```bash
-cargo install oxml-cli --version 0.0.20 --locked
+cargo install oxml-cli --version 0.0.22 --locked
 ```
 
 Verify the installation:
@@ -293,7 +293,7 @@ Canonical URL: https://oxmllib.com/lsp/
 Install `oxml-lsp` from crates.io:
 
 ```bash
-cargo install oxml-lsp --version 0.0.20 --locked
+cargo install oxml-lsp --version 0.0.22 --locked
 ```
 
 ## Editor Configuration
@@ -835,10 +835,11 @@ Untrusted XML documents can be crafted maliciously to exhaust CPU, consume unbou
 ## Continuous Fuzzing & Vulnerability Disclosure
 
 ### Continuous Fuzzing Harnesses
-The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with `cargo-fuzz` (LLVM libFuzzer) on every pull request and every push to `main`:
+The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with `cargo-fuzz` (LLVM libFuzzer):
 
 <ul>
-  <li>`oxml` runs eight targets for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. `xmlschema` fuzzes schema parsing and validation.</li>
+  <li>`oxml` has nine targets. On every pull request and every push to `main`, CI runs eight of them for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. The `parse` target also checks round trips: every document it accepts must serialise, parse again and serialise to the same bytes.</li>
+  <li>On every pull request, ClusterFuzzLite fuzzes the code the change touches for five minutes, with all nine targets, including `dtd_grammar`, which builds internal DTD subsets with entity chains and references in `&lt;!ATTLIST&gt;` defaults and fails on any parse slower than 100 ms plus 1 ms per KiB. `xmlschema` fuzzes schema parsing and validation the same way.</li>
   <li>Each target starts from committed seeds, including the inputs it has failed on, with an XML dictionary, and CI keeps the corpus between runs.</li>
   <li>Automated GitHub Actions CI runs `cargo-deny` and `cargo-audit` to verify that dependencies have no known security advisories.</li>
 </ul>
@@ -850,6 +851,34 @@ If you identify a security defect, unexpected panic, or resource exhaustion vuln
   <li>**Report privately:** Open a private vulnerability report through <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, the channel <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md">`SECURITY.md`</a> gives. Please do not open a public issue.</li>
   <li>**Response:** You should get an acknowledgement within **72 hours** and a fix or a written assessment within **90 days**. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>
+
+## Published Security Advisories
+
+Only the latest `0.0.x` release receives security fixes, and the whole family ships at one version, so a fix reaches `oxml`, `oxml-cli`, `oxml-wasm`, `oxml-mcp`, `oxml-lsp`, `xmlschema` and `oxml-json` at once. Upgrade to **0.0.22**, which fixes both advisories below. No CVE identifier has been assigned to either yet.
+
+  <table class="matrix-table">
+    <thead>
+      <tr>
+        <th scope="col">Advisory</th>
+        <th scope="col">Issue</th>
+        <th scope="col">Affected / Fixed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-jxm2-mmgm-ggm5">GHSA-jxm2-mmgm-ggm5</a><br>Medium, CVSS 3.1 5.3</th>
+        <td>**Unbounded memory in the streaming reader through unique names (CWE-770).** `Reader::from_reader`, `AsyncReader` and `Core` kept every element and attribute name, and the checked text of every entity, for the whole stream: 200,000 unique element names (about 3.8 MB of input) held 84 MB. The reader now empties both tables between events past 4,096 entries; the same input peaks at 1.13 MB. `oxml::parse` is not affected beyond its expected cost.</td>
+        <td>0.0.7 to 0.0.21<br>**Fixed in 0.0.22**</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-ccjf-58vf-f66c">GHSA-ccjf-58vf-f66c</a><br>High</th>
+        <td>**Denial of service through entity references in DTD defaults and entity expansion (CWE-407, CWE-674, CWE-776).** Checking an `&lt;!ATTLIST&gt;` default followed every entity it referenced recursively, with no memo and no depth bound, so a small DTD took exponential time and a long chain overflowed the stack; entity expansion was quadratic in the replacement text. Each entity is now checked once, nesting past `Limits::max_entity_depth` fails with `ErrorKind::EntityLimitExceeded`, and expansion takes linear time.</td>
+        <td>0.0.4 to 0.0.20<br>**Fixed in 0.0.21**</td>
+      </tr>
+    </tbody>
+  </table>
+
+0.0.22 also hardens paths that were not vulnerable under the default `Limits`: the `&lt;!ATTLIST&gt;` default check no longer recurses at any `max_entity_depth`; `Document::xpath_one`, `Document::xpath_all` and `EvalContext::new()` evaluate under the default `EvalLimits` (a breaking change; `EvalContext::unbounded()` and the `_with` variants opt out); limit errors inside parameter-entity declarations in the external subset are reported; and `try_to_xml` refuses a tree nested deeper than `parse` reads back. The <a href="https://github.com/sebastienrousseau/oxml/blob/main/CHANGELOG.md">changelog</a> has the full list.
 
 ================================================================================
 

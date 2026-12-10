@@ -49,7 +49,7 @@ software_language: "Rust"
 software_platforms: "Linux, macOS, Windows, WebAssembly"
 software_repo: "https://github.com/sebastienrousseau/oxml"
 software_licence_url: "https://opensource.org/licenses/MIT"
-software_version: "0.0.20"
+software_version: "0.0.22"
 app_name: "oxml-cli"
 app_path: "cli/"
 app_os: "Linux, macOS, Windows"
@@ -176,7 +176,7 @@ side_17_cur: ""
 <div class="playground-header">
 <div>
 <h2 class="playground-title">Moteur WebAssembly (Bac à Sable Local)</h2>
-<p class="field-hint">Propulsé par <code>oxml-wasm 0.0.20</code> · 100 % Rust Sûr Côté Client · Zéro Donnée Transmise</p>
+<p class="field-hint">Propulsé par <code>oxml-wasm 0.0.22</code> · 100 % Rust Sûr Côté Client · Zéro Donnée Transmise</p>
 </div>
 <span id="playground-status" class="status-tag">Initialisation du moteur...</span>
 </div>
@@ -363,7 +363,7 @@ side_17_cur: ""
 <h2 id="why">Pourquoi Tester Ici ?</h2>
 
 1. **Exécution Sub-Milliseconde :**
-   - Propulsé par `oxml-wasm 0.0.20`, le cœur du moteur d'analyse alloue des arènes contiguës générationnelles sans pause de ramasse-miettes.
+   - Propulsé par `oxml-wasm 0.0.22`, le cœur du moteur d'analyse alloue des arènes contiguës générationnelles sans pause de ramasse-miettes.
 2. **Spécification XPath 1.0 Intégrale :**
    - Prise en charge complète des axes (`child`, `parent`, `ancestor`, `descendant`, `following-sibling`, `attribute`), comparaisons relationnelles, prédicats numériques, fonctions standard (`count`, `string`, `contains`, `starts-with`) et opérateurs d'union (`path1 | path2`).
 3. **Diagnostics & Scénarios d'Erreurs Réalistes :**

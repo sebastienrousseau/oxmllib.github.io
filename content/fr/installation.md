@@ -49,7 +49,7 @@ software_language: "Rust"
 software_platforms: "Linux, macOS, Windows, WebAssembly"
 software_repo: "https://github.com/sebastienrousseau/oxml"
 software_licence_url: "https://opensource.org/licenses/MIT"
-software_version: "0.0.20"
+software_version: "0.0.22"
 app_name: "oxml-cli"
 app_path: "cli/"
 app_os: "Linux, macOS, Windows"
@@ -178,7 +178,7 @@ Ajoutez `oxml` à votre fichier `Cargo.toml` :
 
 ```toml
 [dependencies]
-oxml = "0.0.20"
+oxml = "0.0.22"
 ```
 
 Ou installez-le directement via la ligne de commande Cargo :
@@ -205,14 +205,14 @@ Activez les fonctionnalités souhaitées dans votre manifeste :
 
 ```toml
 [dependencies]
-oxml = { version = "0.0.20", features = ["async", "tracing"] }
+oxml = { version = "0.0.22", features = ["async", "tracing"] }
 ```
 
 <h2 id="satellites">Outils Satellites</h2>
 
 Installez les outils spécialisés de l'écosystème synchronisé `oxml` :
 
-- **Outil en ligne de commande :** `cargo install oxml-cli --version 0.0.20 --locked`
+- **Outil en ligne de commande :** `cargo install oxml-cli --version 0.0.22 --locked`
 - **Module WebAssembly :** construit avec `wasm-pack` depuis le dépôt [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) (non publié sur npm)
-- **Serveur MCP pour agents IA :** `cargo install oxml-mcp --version 0.0.20 --locked`
+- **Serveur MCP pour agents IA :** `cargo install oxml-mcp --version 0.0.22 --locked`
 - **Validateur de Schéma XML :** `cargo add xmlschema`
