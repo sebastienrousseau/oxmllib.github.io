@@ -28,12 +28,12 @@ Preview: `https://oxmllib-preview.team-rousseau-account.workers.dev/`.
 - [x] Deploy token created by the owner and stored as a secret
   (2026-12-08: the preview deploy authenticated with
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; values never read)
-- [x] GitHub Pages kept as fallback until the Worker has served one
-  full release (2026-12-08: the Pages site still serves the apex,
-  `x-github-request-id` present. 2026-12-10:
-  `.github/workflows/deploy-pages.yml` deploys the same build to Pages
-  from main, so the fallback is current; remove it, then the Pages
-  site, after the first full release served by the Worker)
+- [ ] GitHub Pages retired. No workflow deploys to Pages (the
+  owner's rule: every site is on Workers, not GitHub Pages). Until the
+  Worker route binds, the Pages site still serves the apex at 0.0.20
+  (2026-12-10, `x-github-request-id` present). Once production answers
+  from the Worker, the owner unpublishes the Pages site in the
+  repository settings.
 
 ## 2. Cloudflare zone
 - [ ] DNSSEC on, DS at registrar, AD returned. Pending: owner zone

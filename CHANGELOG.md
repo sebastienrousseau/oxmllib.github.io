@@ -40,9 +40,8 @@ for it and joins the oxml family at 0.0.22.
   deployed from pull requests from this repository, as
   WEBSITE-STANDARD section 1 asks, instead of from `feat/**` pushes,
   and the deploy logs the SHA-256 of every file it uploads.
-- **GitHub Pages stays a current fallback.** `deploy-pages.yml`
-  deploys the same build to Pages from `main` until the Worker has
-  served the site for one full release.
+- **No more GitHub Pages deploys.** The Pages workflow is removed;
+  production is the Worker only.
 - **An oxml logo replaces the theme's placeholder.** The Lucid "L" mark
   gives way to `<o/>`, an empty XML element named o, in the same blues.
   `static/assets/logo.svg` and `static/favicon.ico` are the masters
