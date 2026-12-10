@@ -1,8 +1,11 @@
-# Build output: GitHub Pages publishes the artefact the workflow builds.
+# Build output: the deploy workflow builds public/ and Wrangler uploads it.
 public/
 public.build-tmp/
 node_modules/
 target/
 examples/target/
+.wrangler/
+.theme/
 .DS_Store
 *.log
+.build/

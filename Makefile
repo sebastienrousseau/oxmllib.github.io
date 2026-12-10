@@ -1,36 +1,48 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-# oxmllib.com — Static documentation site compiled with ssg (Lucid theme)
+# oxmllib.com: static documentation site compiled with ssg (Document theme)
 
-.PHONY: all build clean serve check audit test-snippets
+.PHONY: all build brand clean serve check test-snippets theme-sync
 
 all: build
 
+# ssg comes from mise (mise.toml pins it; CI installs the same release
+# from its checksummed archive). prune-output.py reduces the build to
+# what Cloudflare serves; `ssg audit` then checks the final files.
 build:
-	@command -v ssg >/dev/null || { echo "ssg is required: cargo install ssg"; exit 1; }
-	@rm -rf public
-	ssg build -f ssg.toml
-	@# Copy layout assets and CNAME into public/. Images are served from
+	@command -v ssg >/dev/null || { echo "ssg is required: mise install"; exit 1; }
+	@# Every page carries the brand keys from brand/<locale>.yml; the
+	@# anonymous theme layouts read them from front matter.
+	python3 scripts/brand_keys.py --check
+	@rm -rf public .build
+	@# _layouts/ is the Document theme, byte for byte. The playground's
+	@# runtime (static/assets/) is this site's own, so the build stages
+	@# both into one template directory: ssg then fingerprints
+	@# playground.js and pins it with SRI. Images are served from
 	@# cloudcdn.pro, never from this site.
+	@mkdir -p .build
+	@cp -R _layouts .build/layouts
+	@cp -R static/assets .build/layouts/assets
+	@sed 's|^template_dir = .*|template_dir = ".build/layouts"|' ssg.toml > .build/ssg.toml
+	ssg build -f .build/ssg.toml
 	@mkdir -p public/assets
-	@cp -Rf _layouts/assets/* public/assets/ 2>/dev/null || true
-	@# The logo and favicon are served from cloudcdn.pro; the files here are
-	@# only the masters it syncs from, so they are not published.
-	@rm -f public/assets/logo.svg
-	@# ssg copies _layouts/favicon.ico into the site; it is served from
-	@# cloudcdn.pro instead (ssg plan F73).
-	@rm -f public/favicon.ico
-	@cp -f CNAME public/CNAME
-	@cp -f public/404/index.html public/404.html 2>/dev/null || true
-	@touch public/.nojekyll
+	@cp -Rf static/assets/* public/assets/
+	@rm -rf .build
 	@# Publish highlight.css at root
 	@hl=$$(find public -maxdepth 2 -name 'highlight.*.css' -print -quit); [ -n "$$hl" ] && cp -f "$$hl" public/highlight.css || true
 	@# Ensure edge headers allow wasm instantiation
 	@if [ -f public/_headers ]; then sed -i.bak "s/script-src 'self'/script-src 'self' 'wasm-unsafe-eval'/g" public/_headers && rm -f public/_headers.bak; fi
 	@# Generate AI agent discoverability files (llms.txt, llms-full.txt, .md endpoints)
 	@python3 scripts/generate_llms.py
+	python3 scripts/prune-output.py public
+	ssg audit -o public -f ssg.toml --skip-network
+	python3 scripts/check-seo.py public https://oxmllib.com
+
+# Copy brand/<locale>.yml into the front matter of every page.
+brand:
+	python3 scripts/brand_keys.py
 
 serve: build
-	ssg dev --config ssg.toml
+	python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 test-snippets:
 	cargo check --manifest-path examples/Cargo.toml --bins
@@ -39,5 +51,14 @@ check: build test-snippets
 	python3 scripts/check_asset_versions.py
 	ssg check --config ssg.toml
 
+# The layouts come from the Document theme (themes/document) in
+# ssg-themes.github.io; CI fails when _layouts/ differs from the theme at
+# its pinned commit.
+theme-sync:
+	@test -d "$(THEME_DIR)/_layouts" || { echo "theme not found at $(THEME_DIR) (set THEME_DIR)"; exit 1; }
+	rm -rf _layouts
+	cp -R "$(THEME_DIR)/_layouts" _layouts
+	@git --no-pager diff --stat -- _layouts
+
 clean:
-	@rm -rf public *.log examples/target
+	@rm -rf public .build *.log examples/target

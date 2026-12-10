@@ -4,13 +4,13 @@ version = 4
 
 [[package]]
 name = "oxml"
-version = "0.0.20"
+version = "0.0.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2429b64d21ffe48004e3ae90a8ce12f60074f05479f11c58d6c513a6678ef104"
+checksum = "c61e49ad1fb6877933fe58c7d0dc9eef570fb644594566a875946acb7512806d"
 
 [[package]]
 name = "oxml-site-snippets"
-version = "0.0.20"
+version = "0.0.22"
 dependencies = [
  "oxml",
 ]

@@ -14,7 +14,7 @@ Add `oxml` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-oxml = "0.0.20"
+oxml = "0.0.22"
 ```
 
 Or install using the Cargo command line:
@@ -41,16 +41,16 @@ Enable features in your manifest:
 
 ```toml
 [dependencies]
-oxml = { version = "0.0.20", features = ["async", "tracing"] }
+oxml = { version = "0.0.22", features = ["async", "tracing"] }
 ```
 
 ## Satellite Tools
 
 Install additional specialized tools from the synchronized `oxml` ecosystem:
 
-- **Command-line tool:** `cargo install oxml-cli --version 0.0.20 --locked`
+- **Command-line tool:** `cargo install oxml-cli --version 0.0.22 --locked`
 - **WebAssembly bundle:** built with `wasm-pack` from the [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) repository (not published to npm)
-- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.20 --locked`
+- **Model Context Protocol server:** `cargo install oxml-mcp --version 0.0.22 --locked`
 - **XML Schema validator:** `cargo add xmlschema`
 
 ================================================================================
@@ -63,20 +63,21 @@ Canonical URL: https://oxmllib.com/xpath/
 
 `oxml` implements the complete W3C XPath 1.0 specification, including all 13 navigational axes:
 
-- `child::` and `descendant::`
-- `parent::` and `ancestor::`
-- `following-sibling::` and `preceding-sibling::`
-- `attribute::` (or `@attr`)
-- `self::` and `descendant-or-self::` (or `//`)
+- `child::`, `descendant::` and `descendant-or-self::` (or `//`)
+- `parent::` (or `..`), `ancestor::` and `ancestor-or-self::`
+- `following-sibling::`, `preceding-sibling::`, `following::` and `preceding::`
+- `attribute::` (or `@attr`), `namespace::` and `self::` (or `.`)
 
 ## Standard Functions
 
-Built-in support for all core XPath 1.0 function libraries:
+Built-in support for all 27 XPath 1.0 core functions:
 
-- **Node-set functions:** `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`
+- **Node-set functions:** `last()`, `position()`, `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`
 - **String functions:** `string()`, `concat()`, `starts-with()`, `contains()`, `substring-before()`, `substring-after()`, `substring()`, `string-length()`, `normalize-space()`, `translate()`
 - **Boolean functions:** `boolean()`, `not()`, `true()`, `false()`, `lang()`
 - **Number functions:** `number()`, `sum()`, `floor()`, `ceiling()`, `round()`
+
+Evaluation is bounded by default for untrusted queries: since 0.0.22, `Document::xpath_one`, `Document::xpath_all` and `EvalContext::new()` evaluate under the default `EvalLimits` and fail with `QueryError::LimitExceeded` past them. `XPath::evaluate`, used below, stays unbounded: use it for trusted expressions, and `EvalContext::unbounded()` or the `_with` variants to opt out of the limits.
 
 ## Rust API
 
@@ -114,7 +115,7 @@ Add `xmlschema` to your dependencies:
 
 ```toml
 [dependencies]
-xmlschema = "0.0.20"
+xmlschema = "0.0.22"
 ```
 
 ## Validation Example
@@ -160,7 +161,7 @@ Canonical URL: https://oxmllib.com/cli/
 Install `oxml-cli` with Cargo:
 
 ```bash
-cargo install oxml-cli --version 0.0.20 --locked
+cargo install oxml-cli --version 0.0.22 --locked
 ```
 
 Verify the installation:
@@ -293,7 +294,7 @@ Canonical URL: https://oxmllib.com/lsp/
 Install `oxml-lsp` from crates.io:
 
 ```bash
-cargo install oxml-lsp --version 0.0.20 --locked
+cargo install oxml-lsp --version 0.0.22 --locked
 ```
 
 ## Editor Configuration
@@ -345,7 +346,7 @@ Every boundary check is verified at compile-time or hardware-accelerated without
 
 ## SWAR Acceleration
 
-Safe delimiter scanning uses SIMD Within A Register (SWAR) across 8-byte chunks to scan character data and attribute values, delivering over +149% throughput vs scalar scanning without unsafe intrinsics.
+Safe delimiter scanning uses SIMD Within A Register (SWAR) across 8-byte chunks to scan character data and attribute values, more than doubling streaming event throughput in the crate's own benchmark, without unsafe intrinsics.
 
 ## Ecosystem Architecture
 
@@ -425,7 +426,7 @@ The `oxml` ecosystem is cleanly separated into specialized, decoupled crates tha
 
 For pipelines where memory matters more than speed. Reading events is not faster than parsing a tree; it trades time for memory:
 
-- `Reader::from_reader` reads a `std::io::BufRead` a buffer at a time and holds only the construct being read plus what is still open around it, so a document larger than memory is readable. Memory is bounded by the largest single construct, which `Limits::max_construct_bytes` caps.
+- `Reader::from_reader` reads a `std::io::BufRead` a buffer at a time and holds only the construct being read plus what is still open around it, so a document larger than memory is readable. Memory is bounded by the largest single construct, which `Limits::max_construct_bytes` caps; from 0.0.22 the reader also empties its name table and entity cache between events past 4,096 entries, so documents with many distinct names stay bounded too (GHSA-jxm2-mmgm-ggm5).
 - `Reader::next_borrowed()` yields `BorrowedEvent<'a>` items whose text, attribute values, comments and processing instructions borrow from the reader's buffer where the input holds them verbatim. An expanded entity or a merged `CDATA` section is owned, and names are always owned, because they are resolved against the namespaces in scope.
 - Measured on a 185 KB and a 1,929 KB document, the reader held 34,722 bytes for both.
 
@@ -560,7 +561,7 @@ Every XML library makes deliberate trade-offs between memory footprint, mutation
       </tr>
       <tr>
         <th scope="row">WebAssembly</th>
-        <td class="matrix-badge-pass">Native (&lt;270 KB)</td>
+        <td class="matrix-badge-pass">Native</td>
         <td>Supported (Reader)</td>
         <td>Supported (Read-Only)</td>
         <td>Supported (Tree)</td>
@@ -624,10 +625,10 @@ Every XML library makes deliberate trade-offs between memory footprint, mutation
 We believe engineering honesty builds long-term trust. We explicitly recommend choosing alternative tools under the following conditions:
 
 <ol>
-  <li>**Multi-Gigabyte Streaming Pipelines:** If your input files exceed available RAM or you only need to extract values sequentially without building a DOM, use `quick-xml`.</li>
+  <li>**Multi-Gigabyte Streaming Pipelines:** If raw event throughput is what matters and you need no tree, XPath or schema, use `quick-xml`: oxml's `Reader::from_reader` also reads documents larger than memory, but more slowly.</li>
   <li>**Strict Read-Only Document Crawling:** If you only need to inspect small-to-medium documents without modifying them or running XPath queries, use `roxmltree` for minimal memory consumption.</li>
   <li>**XPath 3.1 and XSLT Transformations:** If you require XPath 3.1 functions, sequence comprehension, or XSLT stylesheets, use `xee` or `Saxon`.</li>
-  <li>**Exhaustive XSD 1.1 with Complex Redefines:** If you depend on edge-case XSD 1.1 features or complex schema redefinitions, use `libxml2` or `Saxon` until `xmlschema` achieves 100% W3C coverage.</li>
+  <li>**Exhaustive XSD 1.1 with Complex Redefines:** If you depend on edge-case XSD 1.1 features or complex schema redefinitions, use `Xerces`: `xmlschema` implements XSD 1.0 only.</li>
 </ol>
 
 ================================================================================
@@ -650,7 +651,7 @@ cargo bench --bench comparison
 
 ## Ratios Against quick-xml and roxmltree
 
-Recorded 2026-08-26 on a 6-core Mac17,5 with rustc 1.98.0, on an 855 KB catalogue. Each ratio is oxml's speed divided by the reference's, from the fastest run of each:
+Recorded 2026-08-26 with rustc 1.98.0 on an 855 KB catalogue: the aarch64 ratios on a 6-core Mac17,5, the median of six runs, and the x86_64 ratios on a GitHub `ubuntu-latest` runner. Each ratio is oxml's speed divided by the reference's:
 
   <table class="matrix-table">
     <thead>
@@ -719,7 +720,7 @@ Canonical URL: https://oxmllib.com/conformance/
 
 <ul>
   <li>**XML 1.0 (Fifth Edition) Compliance:** Validates character ranges, UTF-8/UTF-16 encoding decoding, element nesting, and entity replacement.</li>
-  <li>**Well-Formedness Gate:** 100% pass rate across all valid and invalid test documents in the core W3C suite.</li>
+  <li>**Well-Formedness Gate:** 100% of the 2,557 decided tests pass (0 fail, 0 panic); 28 of the suite's 2,585 tests are unsupported, for 98.9% coverage.</li>
   <li>**Deterministic Diagnostics:** Rejects invalid XML with precise line, column, and byte-offset error coordinates.</li>
 </ul>
 
@@ -768,12 +769,12 @@ A ratcheted baseline file guards against any regression: if any previously passi
 
 ## XPath 1.0 Specification Conformance
 
-The `oxml` XPath engine is tested against the OASIS and W3C XPath 1.0 specification suites:
+The `oxml` XPath engine has no external test suite to run; its own conformance tests pin each case against the wording of the W3C XPath 1.0 specification:
 
 <ul>
   <li>**Axis Navigation:** Complete support for all 13 axes: `child`, `descendant`, `parent`, `ancestor`, `following-sibling`, `preceding-sibling`, `following`, `preceding`, `attribute`, `namespace`, `self`, `descendant-or-self`, `ancestor-or-self`.</li>
-  <li>**Standard Functions:** `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`, `string()`, `concat()`, `starts-with()`, `contains()`, `substring-before()`, `substring-after()`, `substring()`, `string-length()`, `normalize-space()`, `translate()`, `boolean()`, `not()`, `true()`, `false()`, `lang()`, `number()`, `sum()`, `floor()`, `ceiling()`, `round()`.</li>
-  <li>**Performance Guarantee:** Fast-path optimization for 1-based integer position predicates (e.g. `[1]`, `[last()]`) evaluates in O(1) time without full node-set materialization.</li>
+  <li>**Standard Functions:** `last()`, `position()`, `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`, `string()`, `concat()`, `starts-with()`, `contains()`, `substring-before()`, `substring-after()`, `substring()`, `string-length()`, `normalize-space()`, `translate()`, `boolean()`, `not()`, `true()`, `false()`, `lang()`, `number()`, `sum()`, `floor()`, `ceiling()`, `round()`.</li>
+  <li>**Performance Guarantee:** A constant position predicate (e.g. `[1]`, `[3]`) indexes the candidate node-set directly instead of evaluating the predicate for every node.</li>
 </ul>
 
 For throughput and latency numbers across different corpus sizes, see the dedicated <a href="/benchmarks/">Benchmarks page</a>.
@@ -835,10 +836,11 @@ Untrusted XML documents can be crafted maliciously to exhaust CPU, consume unbou
 ## Continuous Fuzzing & Vulnerability Disclosure
 
 ### Continuous Fuzzing Harnesses
-The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with `cargo-fuzz` (LLVM libFuzzer) on every pull request and every push to `main`:
+The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with `cargo-fuzz` (LLVM libFuzzer):
 
 <ul>
-  <li>`oxml` runs eight targets for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. `xmlschema` fuzzes schema parsing and validation.</li>
+  <li>`oxml` has nine targets. On every pull request and every push to `main`, CI runs eight of them for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. The `parse` target also checks round trips: every document it accepts must serialise, parse again and serialise to the same bytes.</li>
+  <li>On every pull request, ClusterFuzzLite fuzzes the code the change touches for five minutes, with all nine targets, including `dtd_grammar`, which builds internal DTD subsets with entity chains and references in `&lt;!ATTLIST&gt;` defaults and fails on any parse slower than 100 ms plus 1 ms per KiB. `xmlschema` fuzzes schema parsing and validation the same way.</li>
   <li>Each target starts from committed seeds, including the inputs it has failed on, with an XML dictionary, and CI keeps the corpus between runs.</li>
   <li>Automated GitHub Actions CI runs `cargo-deny` and `cargo-audit` to verify that dependencies have no known security advisories.</li>
 </ul>
@@ -850,6 +852,34 @@ If you identify a security defect, unexpected panic, or resource exhaustion vuln
   <li>**Report privately:** Open a private vulnerability report through <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, the channel <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md">`SECURITY.md`</a> gives. Please do not open a public issue.</li>
   <li>**Response:** You should get an acknowledgement within **72 hours** and a fix or a written assessment within **90 days**. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>
+
+## Published Security Advisories
+
+Only the latest `0.0.x` release receives security fixes, and the whole family ships at one version, so a fix reaches `oxml`, `oxml-cli`, `oxml-wasm`, `oxml-mcp`, `oxml-lsp`, `xmlschema` and `oxml-json` at once. Upgrade to **0.0.22**, which fixes both advisories below. No CVE identifier has been assigned to either yet.
+
+  <table class="matrix-table">
+    <thead>
+      <tr>
+        <th scope="col">Advisory</th>
+        <th scope="col">Issue</th>
+        <th scope="col">Affected / Fixed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-jxm2-mmgm-ggm5">GHSA-jxm2-mmgm-ggm5</a><br>Medium, CVSS 3.1 5.3</th>
+        <td>**Unbounded memory in the streaming reader through unique names (CWE-770).** `Reader::from_reader`, `AsyncReader` and `Core` kept every element and attribute name, and the checked text of every entity, for the whole stream: 200,000 unique element names (about 3.8 MB of input) held 84 MB. The reader now empties both tables between events past 4,096 entries; the same input peaks at 1.13 MB. `oxml::parse` is not affected beyond its expected cost.</td>
+        <td>0.0.7 to 0.0.21<br>**Fixed in 0.0.22**</td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-ccjf-58vf-f66c">GHSA-ccjf-58vf-f66c</a><br>High</th>
+        <td>**Denial of service through entity references in DTD defaults and entity expansion (CWE-407, CWE-674, CWE-776).** Checking an `&lt;!ATTLIST&gt;` default followed every entity it referenced recursively, with no memo and no depth bound, so a small DTD took exponential time and a long chain overflowed the stack; entity expansion was quadratic in the replacement text. Each entity is now checked once, nesting past `Limits::max_entity_depth` fails with `ErrorKind::EntityLimitExceeded`, and expansion takes linear time.</td>
+        <td>0.0.4 to 0.0.20<br>**Fixed in 0.0.21**</td>
+      </tr>
+    </tbody>
+  </table>
+
+0.0.22 also hardens paths that were not vulnerable under the default `Limits`: the `&lt;!ATTLIST&gt;` default check no longer recurses at any `max_entity_depth`; `Document::xpath_one`, `Document::xpath_all` and `EvalContext::new()` evaluate under the default `EvalLimits` (a breaking change; `EvalContext::unbounded()` and the `_with` variants opt out); limit errors inside parameter-entity declarations in the external subset are reported; and `try_to_xml` refuses a tree nested deeper than `parse` reads back. The <a href="https://github.com/sebastienrousseau/oxml/blob/main/CHANGELOG.md">changelog</a> has the full list.
 
 ================================================================================
 
@@ -914,7 +944,7 @@ XML entity expansion attacks ("Billion Laughs" and quadratic blowup) nest DTD en
 ```rust
 use oxml::{parse, ErrorKind};
 
-// Attack payload: "Billion Laughs", ten levels of tenfold entity expansion
+// Attack payload: "Billion Laughs", nine levels of tenfold entity expansion
 let attack_xml = r#"<?xml version="1.0"?>
 <!DOCTYPE lolz [
  <!ENTITY lol "lol">
@@ -1003,7 +1033,7 @@ Canonical URL: https://oxmllib.com/migrate-lxml/
 
 Python's `lxml` has powered XML processing for two decades by wrapping the C libraries `libxml2` and `libxslt`. However, production engineering demands have evolved:
 
-1. **Memory Safety & Zero Vulnerabilities:** `libxml2` has suffered numerous CVEs (buffer overflows, use-after-free, memory leaks). `oxml` enforces `#![forbid(unsafe_code)]` with 100% pure, safe Rust.
+1. **Memory Safety:** `libxml2` has suffered numerous CVEs (buffer overflows, use-after-free, memory leaks). `oxml` enforces `#![forbid(unsafe_code)]` with 100% pure, safe Rust, which rules out that class of bug; resource exhaustion is bounded by `Limits` instead, and the advisories fixed so far are on the [security page](/security/#advisories).
 2. **True Multi-Threading:** `lxml` is constrained by Python's Global Interpreter Lock (GIL). `oxml` structures (`Document`, `XPath`) implement `Send` and `Sync`, allowing multi-threaded parsing across CPU cores with Rayon or Tokio.
 3. **Painless Cross-Compilation:** No C compiler toolchains, system package dependencies (`libxml2-dev`), or wheels mismatches across macOS, Linux (glibc/musl), and Windows.
 4. **Edge & WebAssembly:** `oxml` compiles directly to WebAssembly (`oxml-wasm`), enabling identical XML processing in browsers and Cloudflare Workers.
@@ -1069,7 +1099,7 @@ for event, elem in etree.iterparse(file_obj, tag="item"):
     elem.clear()  # Required to free C memory
 ```
 
-In Rust with `oxml`, no tree is built, so there is nothing to clear; memory is bounded by the largest single construct:
+In Rust with `oxml`, no tree is built, so there is nothing to clear; memory is bounded by the largest single construct (and, from 0.0.22, by a name table emptied past 4,096 entries):
 
 ```rust
 use oxml::stream::{BorrowedEvent, Reader};

@@ -13,14 +13,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Every member of the [oxml](https://github.com/sebastienrousseau/oxml)
 suite ships the same version number, and this website is a member.
 
-## [0.0.21] - Unreleased
+## [0.0.22] - Unreleased
+
+The site published no 0.0.21. This release carries the work prepared
+for it and joins the oxml family at 0.0.22.
 
 ### Changed
 
+- **Family versions read 0.0.22** in install snippets, the hero tag,
+  the JSON-LD version, the playground and `VERSION`, in English and
+  French; every family crate is 0.0.22 on crates.io. The snippet crate
+  in `examples/` builds against oxml 0.0.22, and `llms-full.txt` is
+  regenerated.
+- **The playground runs oxml-wasm 0.0.22.** `oxml_wasm_bg.wasm` is
+  rebuilt from the oxml-wasm v0.0.22 tag with `wasm-pack build --target
+  web --release` (wasm-pack 0.15.1, Rust 1.98.0); two builds give the
+  same SHA-256, and the generated JavaScript bindings are unchanged.
+- **The security page lists the published advisories.**
+  GHSA-jxm2-mmgm-ggm5 (streaming reader memory through unique names,
+  Medium, CVSS 3.1 5.3; 0.0.7 to 0.0.21, fixed in 0.0.22) and
+  GHSA-ccjf-58vf-f66c (DTD default checking and entity expansion
+  denial of service, High; 0.0.4 to 0.0.20, fixed in 0.0.21), with the
+  0.0.22 hardening. Its fuzzing section describes nine targets,
+  ClusterFuzzLite on pull requests and the `parse` round-trip check.
+- **A preview for every pull request.** The workers.dev preview is
+  deployed from pull requests from this repository, as
+  WEBSITE-STANDARD section 1 asks, instead of from `feat/**` pushes,
+  and the deploy logs the SHA-256 of every file it uploads.
+- **No more GitHub Pages deploys.** The Pages workflow is removed;
+  production is the Worker only.
 - **An oxml logo replaces the theme's placeholder.** The Lucid "L" mark
   gives way to `<o/>`, an empty XML element named o, in the same blues.
-  `assets/logo.svg` and `favicon.ico` are the masters cloudcdn.pro
-  syncs from.
+  `static/assets/logo.svg` and `static/favicon.ico` are the masters
+  cloudcdn.pro syncs from.
 - **The favicon comes from cloudcdn.pro.** Pages link
   `cloudcdn.pro/oxml/v1/favicon.ico` and `logos/oxml.svg`, the build no
   longer publishes `favicon.ico` or `assets/logo.svg`, and the
@@ -49,13 +74,81 @@ suite ships the same version number, and this website is a member.
   `https://cloudcdn.pro/oxml/v1/images/`. The `images/` folder and the
   Makefile step that copied it into the site are removed.
 
+- **Hosted on Cloudflare Workers, not GitHub Pages.** `wrangler.jsonc`
+  serves `public/` from Workers static assets: `oxmllib-preview` on
+  workers.dev for `feat/**` pushes, `oxmllib` on `oxmllib.com/*` from
+  `main`. A missing page answers 404 with the site's own page, and
+  `/404/` is no longer a 200 page. The Pages workflow and `CNAME` are
+  removed; `docs/WEBSITE-RUNBOOK.md` tracks the domain against the
+  website standard.
+- **ssg 0.0.77 comes from mise.** `mise.toml` pins it, and CI installs
+  the same release from its archive after checking its SHA-256, instead
+  of compiling it with `cargo install`.
+- **The layouts are the anonymous Document theme.** `_layouts/` is
+  `themes/document` in ssg-themes.github.io byte for byte, a theme that
+  passes every gallery gate. It prints no site of its own: the name,
+  logo, links, labels, software facts, images and copyright holder are
+  front matter, kept once per locale in `brand/<locale>.yml` and copied
+  into every page by `scripts/brand_keys.py` (`make brand`; `make build`
+  fails when a page is stale). The playground's engine moves to
+  `static/assets/` and the build stages it beside the layouts, so ssg
+  still fingerprints it and pins it with SRI, and only the playground
+  page loads it. CI fails when `_layouts/` differs from the theme at the
+  pinned commit (`THEME_SHA` 1d1ee16);
+  `make theme-sync` copies it.
+- **`make build` checks the URLs search engines report.**
+  `scripts/check-seo.py` fails on `/x/index.html` links, sitemap entries
+  that are not canonical, hreflang alternates that are not built pages,
+  `og:url` that differs from the canonical and development hosts.
+- **The French pages are labelled in French.** The skip link, footer
+  note and copy-as-Markdown button now read the same on every French
+  page, instead of three wordings of the note and an English button.
+- **The build publishes only what the site serves.**
+  `scripts/prune-output.py` drops the per-page copies of sitemap, RSS,
+  robots and manifest files, the news and per-language sitemaps, ssg's
+  caches and the unused logo copy; links and hreflang use `/x/`, not
+  `/x/index.html`; the 404 page is `noindex`; and `security.txt`
+  (RFC 9116) is published at the root and in `.well-known/`. `make
+  build` then runs `ssg audit`.
+
 ### Fixed
 
+- **Claims match the oxml 0.0.22 sources.** The XML suite result is
+  100% of 2,557 decided tests (98.9% coverage), not of every test;
+  XPath is checked by oxml's own tests, not an OASIS suite; the XPath
+  page lists all 13 axes and 27 functions and says which entry points
+  are bounded; oxml-lsp gives diagnostics, not completions; "Zero
+  Vulnerabilities" is gone; streaming memory is bounded for names only
+  from 0.0.22; the withdrawn +149% figure and "SIMD" are gone; the
+  engine is 273 KB and uploads stop at 8 MiB; quick-xml has some
+  unsafe; XSD 1.1 points to Xerces; the 96.1% is of the full XSD
+  suite's decided tests; the x86_64 benchmark ratios come from a
+  GitHub runner; the billion-laughs payload has nine levels.
+- **The 404 page names no URL of its own.** Its canonical link and
+  `og:url` pointed at `/404/`, which answers 404.
+- **`security.txt` expires within a year**: 2027-12-01, not
+  2027-12-31.
+- **The home page code samples show their XML.** The Rust, MCP and
+  WebAssembly tabs printed `parse("Dune")` because the browser read
+  `<library><book>` in the sample as markup; the samples are escaped.
+- **The search button's name matches its label.** The generator's
+  shortcut hint made the visible text "Search K" while the accessible
+  name was "Search" (WCAG 2.5.3); the hint is no longer shown.
+- **Every control is a 44 px target.** The code tabs (40 px), the
+  copy-as-Markdown button and playground buttons (38 px) and the
+  `llms.txt` link (36 px) were below the AAA target size.
+- **The playground has no blocked inline styles.** Four `style`
+  attributes the page's CSP blocks, and the console reported, are gone.
 - **The logo is labelled oxml.** `assets/logo.svg` carried the Lucid
   theme's `aria-label="Lucid"`, so screen readers announced the oxml
   logo and favicon as "Lucid".
+- **Dependabot watches the repository.** There was no configuration,
+  so the SHA-pinned actions and the oxml release the snippets compile
+  against never got update pull requests.
+- **The build scripts pass ruff.** An unused import is gone and the
+  scripts are formatted.
 
-## [0.0.20] - Unreleased
+## [0.0.20] - 2026-12-05
 
 ### Changed
 
