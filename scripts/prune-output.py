@@ -13,7 +13,8 @@
   fingerprints from static/assets/logo.svg is removed.
 - Internal links and hreflang alternates use the directory form /x/,
   never /x/index.html, so they match the canonical URL.
-- The 404 page is published only as the root 404.html, marked noindex,
+- The 404 page is published only as the root 404.html, marked noindex
+  and naming no canonical or og:url of its own,
   so /404/ is not a 200 page that search engines report as a soft 404,
   and its item is dropped from the RSS, Atom and JSON feeds.
 - Publishes the RFC 9116 security.txt at /.well-known/ and the root.
@@ -51,10 +52,17 @@ DROPPED_DIRS = (".meta", ".ssg", ".ssg-cache", "404", "fr/404")
 NOT_FOUND = "404"
 ROBOTS_META = re.compile(r'<meta name="robots" content="[^"]*">')
 HREFLANG = re.compile(r'\s*<link rel="alternate" hreflang="[^"]*" href="[^"]*" />')
+# The 404 page answers any missing path, so it names no URL of its own:
+# /404/ is not served, and a canonical or og:url pointing there is a link
+# to a missing page.
+SELF_URL = re.compile(
+    r'\s*(?:<link rel="canonical" href="[^"]*/404/"\s*/?>'
+    r'|<meta property="og:url" content="[^"]*/404/"\s*/?>)'
+)
 INDEX_LINK = re.compile(r'(href="' + re.escape(BASE) + r'/(?:[^"]*/)?)index\.html"')
 SECURITY_TXT = f"""# RFC 9116 Coordinated Vulnerability Disclosure Metadata
 Contact: https://github.com/sebastienrousseau/oxml/security/advisories/new
-Expires: 2027-12-31T00:00:00.000Z
+Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: en, fr
 Canonical: {BASE}/.well-known/security.txt
 Policy: {BASE}/security/
@@ -96,7 +104,7 @@ def publish_not_found(out: Path) -> None:
     )
     if count != 1:
         sys.exit(f"prune-output: expected one robots meta in {page}, found {count}")
-    page.write_text(HREFLANG.sub("", text), encoding="utf-8")
+    page.write_text(SELF_URL.sub("", HREFLANG.sub("", text)), encoding="utf-8")
     for name in DROPPED_DIRS:
         shutil.rmtree(out / name, ignore_errors=True)
 
