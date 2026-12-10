@@ -21,6 +21,8 @@ toc_2: "XML Attack Mitigations"
 toc_2_id: "threat-model"
 toc_3: "Fuzzing & Vulnerability Policy"
 toc_3_id: "fuzzing-policy"
+toc_4: "Published Security Advisories"
+toc_4_id: "advisories"
 name: "oxml"
 short_name: "OXML"
 author: "Sebastien Rousseau"
@@ -49,7 +51,7 @@ software_language: "Rust"
 software_platforms: "Linux, macOS, Windows, WebAssembly"
 software_repo: "https://github.com/sebastienrousseau/oxml"
 software_licence_url: "https://opensource.org/licenses/MIT"
-software_version: "0.0.20"
+software_version: "0.0.22"
 app_name: "oxml-cli"
 app_path: "cli/"
 app_os: "Linux, macOS, Windows"
@@ -225,10 +227,11 @@ side_17_cur: ""
 <h2 id="fuzzing-policy">Continuous Fuzzing & Vulnerability Disclosure</h2>
 
 <h3>Continuous Fuzzing Harnesses</h3>
-<p>The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with <code>cargo-fuzz</code> (LLVM libFuzzer) on every pull request and every push to <code>main</code>:</p>
+<p>The parser, the streaming reader, the XPath engine and the schema validator are fuzzed with <code>cargo-fuzz</code> (LLVM libFuzzer):</p>
 
 <ul>
-  <li><code>oxml</code> runs eight targets for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. <code>xmlschema</code> fuzzes schema parsing and validation.</li>
+  <li><code>oxml</code> has nine targets. On every pull request and every push to <code>main</code>, CI runs eight of them for 300 seconds each: parsing, parsing under limits, the streaming reader on whole and chunked input, tree walking, mutation, XPath compilation and XPath evaluation. The <code>parse</code> target also checks round trips: every document it accepts must serialise, parse again and serialise to the same bytes.</li>
+  <li>On every pull request, ClusterFuzzLite fuzzes the code the change touches for five minutes, with all nine targets, including <code>dtd_grammar</code>, which builds internal DTD subsets with entity chains and references in <code>&lt;!ATTLIST&gt;</code> defaults and fails on any parse slower than 100 ms plus 1 ms per KiB. <code>xmlschema</code> fuzzes schema parsing and validation the same way.</li>
   <li>Each target starts from committed seeds, including the inputs it has failed on, with an XML dictionary, and CI keeps the corpus between runs.</li>
   <li>Automated GitHub Actions CI runs <code>cargo-deny</code> and <code>cargo-audit</code> to verify that dependencies have no known security advisories.</li>
 </ul>
@@ -240,3 +243,33 @@ side_17_cur: ""
   <li><strong>Report privately:</strong> Open a private vulnerability report through <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, the channel <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a> gives. Please do not open a public issue.</li>
   <li><strong>Response:</strong> You should get an acknowledgement within <strong>72 hours</strong> and a fix or a written assessment within <strong>90 days</strong>. A valid report is credited in the advisory unless you ask not to be.</li>
 </ol>
+
+<h2 id="advisories">Published Security Advisories</h2>
+
+<p>Only the latest <code>0.0.x</code> release receives security fixes, and the whole family ships at one version, so a fix reaches <code>oxml</code>, <code>oxml-cli</code>, <code>oxml-wasm</code>, <code>oxml-mcp</code>, <code>oxml-lsp</code>, <code>xmlschema</code> and <code>oxml-json</code> at once. Upgrade to <strong>0.0.22</strong>, which fixes both advisories below. No CVE identifier has been assigned to either yet.</p>
+
+<div class="matrix-table-wrapper">
+  <table class="matrix-table">
+    <thead>
+      <tr>
+        <th scope="col">Advisory</th>
+        <th scope="col">Issue</th>
+        <th scope="col">Affected / Fixed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-jxm2-mmgm-ggm5">GHSA-jxm2-mmgm-ggm5</a><br>Medium, CVSS 3.1 5.3</th>
+        <td><strong>Unbounded memory in the streaming reader through unique names (CWE-770).</strong> <code>Reader::from_reader</code>, <code>AsyncReader</code> and <code>Core</code> kept every element and attribute name, and the checked text of every entity, for the whole stream: 200,000 unique element names (about 3.8 MB of input) held 84 MB. The reader now empties both tables between events past 4,096 entries; the same input peaks at 1.13 MB. <code>oxml::parse</code> is not affected beyond its expected cost.</td>
+        <td>0.0.7 to 0.0.21<br><strong>Fixed in 0.0.22</strong></td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-ccjf-58vf-f66c">GHSA-ccjf-58vf-f66c</a><br>High</th>
+        <td><strong>Denial of service through entity references in DTD defaults and entity expansion (CWE-407, CWE-674, CWE-776).</strong> Checking an <code>&lt;!ATTLIST&gt;</code> default followed every entity it referenced recursively, with no memo and no depth bound, so a small DTD took exponential time and a long chain overflowed the stack; entity expansion was quadratic in the replacement text. Each entity is now checked once, nesting past <code>Limits::max_entity_depth</code> fails with <code>ErrorKind::EntityLimitExceeded</code>, and expansion takes linear time.</td>
+        <td>0.0.4 to 0.0.20<br><strong>Fixed in 0.0.21</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>0.0.22 also hardens paths that were not vulnerable under the default <code>Limits</code>: the <code>&lt;!ATTLIST&gt;</code> default check no longer recurses at any <code>max_entity_depth</code>; <code>Document::xpath_one</code>, <code>Document::xpath_all</code> and <code>EvalContext::new()</code> evaluate under the default <code>EvalLimits</code> (a breaking change; <code>EvalContext::unbounded()</code> and the <code>_with</code> variants opt out); limit errors inside parameter-entity declarations in the external subset are reported; and <code>try_to_xml</code> refuses a tree nested deeper than <code>parse</code> reads back. The <a href="https://github.com/sebastienrousseau/oxml/blob/main/CHANGELOG.md">changelog</a> has the full list.</p>

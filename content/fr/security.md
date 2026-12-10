@@ -21,6 +21,8 @@ toc_2: "Attaques XML & Atténuation"
 toc_2_id: "threat-model"
 toc_3: "Fuzzing & Divulgation responsable"
 toc_3_id: "fuzzing-policy"
+toc_4: "Avis de sécurité publiés"
+toc_4_id: "advisories"
 name: "oxml"
 short_name: "OXML"
 author: "Sebastien Rousseau"
@@ -49,7 +51,7 @@ software_language: "Rust"
 software_platforms: "Linux, macOS, Windows, WebAssembly"
 software_repo: "https://github.com/sebastienrousseau/oxml"
 software_licence_url: "https://opensource.org/licenses/MIT"
-software_version: "0.0.20"
+software_version: "0.0.22"
 app_name: "oxml-cli"
 app_path: "cli/"
 app_os: "Linux, macOS, Windows"
@@ -220,7 +222,7 @@ side_17_cur: ""
 <h2 id="fuzzing-policy">Fuzzing continu & Politique de divulgation</h2>
 
 <h3>Bancs de tests automatisés (Fuzzing)</h3>
-<p>Le parseur, le lecteur en flux, le moteur XPath et le validateur de schémas sont soumis au fuzzing avec <code>cargo-fuzz</code> (LLVM libFuzzer) à chaque pull request et à chaque push sur <code>main</code> : huit cibles de 300 secondes chacune dans <code>oxml</code> (analyse, analyse sous limites, lecteur en flux sur entrée complète et découpée, parcours de l'arbre, mutation, compilation et évaluation XPath), et l'analyse et la validation de schémas dans <code>xmlschema</code>. Chaque cible part de graines versionnées, dont les entrées sur lesquelles elle a déjà échoué, avec un dictionnaire XML, et la CI conserve le corpus d'une exécution à l'autre.</p>
+<p>Le parseur, le lecteur en flux, le moteur XPath et le validateur de schémas sont soumis au fuzzing avec <code>cargo-fuzz</code> (LLVM libFuzzer). <code>oxml</code> compte neuf cibles. À chaque pull request et à chaque push sur <code>main</code>, la CI en exécute huit pendant 300 secondes chacune (analyse, analyse sous limites, lecteur en flux sur entrée complète et découpée, parcours de l'arbre, mutation, compilation et évaluation XPath) ; la cible <code>parse</code> vérifie aussi les allers-retours : tout document accepté doit se sérialiser, s'analyser de nouveau et se sérialiser à l'identique. À chaque pull request, ClusterFuzzLite soumet le code modifié au fuzzing pendant cinq minutes avec les neuf cibles, dont <code>dtd_grammar</code>, qui construit des sous-ensembles DTD internes avec des chaînes d'entités et des références dans les valeurs par défaut de <code>&lt;!ATTLIST&gt;</code>, et échoue sur toute analyse plus lente que 100 ms plus 1 ms par Kio. <code>xmlschema</code> soumet de la même façon l'analyse et la validation de schémas au fuzzing. Chaque cible part de graines versionnées, dont les entrées sur lesquelles elle a déjà échoué, avec un dictionnaire XML, et la CI conserve le corpus d'une exécution à l'autre.</p>
 
 <h3>Divulgation responsable des vulnérabilités</h3>
 <p>Pour signaler une anomalie de sécurité ou un cas d'épuisement de ressources :</p>
@@ -229,3 +231,33 @@ side_17_cur: ""
   <li><strong>Signalement privé :</strong> Déposez un signalement de vulnérabilité privé via <a href="https://github.com/sebastienrousseau/oxml/security/advisories/new">GitHub Security Advisories</a>, le canal que donne <a href="https://github.com/sebastienrousseau/oxml/blob/main/SECURITY.md"><code>SECURITY.md</code></a>. N'ouvrez pas de ticket public.</li>
   <li><strong>Délais :</strong> Accusé de réception sous <strong>72 heures</strong>, puis un correctif ou une évaluation écrite sous <strong>90 jours</strong>. Un signalement fondé est crédité dans l'avis de sécurité, sauf demande contraire.</li>
 </ol>
+
+<h2 id="advisories">Avis de sécurité publiés</h2>
+
+<p>Seule la dernière version <code>0.0.x</code> reçoit des correctifs de sécurité, et toute la famille partage un même numéro de version : un correctif atteint donc en même temps <code>oxml</code>, <code>oxml-cli</code>, <code>oxml-wasm</code>, <code>oxml-mcp</code>, <code>oxml-lsp</code>, <code>xmlschema</code> et <code>oxml-json</code>. Passez à la version <strong>0.0.22</strong>, qui corrige les deux avis ci-dessous. Aucun identifiant CVE n'a encore été attribué à l'un ou l'autre.</p>
+
+<div class="matrix-table-wrapper">
+  <table class="matrix-table">
+    <thead>
+      <tr>
+        <th scope="col">Avis</th>
+        <th scope="col">Problème</th>
+        <th scope="col">Versions touchées / corrigées</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-jxm2-mmgm-ggm5">GHSA-jxm2-mmgm-ggm5</a><br>Moyenne, CVSS 3.1 5,3</th>
+        <td><strong>Mémoire non bornée dans le lecteur en flux par des noms uniques (CWE-770).</strong> <code>Reader::from_reader</code>, <code>AsyncReader</code> et <code>Core</code> conservaient chaque nom d'élément et d'attribut, ainsi que le texte vérifié de chaque entité, pendant tout le flux : 200 000 noms d'éléments uniques (environ 3,8 Mo d'entrée) occupaient 84 Mo. Le lecteur vide désormais ces deux tables entre les événements au-delà de 4 096 entrées ; la même entrée culmine à 1,13 Mo. <code>oxml::parse</code> n'est pas touché au-delà de son coût attendu.</td>
+        <td>0.0.7 à 0.0.21<br><strong>Corrigé en 0.0.22</strong></td>
+      </tr>
+      <tr>
+        <th scope="row"><a href="https://github.com/sebastienrousseau/oxml/security/advisories/GHSA-ccjf-58vf-f66c">GHSA-ccjf-58vf-f66c</a><br>Élevée</th>
+        <td><strong>Déni de service par les références d'entités dans les valeurs par défaut de la DTD et par l'expansion d'entités (CWE-407, CWE-674, CWE-776).</strong> La vérification d'une valeur par défaut de <code>&lt;!ATTLIST&gt;</code> suivait récursivement chaque entité référencée, sans mémoïsation ni limite de profondeur : une petite DTD prenait un temps exponentiel et une longue chaîne d'entités saturait la pile ; l'expansion d'entités était quadratique en la longueur du texte de remplacement. Chaque entité est désormais vérifiée une seule fois, une imbrication au-delà de <code>Limits::max_entity_depth</code> échoue avec <code>ErrorKind::EntityLimitExceeded</code>, et l'expansion prend un temps linéaire.</td>
+        <td>0.0.4 à 0.0.20<br><strong>Corrigé en 0.0.21</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p>La version 0.0.22 renforce aussi des chemins qui n'étaient pas vulnérables avec les <code>Limits</code> par défaut : la vérification des valeurs par défaut de <code>&lt;!ATTLIST&gt;</code> ne fait plus aucune récursion, quel que soit <code>max_entity_depth</code> ; <code>Document::xpath_one</code>, <code>Document::xpath_all</code> et <code>EvalContext::new()</code> évaluent sous les <code>EvalLimits</code> par défaut (changement incompatible ; <code>EvalContext::unbounded()</code> et les variantes <code>_with</code> permettent de s'en affranchir) ; les erreurs de limite dans les déclarations d'entités paramètres du sous-ensemble externe sont signalées ; et <code>try_to_xml</code> refuse un arbre plus profond que ce que <code>parse</code> relit. Le <a href="https://github.com/sebastienrousseau/oxml/blob/main/CHANGELOG.md">journal des modifications</a> donne la liste complète.</p>
