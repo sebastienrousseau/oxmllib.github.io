@@ -190,7 +190,7 @@ side_17_cur: ""
 
 <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Déposez le fichier XML ici ou cliquez pour parcourir">
 <p><strong>Glissez-déposez un fichier XML, RSS, Atom ou SVG ici</strong> ou cliquez pour parcourir</p>
-<p class="hint">Maximum 10 Mo · Traitement local dans le bac à sable du navigateur, jamais envoyé à un serveur</p>
+<p class="hint">Maximum 8 Mio · Traitement local dans le bac à sable du navigateur, jamais envoyé à un serveur</p>
 </div>
 <input type="file" id="file-input" class="visually-hidden" accept=".xml,.rss,.atom,.svg,.txt,text/xml,application/xml" aria-label="Choisir un fichier XML à évaluer" tabindex="-1" />
 
@@ -372,6 +372,6 @@ side_17_cur: ""
 <h2 id="guarantee">Garantie Architecturale</h2>
 
 - **Zéro Donnée Transmise Hors de Votre Machine :**
-  - Ouvrez DevTools &rarr; Network. Les seules requêtes sont des requêtes GET vers le même domaine pour charger les ressources statiques et le binaire WebAssembly de 219 Ko. Vos documents XML, charges utiles et requêtes ne quittent jamais le bac à sable local de votre navigateur.
+  - Ouvrez DevTools &rarr; Network. Les seules requêtes sont des requêtes GET vers le même domaine pour charger les ressources statiques et le binaire WebAssembly de 273 Ko. Vos documents XML, charges utiles et requêtes ne quittent jamais le bac à sable local de votre navigateur.
 - **Rust Pur et Sûr (#![forbid(unsafe_code)]) :**
   - Contrairement aux bibliothèques C historiques (`libxml2`, `lxml`) sujettes aux corruptions de mémoire et vulnérabilités CVE, `oxml` est développé à 100 % en Rust sûr. Aucun débordement de tampon, pointeur pendant ou déréférencement nul.

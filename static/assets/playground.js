@@ -44,7 +44,7 @@ const SAMPLES = {
     <item>
       <title>oxml 0.0.22 Released</title>
       <link>https://oxmllib.com/installation/</link>
-      <pubDate>Thu, 03 Dec 2026 11:24:10 GMT</pubDate>
+      <pubDate>Wed, 09 Dec 2026 12:51:56 GMT</pubDate>
     </item>
     <item>
       <title>XPath 1.0: Constant Position Predicates Skip Evaluation</title>
@@ -947,8 +947,8 @@ async function bootstrap() {
   }
 
   function handleFile(file) {
-    if (file.size > 10 * 1024 * 1024) {
-      alert('File exceeds 10 MB limit for client-side evaluation.');
+    if (file.size > 8 * 1024 * 1024) {
+      alert('File exceeds the 8 MiB input limit of oxml-wasm (Limits::strict()).');
       return;
     }
     const reader = new FileReader();

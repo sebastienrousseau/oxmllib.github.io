@@ -231,7 +231,7 @@ side_17_cur: ""
       </tr>
       <tr>
         <th scope="row">WebAssembly</th>
-        <td class="matrix-badge-pass">Native (&lt;270 KB)</td>
+        <td class="matrix-badge-pass">Native</td>
         <td>Supported (Reader)</td>
         <td>Supported (Read-Only)</td>
         <td>Supported (Tree)</td>
@@ -296,8 +296,8 @@ side_17_cur: ""
 <p>We believe engineering honesty builds long-term trust. We explicitly recommend choosing alternative tools under the following conditions:</p>
 
 <ol>
-  <li><strong>Multi-Gigabyte Streaming Pipelines:</strong> If your input files exceed available RAM or you only need to extract values sequentially without building a DOM, use <code>quick-xml</code>.</li>
+  <li><strong>Multi-Gigabyte Streaming Pipelines:</strong> If raw event throughput is what matters and you need no tree, XPath or schema, use <code>quick-xml</code>: oxml's <code>Reader::from_reader</code> also reads documents larger than memory, but more slowly.</li>
   <li><strong>Strict Read-Only Document Crawling:</strong> If you only need to inspect small-to-medium documents without modifying them or running XPath queries, use <code>roxmltree</code> for minimal memory consumption.</li>
   <li><strong>XPath 3.1 and XSLT Transformations:</strong> If you require XPath 3.1 functions, sequence comprehension, or XSLT stylesheets, use <code>xee</code> or <code>Saxon</code>.</li>
-  <li><strong>Exhaustive XSD 1.1 with Complex Redefines:</strong> If you depend on edge-case XSD 1.1 features or complex schema redefinitions, use <code>libxml2</code> or <code>Saxon</code> until <code>xmlschema</code> achieves 100% W3C coverage.</li>
+  <li><strong>Exhaustive XSD 1.1 with Complex Redefines:</strong> If you depend on edge-case XSD 1.1 features or complex schema redefinitions, use <code>Xerces</code>: <code>xmlschema</code> implements XSD 1.0 only.</li>
 </ol>

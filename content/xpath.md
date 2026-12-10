@@ -176,20 +176,21 @@ side_17_cur: ""
 
 `oxml` implements the complete W3C XPath 1.0 specification, including all 13 navigational axes:
 
-- `child::` and `descendant::`
-- `parent::` and `ancestor::`
-- `following-sibling::` and `preceding-sibling::`
-- `attribute::` (or `@attr`)
-- `self::` and `descendant-or-self::` (or `//`)
+- `child::`, `descendant::` and `descendant-or-self::` (or `//`)
+- `parent::` (or `..`), `ancestor::` and `ancestor-or-self::`
+- `following-sibling::`, `preceding-sibling::`, `following::` and `preceding::`
+- `attribute::` (or `@attr`), `namespace::` and `self::` (or `.`)
 
 <h2 id="functions">Standard Functions</h2>
 
-Built-in support for all core XPath 1.0 function libraries:
+Built-in support for all 27 XPath 1.0 core functions:
 
-- **Node-set functions:** `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`
+- **Node-set functions:** `last()`, `position()`, `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`
 - **String functions:** `string()`, `concat()`, `starts-with()`, `contains()`, `substring-before()`, `substring-after()`, `substring()`, `string-length()`, `normalize-space()`, `translate()`
 - **Boolean functions:** `boolean()`, `not()`, `true()`, `false()`, `lang()`
 - **Number functions:** `number()`, `sum()`, `floor()`, `ceiling()`, `round()`
+
+Evaluation is bounded by default for untrusted queries: since 0.0.22, `Document::xpath_one`, `Document::xpath_all` and `EvalContext::new()` evaluate under the default `EvalLimits` and fail with `QueryError::LimitExceeded` past them. `XPath::evaluate`, used below, stays unbounded: use it for trusted expressions, and `EvalContext::unbounded()` or the `_with` variants to opt out of the limits.
 
 <h2 id="api">Rust API</h2>
 

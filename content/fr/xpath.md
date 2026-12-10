@@ -176,20 +176,21 @@ side_17_cur: ""
 
 `oxml` implémente l'intégralité de la spécification W3C XPath 1.0, y compris les 13 axes de navigation :
 
-- `child::` et `descendant::`
-- `parent::` et `ancestor::`
-- `following-sibling::` et `preceding-sibling::`
-- `attribute::` (ou `@attr`)
-- `self::` et `descendant-or-self::` (ou `//`)
+- `child::`, `descendant::` et `descendant-or-self::` (ou `//`)
+- `parent::` (ou `..`), `ancestor::` et `ancestor-or-self::`
+- `following-sibling::`, `preceding-sibling::`, `following::` et `preceding::`
+- `attribute::` (ou `@attr`), `namespace::` et `self::` (ou `.`)
 
 <h2 id="functions">Fonctions Standard</h2>
 
-Support complet des bibliothèques de fonctions XPath 1.0 :
+Les 27 fonctions de la bibliothèque de base XPath 1.0 :
 
-- **Fonctions de nœuds :** `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`
-- **Fonctions de chaînes :** `string()`, `concat()`, `starts-with()`, `contains()`, `string-length()`, `normalize-space()`
-- **Fonctions booléennes :** `boolean()`, `not()`, `true()`, `false()`
+- **Fonctions de nœuds :** `last()`, `position()`, `count()`, `id()`, `local-name()`, `namespace-uri()`, `name()`
+- **Fonctions de chaînes :** `string()`, `concat()`, `starts-with()`, `contains()`, `substring-before()`, `substring-after()`, `substring()`, `string-length()`, `normalize-space()`, `translate()`
+- **Fonctions booléennes :** `boolean()`, `not()`, `true()`, `false()`, `lang()`
 - **Fonctions numériques :** `number()`, `sum()`, `floor()`, `ceiling()`, `round()`
+
+L'évaluation est bornée par défaut pour les requêtes non fiables : depuis la version 0.0.22, `Document::xpath_one`, `Document::xpath_all` et `EvalContext::new()` évaluent sous les `EvalLimits` par défaut et échouent avec `QueryError::LimitExceeded` au-delà. `XPath::evaluate`, utilisé ci-dessous, reste non borné : réservez-le aux expressions de confiance, et utilisez `EvalContext::unbounded()` ou les variantes `_with` pour lever les limites.
 
 <h2 id="api">API Rust</h2>
 

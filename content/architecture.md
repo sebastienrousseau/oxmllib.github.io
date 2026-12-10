@@ -10,7 +10,7 @@ changefreq: "weekly"
 translation_key: "architecture"
 eyebrow: "Documentation"
 headline: "Zero-Unsafe Architecture"
-lead: "Designed for maximum memory safety and performance: `#![forbid(unsafe_code)]`, arena allocation, and SIMD scanning."
+lead: "Designed for maximum memory safety and performance: `#![forbid(unsafe_code)]`, arena allocation, and SWAR scanning."
 prev_href: "/schema/"
 prev_label: "XML Schema"
 next_href: "/compare/"
@@ -192,7 +192,7 @@ Every boundary check is verified at compile-time or hardware-accelerated without
 
 <h2 id="swar">SWAR Acceleration</h2>
 
-Safe delimiter scanning uses SIMD Within A Register (SWAR) across 8-byte chunks to scan character data and attribute values, delivering over +149% throughput vs scalar scanning without unsafe intrinsics.
+Safe delimiter scanning uses SIMD Within A Register (SWAR) across 8-byte chunks to scan character data and attribute values, more than doubling streaming event throughput in the crate's own benchmark, without unsafe intrinsics.
 
 ## Ecosystem Architecture
 
@@ -272,7 +272,7 @@ The `oxml` ecosystem is cleanly separated into specialized, decoupled crates tha
 
 For pipelines where memory matters more than speed. Reading events is not faster than parsing a tree; it trades time for memory:
 
-- `Reader::from_reader` reads a `std::io::BufRead` a buffer at a time and holds only the construct being read plus what is still open around it, so a document larger than memory is readable. Memory is bounded by the largest single construct, which `Limits::max_construct_bytes` caps.
+- `Reader::from_reader` reads a `std::io::BufRead` a buffer at a time and holds only the construct being read plus what is still open around it, so a document larger than memory is readable. Memory is bounded by the largest single construct, which `Limits::max_construct_bytes` caps; from 0.0.22 the reader also empties its name table and entity cache between events past 4,096 entries, so documents with many distinct names stay bounded too (GHSA-jxm2-mmgm-ggm5).
 - `Reader::next_borrowed()` yields `BorrowedEvent<'a>` items whose text, attribute values, comments and processing instructions borrow from the reader's buffer where the input holds them verbatim. An expanded entity or a merged `CDATA` section is owned, and names are always owned, because they are resolved against the namespaces in scope.
 - Measured on a 185 KB and a 1,929 KB document, the reader held 34,722 bytes for both.
 

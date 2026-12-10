@@ -272,7 +272,7 @@ L'écosystème `oxml` est articulé en crates découplés partageant le même c�
 
 Pour les traitements où la mémoire compte plus que la vitesse. Lire des événements n'est pas plus rapide que construire un arbre ; c'est un échange de temps contre de la mémoire :
 
-- `Reader::from_reader` lit un `std::io::BufRead` tampon par tampon et ne conserve que la construction en cours de lecture et ce qui reste ouvert autour, si bien qu'un document plus grand que la mémoire reste lisible. La mémoire est bornée par la plus grande construction, plafonnée par `Limits::max_construct_bytes`.
+- `Reader::from_reader` lit un `std::io::BufRead` tampon par tampon et ne conserve que la construction en cours de lecture et ce qui reste ouvert autour, si bien qu'un document plus grand que la mémoire reste lisible. La mémoire est bornée par la plus grande construction, plafonnée par `Limits::max_construct_bytes` ; depuis la version 0.0.22, le lecteur vide aussi sa table de noms et son cache d'entités entre les événements au-delà de 4 096 entrées, si bien que les documents aux nombreux noms distincts restent bornés (GHSA-jxm2-mmgm-ggm5).
 - `Reader::next_borrowed()` produit des événements `BorrowedEvent<'a>` dont le texte, les valeurs d'attributs, les commentaires et les instructions de traitement empruntent le tampon du lecteur quand l'entrée les contient tels quels. Une entité développée ou une section `CDATA` fusionnée est possédée, et les noms le sont toujours, car ils sont résolus selon les espaces de noms en vigueur.
 - Mesuré sur un document de 185 Ko et un de 1 929 Ko, le lecteur a conservé 34 722 octets dans les deux cas.
 

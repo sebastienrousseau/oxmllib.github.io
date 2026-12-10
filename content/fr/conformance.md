@@ -10,7 +10,7 @@ changefreq: "weekly"
 translation_key: "conformance"
 eyebrow: "Standards & Vérification"
 headline: "Conformité aux standards W3C"
-lead: "Validation rigoureuse face aux suites officielles W3C XML 1.0, W3C XML Schema (XSD) et XPath 1.0 avec cliquets anti-régression continus."
+lead: "Validation rigoureuse face aux suites officielles W3C XML 1.0, W3C XML Schema (XSD) , XPath 1.0 étant vérifié cas par cas face à la spécification, avec cliquets anti-régression continus."
 prev_href: "/fr/benchmarks/"
 prev_label: "Benchmarks"
 next_href: "/fr/security/"
@@ -178,7 +178,7 @@ side_17_cur: ""
 
 <ul>
   <li><strong>Conformité XML 1.0 (Cinquième Édition) :</strong> Validation des plages de caractères, décodage UTF-8/UTF-16, imbrication et substitution d'entités.</li>
-  <li><strong>Porte de bienveillance syntaxique :</strong> 100 % de réussite sur l'ensemble des documents valides et invalides du jeu principal W3C.</li>
+  <li><strong>Porte de bienveillance syntaxique :</strong> 100 % des 2 557 tests tranchés réussissent (0 échec, 0 panique) ; 28 des 2 585 tests de la suite ne sont pas pris en charge, soit une couverture de 98,9 %.</li>
   <li><strong>Diagnostics déterministes :</strong> Rejet immédiat avec coordonnées précises de ligne, colonne et décalage d'octets.</li>
 </ul>
 
@@ -227,12 +227,12 @@ side_17_cur: ""
 
 <h2 id="xpath-conformance">Conformité à la spécification XPath 1.0</h2>
 
-<p>Le moteur XPath d'<code>oxml</code> est validé face aux suites de spécification OASIS et W3C XPath 1.0 :</p>
+<p>Le moteur XPath d'<code>oxml</code> n'a pas de suite de tests externe à exécuter ; ses propres tests de conformité vérifient chaque cas face au texte de la spécification W3C XPath 1.0 :</p>
 
 <ul>
   <li><strong>Navigation sur les axes :</strong> Prise en charge intégrale des 13 axes XPath (child, descendant, parent, ancestor, etc.).</li>
   <li><strong>Fonctions standard :</strong> <code>count()</code>, <code>id()</code>, <code>string()</code>, <code>concat()</code>, <code>starts-with()</code>, <code>contains()</code>, <code>sum()</code>, <code>boolean()</code>, etc.</li>
-  <li><strong>Optimisation de position :</strong> Les prédicats d'index 1-based (ex. <code>[1]</code>, <code>[last()]</code>) s'évaluent en temps O(1).</li>
+  <li><strong>Optimisation de position :</strong> Un prédicat de position constant (ex. <code>[1]</code>, <code>[3]</code>) indexe directement l'ensemble de nœuds candidat au lieu d'évaluer le prédicat pour chaque nœud.</li>
 </ul>
 
 <p>Pour consulter les débits mesurés et les comparaisons de latence, consultez la page dédiée aux <a href="/fr/benchmarks/">Benchmarks</a>.</p>

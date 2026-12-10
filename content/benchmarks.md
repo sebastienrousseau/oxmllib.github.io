@@ -186,7 +186,7 @@ cargo bench --bench comparison
 
 <h2 id="throughput">Ratios Against quick-xml and roxmltree</h2>
 
-<p>Recorded 2026-08-26 on a 6-core Mac17,5 with rustc 1.98.0, on an 855 KB catalogue. Each ratio is oxml's speed divided by the reference's, from the fastest run of each:</p>
+<p>Recorded 2026-08-26 with rustc 1.98.0 on an 855 KB catalogue: the aarch64 ratios on a 6-core Mac17,5, the median of six runs, and the x86_64 ratios on a GitHub <code>ubuntu-latest</code> runner. Each ratio is oxml's speed divided by the reference's:</p>
 
 <div class="matrix-table-wrapper">
   <table class="matrix-table">

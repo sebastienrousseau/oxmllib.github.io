@@ -231,7 +231,7 @@ side_17_cur: ""
       </tr>
       <tr>
         <th scope="row">WebAssembly</th>
-        <td class="matrix-badge-pass">Natif (&lt;270 Ko)</td>
+        <td class="matrix-badge-pass">Natif</td>
         <td>Supporté (Lecteur)</td>
         <td>Supporté (Lecture seule)</td>
         <td>Supporté (Arbre)</td>
@@ -283,5 +283,5 @@ side_17_cur: ""
   <li><strong>Streaming sur flux de plusieurs gigaoctets :</strong> Utilisez <code>quick-xml</code> pour éviter l'allocation d'un arbre mémoire.</li>
   <li><strong>Parcours strict en lecture seule :</strong> Utilisez <code>roxmltree</code> pour une empreinte mémoire minimale sans besoin de mutation ni XPath.</li>
   <li><strong>XPath 3.1 et transformations XSLT :</strong> Utilisez <code>xee</code> ou <code>Saxon</code>.</li>
-  <li><strong>Validation XSD 1.1 exhaustive :</strong> Utilisez <code>libxml2</code> ou <code>Saxon</code> en attendant la maturité 1.0 complète de <code>xmlschema</code>.</li>
+  <li><strong>Validation XSD 1.1 exhaustive :</strong> Utilisez <code>Xerces</code> : <code>xmlschema</code> n'implémente que XSD 1.0.</li>
 </ol>

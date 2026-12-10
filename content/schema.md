@@ -1,6 +1,6 @@
 ---
 title: "XML Schema Validation (xmlschema) — oxml"
-description: "W3C XML Schema (XSD) 1.0 validation library with zero unsafe code and complete type constraints."
+description: "W3C XML Schema (XSD) 1.0 validation library with zero unsafe code; substitution groups and xs:redefine are not supported yet."
 keywords: "rust xml parser, xpath 1.0, oxml, zero unsafe code, xml schema, webassembly xml, mcp xml"
 date: "2026-10-04"
 layout: "doc"

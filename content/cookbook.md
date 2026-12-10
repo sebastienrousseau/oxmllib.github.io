@@ -229,7 +229,7 @@ XML entity expansion attacks ("Billion Laughs" and quadratic blowup) nest DTD en
 ```rust
 use oxml::{parse, ErrorKind};
 
-// Attack payload: "Billion Laughs", ten levels of tenfold entity expansion
+// Attack payload: "Billion Laughs", nine levels of tenfold entity expansion
 let attack_xml = r#"<?xml version="1.0"?>
 <!DOCTYPE lolz [
  <!ENTITY lol "lol">

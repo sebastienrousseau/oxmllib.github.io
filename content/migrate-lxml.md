@@ -176,7 +176,7 @@ side_17_cur: ""
 
 Python's `lxml` has powered XML processing for two decades by wrapping the C libraries `libxml2` and `libxslt`. However, production engineering demands have evolved:
 
-1. **Memory Safety & Zero Vulnerabilities:** `libxml2` has suffered numerous CVEs (buffer overflows, use-after-free, memory leaks). `oxml` enforces `#![forbid(unsafe_code)]` with 100% pure, safe Rust.
+1. **Memory Safety:** `libxml2` has suffered numerous CVEs (buffer overflows, use-after-free, memory leaks). `oxml` enforces `#![forbid(unsafe_code)]` with 100% pure, safe Rust, which rules out that class of bug; resource exhaustion is bounded by `Limits` instead, and the advisories fixed so far are on the [security page](/security/#advisories).
 2. **True Multi-Threading:** `lxml` is constrained by Python's Global Interpreter Lock (GIL). `oxml` structures (`Document`, `XPath`) implement `Send` and `Sync`, allowing multi-threaded parsing across CPU cores with Rayon or Tokio.
 3. **Painless Cross-Compilation:** No C compiler toolchains, system package dependencies (`libxml2-dev`), or wheels mismatches across macOS, Linux (glibc/musl), and Windows.
 4. **Edge & WebAssembly:** `oxml` compiles directly to WebAssembly (`oxml-wasm`), enabling identical XML processing in browsers and Cloudflare Workers.
@@ -242,7 +242,7 @@ for event, elem in etree.iterparse(file_obj, tag="item"):
     elem.clear()  # Required to free C memory
 ```
 
-In Rust with `oxml`, no tree is built, so there is nothing to clear; memory is bounded by the largest single construct:
+In Rust with `oxml`, no tree is built, so there is nothing to clear; memory is bounded by the largest single construct (and, from 0.0.22, by a name table emptied past 4,096 entries):
 
 ```rust
 use oxml::stream::{BorrowedEvent, Reader};

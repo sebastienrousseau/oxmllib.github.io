@@ -176,7 +176,7 @@ side_17_cur: ""
 
 En Python, `lxml` a longtemps dominé en encapsulant les bibliothèques C `libxml2` et `libxslt`. Cependant, les exigences modernes de production ont évolué :
 
-1. **Sécurité Mémoire & Zéro Vulnérabilité :** `libxml2` a subi de nombreuses failles CVE (dépassements de tampon, use-after-free). `oxml` applique `#![forbid(unsafe_code)]` en Rust pur sans compromis.
+1. **Sécurité Mémoire :** `libxml2` a subi de nombreuses failles CVE (dépassements de tampon, use-after-free). `oxml` applique `#![forbid(unsafe_code)]` en Rust pur sans compromis, ce qui exclut cette classe de bogues ; l'épuisement de ressources est borné par `Limits`, et les avis corrigés à ce jour figurent sur la [page sécurité](/fr/security/#advisories).
 2. **Parallélisme Réel (Sans GIL) :** `lxml` est restreint par le Global Interpreter Lock de Python. Les structures d'`oxml` (`Document`, `XPath`) implémentent `Send` et `Sync`, permettant un traitement multi-cœur fluide avec Rayon ou Tokio.
 3. **Compilation Croisée Sans Dépendance C :** Aucun en-tête C requis (`libxml2-dev`), aucun compilateur externe, fonctionnement identique sous macOS, Linux (glibc/musl) et Windows.
 4. **Prise en Charge WebAssembly :** `oxml` compile directement en WebAssembly (`oxml-wasm`), assurant la parité d'exécution sur le web et dans Cloudflare Workers.
@@ -242,7 +242,7 @@ for event, elem in etree.iterparse(file_obj, tag="item"):
     elem.clear()  # Requis pour libérer la mémoire en C
 ```
 
-En Rust avec `oxml`, aucun arbre n'est construit, il n'y a donc rien à libérer ; la mémoire est bornée par la plus grande construction :
+En Rust avec `oxml`, aucun arbre n'est construit, il n'y a donc rien à libérer ; la mémoire est bornée par la plus grande construction (et, depuis la version 0.0.22, par une table de noms vidée au-delà de 4 096 entrées) :
 
 ```rust
 use oxml::stream::{BorrowedEvent, Reader};

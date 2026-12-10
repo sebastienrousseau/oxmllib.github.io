@@ -229,7 +229,7 @@ Les attaques par expansion d'entités XML (« Billion Laughs » et explosion qua
 ```rust
 use oxml::{parse, ErrorKind};
 
-// Charge utile malveillante : « Billion Laughs », dix niveaux d'expansion par dix
+// Charge utile malveillante : « Billion Laughs », neuf niveaux d'expansion par dix
 let attack_xml = r#"<?xml version="1.0"?>
 <!DOCTYPE lolz [
  <!ENTITY lol "lol">

@@ -190,7 +190,7 @@ side_17_cur: ""
 
 <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop XML file here or click to browse">
 <p><strong>Drag an XML, RSS, Atom, or SVG file here</strong> or click to browse</p>
-<p class="hint">Maximum 10 MB · Read locally in your browser sandbox, never sent to any server</p>
+<p class="hint">Maximum 8 MiB · Read locally in your browser sandbox, never sent to any server</p>
 </div>
 <input type="file" id="file-input" class="visually-hidden" accept=".xml,.rss,.atom,.svg,.txt,text/xml,application/xml" aria-label="Choose an XML file to evaluate" tabindex="-1" />
 
@@ -372,6 +372,6 @@ side_17_cur: ""
 <h2 id="guarantee">Architecture Guarantee</h2>
 
 - **Zero Data Leaves Your Machine:**
-  - Open DevTools &rarr; Network. The only requests are same-origin GETs for page assets and the 219 KB compiled WebAssembly binary. Your XML documents, payloads, and queries never leave your browser sandbox.
+  - Open DevTools &rarr; Network. The only requests are same-origin GETs for page assets and the 273 KB compiled WebAssembly binary. Your XML documents, payloads, and queries never leave your browser sandbox.
 - **Pure Safe Rust (#![forbid(unsafe_code)]):**
   - Unlike legacy C libraries (`libxml2`, `lxml`) prone to memory corruption and CVEs, `oxml` is written in 100% safe Rust. No buffer overflows, no dangling pointers, no null dereferences.

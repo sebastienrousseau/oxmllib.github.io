@@ -10,7 +10,7 @@ changefreq: "weekly"
 translation_key: "conformance"
 eyebrow: "Standards & Verification"
 headline: "W3C Standards Conformance"
-lead: "Rigorously validated against official W3C XML 1.0, W3C XML Schema (XSD), and XPath 1.0 test suites with continuous regression ratchets."
+lead: "Rigorously validated against official W3C XML 1.0, W3C XML Schema (XSD), test suites, with XPath 1.0 pinned case by case against the specification and continuous regression ratchets."
 prev_href: "/benchmarks/"
 prev_label: "Benchmarks"
 next_href: "/security/"
@@ -178,7 +178,7 @@ side_17_cur: ""
 
 <ul>
   <li><strong>XML 1.0 (Fifth Edition) Compliance:</strong> Validates character ranges, UTF-8/UTF-16 encoding decoding, element nesting, and entity replacement.</li>
-  <li><strong>Well-Formedness Gate:</strong> 100% pass rate across all valid and invalid test documents in the core W3C suite.</li>
+  <li><strong>Well-Formedness Gate:</strong> 100% of the 2,557 decided tests pass (0 fail, 0 panic); 28 of the suite's 2,585 tests are unsupported, for 98.9% coverage.</li>
   <li><strong>Deterministic Diagnostics:</strong> Rejects invalid XML with precise line, column, and byte-offset error coordinates.</li>
 </ul>
 
@@ -229,12 +229,12 @@ side_17_cur: ""
 
 <h2 id="xpath-conformance">XPath 1.0 Specification Conformance</h2>
 
-<p>The <code>oxml</code> XPath engine is tested against the OASIS and W3C XPath 1.0 specification suites:</p>
+<p>The <code>oxml</code> XPath engine has no external test suite to run; its own conformance tests pin each case against the wording of the W3C XPath 1.0 specification:</p>
 
 <ul>
   <li><strong>Axis Navigation:</strong> Complete support for all 13 axes: <code>child</code>, <code>descendant</code>, <code>parent</code>, <code>ancestor</code>, <code>following-sibling</code>, <code>preceding-sibling</code>, <code>following</code>, <code>preceding</code>, <code>attribute</code>, <code>namespace</code>, <code>self</code>, <code>descendant-or-self</code>, <code>ancestor-or-self</code>.</li>
-  <li><strong>Standard Functions:</strong> <code>count()</code>, <code>id()</code>, <code>local-name()</code>, <code>namespace-uri()</code>, <code>name()</code>, <code>string()</code>, <code>concat()</code>, <code>starts-with()</code>, <code>contains()</code>, <code>substring-before()</code>, <code>substring-after()</code>, <code>substring()</code>, <code>string-length()</code>, <code>normalize-space()</code>, <code>translate()</code>, <code>boolean()</code>, <code>not()</code>, <code>true()</code>, <code>false()</code>, <code>lang()</code>, <code>number()</code>, <code>sum()</code>, <code>floor()</code>, <code>ceiling()</code>, <code>round()</code>.</li>
-  <li><strong>Performance Guarantee:</strong> Fast-path optimization for 1-based integer position predicates (e.g. <code>[1]</code>, <code>[last()]</code>) evaluates in O(1) time without full node-set materialization.</li>
+  <li><strong>Standard Functions:</strong> <code>last()</code>, <code>position()</code>, <code>count()</code>, <code>id()</code>, <code>local-name()</code>, <code>namespace-uri()</code>, <code>name()</code>, <code>string()</code>, <code>concat()</code>, <code>starts-with()</code>, <code>contains()</code>, <code>substring-before()</code>, <code>substring-after()</code>, <code>substring()</code>, <code>string-length()</code>, <code>normalize-space()</code>, <code>translate()</code>, <code>boolean()</code>, <code>not()</code>, <code>true()</code>, <code>false()</code>, <code>lang()</code>, <code>number()</code>, <code>sum()</code>, <code>floor()</code>, <code>ceiling()</code>, <code>round()</code>.</li>
+  <li><strong>Performance Guarantee:</strong> A constant position predicate (e.g. <code>[1]</code>, <code>[3]</code>) indexes the candidate node-set directly instead of evaluating the predicate for every node.</li>
 </ul>
 
 <p>For throughput and latency numbers across different corpus sizes, see the dedicated <a href="/benchmarks/">Benchmarks page</a>.</p>
