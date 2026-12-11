@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Every member of the [oxml](https://github.com/sebastienrousseau/oxml)
 suite ships the same version number, and this website is a member.
 
-## [0.0.22] - Unreleased
+## [0.0.22] - 2026-12-11
 
 The site published no 0.0.21. This release carries the work prepared
 for it and joins the oxml family at 0.0.22.
