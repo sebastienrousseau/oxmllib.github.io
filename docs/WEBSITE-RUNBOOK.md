@@ -10,6 +10,9 @@ Policy: `https://oxmllib.com/security/`. Retired paths: none.
 Preview: `https://oxmllib-preview.team-rousseau-account.workers.dev/`.
 
 ## 1. Hosting and deploy
+- [x] Workers named by product and type
+  (2026-12-29: `oxmllib` is now `oxmllib-site` and `oxmllib-preview` is now
+  `oxmllib-site-preview`; earlier entries use the old names.)
 - [x] wrangler config: preview and env.production, route oxmllib.com/*
   (2026-12-08: `wrangler@4.168.0 deploy --dry-run` for `--env=""` and
   `--env=production` both read 145 files from `public/` and exit 0)
