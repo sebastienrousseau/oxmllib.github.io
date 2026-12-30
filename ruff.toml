@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Lint and format rules for scripts/ and tests/ (make verify, CI).
+target-version = "py311"
+
+[lint]
+# pyflakes, pycodestyle, isort, bugbear and McCabe complexity.
+select = ["E", "F", "W", "I", "B", "C90"]
+# The formatter sets line length; long strings stay whole.
+ignore = ["E501"]
+
+[lint.mccabe]
+max-complexity = 10

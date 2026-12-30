@@ -9,3 +9,4 @@ examples/target/
 .DS_Store
 *.log
 .build/
+public-sha256.txt

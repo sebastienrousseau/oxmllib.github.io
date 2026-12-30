@@ -1,0 +1,23 @@
+{
+  "actions": [
+    "actions/attest-build-provenance",
+    "actions/checkout",
+    "actions/upload-artifact",
+    "cloudflare/wrangler-action",
+    "dtolnay/rust-toolchain",
+    "github/codeql-action/upload-sarif",
+    "ossf/scorecard-action"
+  ],
+  "cargo": [
+    "oxml"
+  ],
+  "images": [
+    "mcr.microsoft.com/devcontainers/rust"
+  ],
+  "tools": [
+    "cargo-audit",
+    "markdownlint-cli2",
+    "ruff",
+    "wrangler"
+  ]
+}

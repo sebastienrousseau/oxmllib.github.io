@@ -170,6 +170,13 @@ Verify the installation:
 oxml --version
 ```
 
+From 0.0.23, the program writes its own shell completions and manual page:
+
+```bash
+oxml --completions zsh > _oxml   # or bash, fish
+oxml --manpage > oxml.1
+```
+
 ## XPath Querying
 
 Execute XPath 1.0 expressions directly against XML files:
@@ -227,6 +234,8 @@ Add `oxml-mcp` to your `claude_desktop_config.json`:
   }
 }
 ```
+
+From 0.0.23, `oxml-mcp --completions bash`, `zsh` or `fish` prints a completion script and `oxml-mcp --manpage` a manual page.
 
 ## Transports
 
@@ -297,6 +306,8 @@ Install `oxml-lsp` from crates.io:
 cargo install oxml-lsp --version 0.0.22 --locked
 ```
 
+From 0.0.23, `oxml-lsp --completions bash`, `zsh` or `fish` prints a completion script and `oxml-lsp --manpage` a manual page.
+
 ## Editor Configuration
 
 `oxml-lsp --stdio` runs the language server over standard input and output. Without `--stdio`, `oxml-lsp` is a command-line linter for a file or standard input.
@@ -319,6 +330,51 @@ vim.lsp.enable('oxml_lsp')
 
 - **Diagnostics as you type:** `not-well-formed` (one per document, at the first error), `duplicate-id` and `empty-element`, published over stdio with full-document sync.
 - **Not implemented:** completion, hover, formatting and go-to-definition. The server does not advertise them.
+
+================================================================================
+
+
+# Document: JSON for Protocol Messages
+Canonical URL: https://oxmllib.com/json/
+
+## Installation
+
+```bash
+cargo add oxml-json
+```
+
+This adds one package to your lockfile.
+
+## Read and Write
+
+`parse` reads text into a `Json` value, or says what is wrong with it. `to_json` writes a value back:
+
+```rust
+use oxml_json::{parse, Json};
+
+let value = parse(r#"{"jsonrpc":"2.0","id":1}"#).expect("valid JSON");
+assert_eq!(value.get("jsonrpc").and_then(Json::as_str), Some("2.0"));
+
+let reply = Json::object(vec![
+    ("jsonrpc", Json::str("2.0")),
+    ("id", Json::Number(1.0)),
+]);
+assert_eq!(reply.to_json(), r#"{"id":1,"jsonrpc":"2.0"}"#);
+```
+
+Object keys always come out in sorted order, so a test can compare the text directly. `get` and `as_str` return `None` when a value has another type; they never panic.
+
+## Limits
+
+One document may hold 16 MiB and 256 nested arrays and objects. Larger input is refused. The limits cannot be switched off, because protocol messages come from outside your program.
+
+Numbers are `f64`, so whole numbers above 2^53 lose precision. When a key occurs twice, the last value wins.
+
+## When to Use serde_json
+
+For most programs [`serde_json`](https://docs.rs/serde_json) is the better choice: it fills your own types, keeps integers exact and reads streams. Choose `oxml-json` when you want no dependencies to audit and your messages are small. The [language server](/lsp/) uses it for that reason.
+
+The [API reference](https://docs.rs/oxml-json) lists every function.
 
 ================================================================================
 
@@ -639,7 +695,7 @@ Canonical URL: https://oxmllib.com/benchmarks/
 
 ## Methodology
 
-These figures come from <a href="https://github.com/sebastienrousseau/oxml/blob/main/doc/BENCHMARKS.md">oxml's `doc/BENCHMARKS.md`</a>. It publishes **no absolute throughput figures (MB/s)**: the same benchmark binary on the same machine on the same day measured oxml at 14.7 MB/s and at 123.1 MB/s, depending on the machine's load. Until a figure is taken on a quiet machine, with the machine, toolchain, load average and confidence interval stated, none is published.
+These figures come from <a href="https://github.com/sebastienrousseau/oxml/blob/main/docs/BENCHMARKS.md">oxml's `docs/BENCHMARKS.md`</a>. It publishes **no absolute throughput figures (MB/s)**: the same benchmark binary on the same machine on the same day measured oxml at 14.7 MB/s and at 123.1 MB/s, depending on the machine's load. Until a figure is taken on a quiet machine, with the machine, toolchain, load average and confidence interval stated, none is published.
 
 It does publish **ratios** against `quick-xml` and `roxmltree`, measured back to back on the same document, which survive machine load far better than an absolute figure does, and allocation counts, which do not depend on load at all.
 

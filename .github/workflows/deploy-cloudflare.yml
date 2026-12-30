@@ -54,6 +54,8 @@ jobs:
       (github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.checksums.outputs.digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,17 +73,18 @@ jobs:
       - name: Build site
         run: make build
 
-      # sbom.cdx.json is left out: its timestamp changes on every build.
       - name: Record checksums
+        id: checksums
         run: |
-          (cd public && find . -type f ! -name sbom.cdx.json -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/public-sha256.txt"
+          make checksums
           {
             echo '```text'
-            sha256sum "$RUNNER_TEMP/public-sha256.txt" | sed "s|$RUNNER_TEMP/||"
-            grep -E '  \./(index\.html|404\.html|sitemap\.xml|_headers)$' "$RUNNER_TEMP/public-sha256.txt"
+            sha256sum public-sha256.txt
+            grep -E '  \./(index\.html|404\.html|sitemap\.xml|_headers)$' public-sha256.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          cat "$RUNNER_TEMP/public-sha256.txt"
+          echo "digest=$(sha256sum public-sha256.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cat public-sha256.txt
 
       - name: Deploy preview (workers.dev)
         if: github.ref != 'refs/heads/main'
@@ -100,3 +103,19 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: ${{ env.WRANGLER_VERSION }}
           command: deploy --env=production
+
+  # A signed, public SLSA provenance statement for the list of files just
+  # deployed. Its own job, so the deploy never holds the signing permission.
+  provenance:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      attestations: write
+      id-token: write
+    steps:
+      - name: Attest the deployed files
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: public-sha256.txt
+          subject-digest: sha256:${{ needs.deploy.outputs.digest }}

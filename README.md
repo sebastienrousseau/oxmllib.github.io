@@ -1,90 +1,246 @@
-<!--
-SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
-SPDX-License-Identifier: Apache-2.0 OR MIT
--->
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
-<div align="center">
+<p align="center">
+  <img src="https://cloudcdn.pro/oxml/v1/logos/oxml.svg" alt="oxml logo" width="128" />
+</p>
 
-# oxmllib.com
+<h1 align="center">oxmllib.com</h1>
 
-**Official Documentation Website for the oxml Pure Rust XML Toolkit**
+<p align="center">
+  The website and manual for oxml, the Rust XML toolkit with no unsafe code: guides in English and French, and a playground that runs oxml in the browser.
+</p>
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Foxmllib.com)](https://oxmllib.com)
-[![License: MIT or Apache 2.0](https://img.shields.io/badge/License-MIT%2FApache--2.0-blue.svg)](LICENSE)
-[![WCAG 2.2 AAA](https://img.shields.io/badge/WCAG-2.2%20AAA-success.svg)](https://oxmllib.com/accessibility/)
+<p align="center">
+  <a href="https://github.com/sebastienrousseau/oxmllib.github.io/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/oxmllib.github.io/deploy-cloudflare.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/oxmllib.github.io"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/oxmllib.github.io?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
+</p>
 
-</div>
-
----
-
-## Overview
-
-`oxmllib.com` is the official documentation platform and knowledge base for the [`oxml`](https://github.com/sebastienrousseau/oxml) ecosystem—a fast, ergonomic, memory-safe pure Rust XML toolkit built with `#![forbid(unsafe_code)]`.
-
-Built with the anonymous Lapis theme (`themes/lapis` in [ssg-themes](https://github.com/sebastienrousseau/ssg-themes.github.io); the site's brand lives in `brand/<locale>.yml`) on the [Static Site Generator (SSG)](https://static-site-generator.com/) engine, `oxmllib.com` enforces rigorous standards:
-- **WCAG 2.2 AAA Accessibility**: 7:1 minimum contrast ratios, 44px minimum target sizes, full keyboard navigation, zero client-side JavaScript required for baseline readability.
-- **Bilingual Internationalization**: Complete parallel English (`en`) and French (`fr`) manuals.
-- **High-Resolution Photography**: Optimized responsive stock photography hosted on [CloudCDN](https://cloudcdn.pro).
-- **Agentic AI Discovery**: Automated generation of `llms.txt`, `llms-full.txt`, `mcp.json`, and `ai-plugin.json` for AI coding agents.
+<p align="center">
+  <img src="https://cloudcdn.pro/oxmllib.github.io/v1/images/demo-0.0.22.png" alt="The oxmllib.com homepage in a browser" width="800" />
+</p>
 
 ---
 
-## Ecosystem Documentation
+## Contents
 
-The website hosts in-depth documentation for all seven crates and tools in the `oxml` ecosystem:
+**Getting started**
 
-| Section | Topic | Description |
-| :--- | :--- | :--- |
-| [`/installation/`](https://oxmllib.com/installation/) | **Installation & Quick Start** | Cargo manifest setup, feature flags, and binary installation |
-| [`/cli/`](https://oxmllib.com/cli/) | **`oxml-cli`** | XPath queries, XSD validation, well-formedness checks, and document summaries |
-| [`/xpath/`](https://oxmllib.com/xpath/) | **XPath 1.0 Engine** | 13 axis steps, predicates, standard functions, and variable binding |
-| [`/mcp/`](https://oxmllib.com/mcp/) | **`oxml-mcp`** | Model Context Protocol server enabling LLMs to query XML documents |
-| [`/wasm/`](https://oxmllib.com/wasm/) | **`oxml-wasm`** | Browser and Edge runtime WebAssembly bindings with TypeScript types |
-| [`/lsp/`](https://oxmllib.com/lsp/) | **`oxml-lsp`** | Language Server Protocol server for editor diagnostics |
-| [`/schema/`](https://oxmllib.com/schema/) | **`xmlschema`** | W3C XML Schema (XSD 1.0) structural validator in pure safe Rust |
-| [`/architecture/`](https://oxmllib.com/architecture/) | **Architecture** | Generational arena DOM, SWAR chunked scanning, zero unsafe code |
-| [`/conformance/`](https://oxmllib.com/conformance/) | **Conformance** | W3C XML recommendation test suite compliance and benchmarks |
-| [`/accessibility/`](https://oxmllib.com/accessibility/) | **Accessibility** | WCAG 2.2 AAA audit metrics, contrast checks, and keyboard traversal |
+- [Install](#install): get the source and the tools
+- [Requirements](#requirements): what a build needs
+- [Quick Start](#quick-start): build it and open it
+
+**The oxmllib.com ecosystem**
+
+- [The oxmllib.com ecosystem](#the-oxmllibcom-ecosystem): the library, the theme and the generator
+
+**Reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance): what each page covers
+- [Ecosystem comparison](#ecosystem-comparison): where to find one
+- [Benchmarks](#benchmarks): what has and has not been measured
+- [Features](#features): what every build holds
+- [Configuration](#configuration): files and variables
+- [Examples](#examples): common tasks
+
+**Operational**
+
+- [When not to use oxmllib.com](#when-not-to-use-oxmllibcom): limitations
+- [Development](#development): checks and deployment
+- [Security](#security): reporting vulnerabilities
+- [Documentation](#documentation): reference guides
+- [Stability guarantees](#stability-guarantees): what stays put
+- [License](#license)
 
 ---
 
-## Local Development
+## Install
 
-### Prerequisites
-
-- [Rust](https://rustup.rs/) (stable toolchain)
-- [SSG](https://crates.io/crates/ssg) 0.0.77, pinned in `mise.toml` (`mise install`); CI installs the same release from its checksummed archive
-
-### Build Commands
+To read the manual there is nothing to install: open <https://oxmllib.com>. To
+work on the site:
 
 ```bash
-# Build the website into public/ and audit it
-make build
-
-# Validate schemas, frontmatter, and accessibility gates
-make check
-
-# Clean build artifacts
-make clean
+git clone https://github.com/sebastienrousseau/oxmllib.github.io.git
+cd oxmllib.github.io
+mise install          # ssg, as pinned in mise.toml
 ```
 
 ---
 
-## Deployment
+## Requirements
 
-The site is served from Cloudflare Workers static assets (`wrangler.jsonc`), deployed by `.github/workflows/deploy-cloudflare.yml`:
+- [mise](https://mise.jdx.dev/), which installs
+  [ssg](https://github.com/sebastienrousseau/static-site-generator) 0.0.77
+- Python 3.11 or later for the build scripts, and
+  [ruff](https://docs.astral.sh/ruff/) 0.15.0 for `make verify`
+- [Rust](https://rustup.rs/) stable, for the homepage snippets
 
-- **Pull request:** a Wrangler dry run of both Workers, the quality gate (`make check` and the theme fidelity check), and a preview on `https://oxmllib-site-preview.team-rousseau-account.workers.dev/` (pull requests from this repository; forks and Dependabot get no secrets). The deploy logs the SHA-256 of every file it uploads.
-- **Push to `main`:** production on `https://oxmllib.com/` (Worker `oxmllib-site`, route `oxmllib.com/*`). Nothing deploys to GitHub Pages.
+Toolchain policy:
 
-`worker/notFound.js` answers `/404` with a 404 status. The runbook for the domain is `docs/WEBSITE-RUNBOOK.md`.
+| Tool | Minimum | Used in CI |
+| :--- | :--- | :--- |
+| ssg | 0.0.77 (`mise.toml`) | 0.0.77, from its checksummed archive |
+| Python | 3.11 (`ruff.toml`) | the runner's own |
+| Rust | the MSRV of `oxml` | stable |
+
+---
+
+## Quick Start
+
+```bash
+make build            # build the site into public/ and audit it
+make serve            # build, then serve on http://127.0.0.1:8000
+```
+
+---
+
+## The oxmllib.com ecosystem
+
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| [oxml](https://github.com/sebastienrousseau/oxml) | Parser, tree and XPath 1.0; holds the [family's plan](https://github.com/sebastienrousseau/oxml/blob/main/docs/IMPLEMENTATION-PLAN.md) | Reading XML from Rust |
+| [xmlschema](https://github.com/sebastienrousseau/xmlschema) | XSD validation | Checking a document against a schema |
+| [oxml-cli](https://github.com/sebastienrousseau/oxml-cli) | The command line | Querying XML in a shell or CI |
+| [oxml-lsp](https://github.com/sebastienrousseau/oxml-lsp) | Linter and language server | Editor diagnostics |
+| [oxml-mcp](https://github.com/sebastienrousseau/oxml-mcp) | Model Context Protocol server | Giving an agent XML tools |
+| [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm) | WebAssembly bindings | The engine behind the playground |
+| [oxml-json](https://github.com/sebastienrousseau/oxml-json) | JSON for the language server | Protocol messages for `oxml-lsp` |
+| [ssg-themes](https://github.com/sebastienrousseau/ssg-themes.github.io) | The Lapis theme `_layouts/` is copied from | Changing how the site looks |
+
+---
+
+## Capabilities at a glance
+
+| Page | What it covers |
+| :--- | :--- |
+| [Installation](https://oxmllib.com/installation/) | Cargo setup, feature flags and the programs |
+| [XPath](https://oxmllib.com/xpath/) | The XPath 1.0 engine: axes, predicates, functions |
+| [Command line](https://oxmllib.com/cli/) | `oxml-cli` |
+| [MCP server](https://oxmllib.com/mcp/) | `oxml-mcp` |
+| [Language server](https://oxmllib.com/lsp/) | `oxml-lsp` |
+| [WebAssembly](https://oxmllib.com/wasm/) | `oxml-wasm` |
+| [JSON](https://oxmllib.com/json/) | `oxml-json` |
+| [Schema validation](https://oxmllib.com/schema/) | `xmlschema` |
+| [Cookbook](https://oxmllib.com/cookbook/) | Common tasks |
+| [Playground](https://oxmllib.com/playground/) | oxml running in the page |
+| [Migration from lxml](https://oxmllib.com/migrate-lxml/) and [from roxmltree](https://oxmllib.com/migrate-roxmltree/) | What changes in your code |
+| [Architecture](https://oxmllib.com/architecture/), [conformance](https://oxmllib.com/conformance/) and [benchmarks](https://oxmllib.com/benchmarks/) | How oxml works and how it is measured |
+
+---
+
+## Ecosystem comparison
+
+This repository is a website. The [comparison page](https://oxmllib.com/compare/)
+sets oxml beside other XML libraries.
+
+---
+
+## Benchmarks
+
+The site has no recorded speed measurements. oxml's own are on the
+[benchmarks page](https://oxmllib.com/benchmarks/).
+
+---
+
+## Features
+
+- **Two languages.** Every page exists in English and French; a test fails when
+  one is missing.
+- **Snippets that run.** CI compiles and runs the homepage's Rust code against
+  the published `oxml`.
+- **What you type in the playground stays in the tab.** oxml runs there as
+  WebAssembly.
+- **Readable by agents.** The build writes `llms.txt` and `llms-full.txt`.
+- **Images** load only from [cloudcdn.pro](https://cloudcdn.pro/).
+
+---
+
+## Configuration
+
+| Path | What it holds |
+| :--- | :--- |
+| `content/`, `content/fr/` | The pages, in Markdown with front matter |
+| `brand/<locale>.yml` | The names, links and labels every page carries; `make brand` writes them |
+| `_layouts/` | The Lapis theme, copied by `make theme-sync` |
+| `static/` | Files published at the site root, the playground's engine included |
+| `examples/` | The homepage's Rust snippets |
+| `scripts/`, `tests/` | The build steps and checks, and their tests |
+| `wrangler.jsonc`, `worker/` | The Cloudflare Workers configuration, and the script that answers `/404` |
+
+---
+
+## Examples
+
+Run the homepage's snippets:
+
+```bash
+make test-snippets
+```
+
+Bring in a new version of the theme:
+
+```bash
+make theme-sync THEME_DIR=../ssg-themes.github.io/themes/lapis
+```
+
+---
+
+## When not to use oxmllib.com
+
+- **You need the API reference.** It is on [docs.rs](https://docs.rs/oxml).
+- **You need the manual for an older release.** The site describes the latest
+  one only; older documents are in each repository's tags.
+
+---
+
+## Development
+
+```bash
+make verify           # README, links, dependencies, brand keys, script tests
+make check            # the build, every audit on the output, and the snippets
+```
+
+[`DEVELOPMENT.md`](DEVELOPMENT.md) lists every command and what it needs.
+
+### Deployment
+
+Cloudflare Workers static assets serve the site
+(`.github/workflows/deploy-cloudflare.yml`). A pull request from this repository
+gets a dry run and a preview (`oxmllib-site-preview` on workers.dev); `main`
+deploys the live site (`oxmllib-site`, route `oxmllib.com/*`). Each deploy logs
+the SHA-256 of every file it uploads.
+
+---
+
+## Security
+
+Report vulnerabilities privately, as [`SECURITY.md`](SECURITY.md) describes.
+
+Every release is a signed tag, with a key in [`KEYS.asc`](KEYS.asc). Every
+production deploy lists the SHA-256 of its files and signs that list with SLSA
+build provenance. ssg writes a CycloneDX SBOM into the build.
+
+---
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/adr/README.md)
+- [Website runbook](docs/WEBSITE-RUNBOOK.md)
+- [Implementation plan](https://github.com/sebastienrousseau/oxml/blob/main/docs/IMPLEMENTATION-PLAN.md), one for the whole family
+- [Contributing](CONTRIBUTING.md), [support](SUPPORT.md) and [rules for agents](AGENTS.md)
+- [Changelog](CHANGELOG.md) and [migration notes](docs/MIGRATION.md)
+
+---
+
+## Stability guarantees
+
+- **Versions** move in `0.0.1` steps, together with the oxml family.
+- **Addresses** stay put: a page that moves leaves a permanent redirect.
 
 ---
 
 ## License
 
-Licensed under either of:
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-- MIT License ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
-
-at your option.
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT](LICENSE-MIT), at your option.
