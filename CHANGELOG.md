@@ -15,7 +15,30 @@ suite ships the same version number, and this website is a member.
 
 ## [Unreleased]
 
+### Added
+
+- `make verify`: the README's shape, links, brand keys, the dependency
+  baseline, and lint, format and tests for the build scripts. CI runs it with
+  the Markdown lint.
+- `make check` runs the homepage's snippets, with `clippy` and `rustfmt`; it
+  only compiled them before.
+- A development container, built in CI, a daily `cargo audit` of the snippets'
+  lockfile, and the OpenSSF Scorecard.
+- Architecture, decision records, and the contributing, support and security
+  documents.
+- The command-line, language-server and MCP pages say how to print shell
+  completions and a manual page, from 0.0.23.
+- A page for `oxml-json`, in English and French.
+- Every production deploy signs the list of its files with SLSA build
+  provenance. `KEYS.asc` holds the keys that signed the release tags.
+- `make checksums` and `make dist`, a coverage floor for the build scripts,
+  and `docs/MIGRATION.md`.
+
 ### Changed
+
+- The README follows the family's template.
+- The release notes moved from `doc/` to `docs/`.
+- `llms.txt` lists the two migration pages under its migration guides.
 
 - The Cloudflare Workers say what they are: `oxmllib` is now `oxmllib-site` and
   `oxmllib-preview` is now `oxmllib-site-preview`. The route and the site are

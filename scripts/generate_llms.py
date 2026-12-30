@@ -62,6 +62,13 @@ PAGES = [
         "desc": "Real-time well-formedness, duplicate-id and empty-element diagnostics over the Language Server Protocol.",
     },
     {
+        "title": "JSON for Protocol Messages",
+        "url": "https://oxmllib.com/json/",
+        "md_url": "https://oxmllib.com/json.md",
+        "file": "json.md",
+        "desc": "Read and write JSON-RPC messages in Rust with oxml-json: no dependencies, fixed size and nesting limits, sorted output.",
+    },
+    {
         "title": "Core Architecture & Generational Arena",
         "url": "https://oxmllib.com/architecture/",
         "md_url": "https://oxmllib.com/architecture.md",
@@ -147,6 +154,24 @@ def clean_markdown(content: str) -> str:
     return content.strip()
 
 
+# The section a page is listed under in llms.txt; every other page is core.
+GUIDES = {
+    "compare.md",
+    "benchmarks.md",
+    "conformance.md",
+    "security.md",
+    "migrate-lxml.md",
+    "migrate-roxmltree.md",
+}
+RECIPES = {"cookbook.md", "playground.md"}
+
+
+def entries(belongs) -> list[str]:
+    """One llms.txt line for every page whose file name belongs."""
+    chosen = (p for p in PAGES if belongs(p["file"]))
+    return [f"- [{p['title']}]({p['url']}): {p['desc']}" for p in chosen]
+
+
 def build_llms_txt() -> str:
     lines = [
         "# oxml",
@@ -157,16 +182,11 @@ def build_llms_txt() -> str:
         "",
     ]
 
-    for p in PAGES[:8]:
-        lines.append(f"- [{p['title']}]({p['url']}): {p['desc']}")
-
+    lines += entries(lambda name: name not in GUIDES | RECIPES)
     lines.extend(["", "## Comparison & Migration Guides", ""])
-    for p in PAGES[8:12]:
-        lines.append(f"- [{p['title']}]({p['url']}): {p['desc']}")
-
+    lines += entries(GUIDES.__contains__)
     lines.extend(["", "## Practical Recipes & Integrations", ""])
-    for p in PAGES[12:]:
-        lines.append(f"- [{p['title']}]({p['url']}): {p['desc']}")
+    lines += entries(RECIPES.__contains__)
 
     lines.extend(
         [
@@ -183,6 +203,7 @@ def build_llms_txt() -> str:
             "- [oxml-cli](https://github.com/sebastienrousseau/oxml-cli): Terminal XML query, well-formedness check, summary, and validation tool.",
             "- [oxml-mcp](https://github.com/sebastienrousseau/oxml-mcp): Model Context Protocol server exposing XML tools to LLMs.",
             "- [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm): WebAssembly bindings for browser and Node.js runtimes.",
+            "- [oxml-json](https://github.com/sebastienrousseau/oxml-json): JSON value, parser and writer for protocol messages.",
             "- [xmlschema](https://github.com/sebastienrousseau/xmlschema): Pure-Rust W3C XML Schema validator with 96.1% conformance.",
         ]
     )

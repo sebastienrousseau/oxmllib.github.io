@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # oxmllib.com: static documentation site compiled with ssg (Lapis theme)
 
-.PHONY: all build brand clean serve check test-snippets theme-sync
+.PHONY: all build brand clean serve check verify test-snippets theme-sync demo
+
+RUFF ?= ruff
 
 all: build
 
@@ -37,6 +39,21 @@ build:
 	ssg audit -o public -f ssg.toml --skip-network
 	python3 scripts/check-seo.py public https://oxmllib.com
 
+# The checks that need no build. CI runs them first.
+verify:
+	python3 scripts/check-readme.py
+	python3 scripts/check-doc-links.py
+	python3 scripts/dependency-gate.py
+	python3 scripts/brand_keys.py --check
+	python3 scripts/check_asset_versions.py
+	$(RUFF) check scripts tests
+	$(RUFF) format --check scripts tests
+	python3 scripts/coverage_gate.py
+
+# The README's screenshot, from the built site.
+demo: build
+	bash scripts/demo.sh
+
 # Copy brand/<locale>.yml into the front matter of every page.
 brand:
 	python3 scripts/brand_keys.py
@@ -45,7 +62,10 @@ serve: build
 	python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 test-snippets:
-	cargo check --manifest-path examples/Cargo.toml --bins
+	cargo fmt --manifest-path examples/Cargo.toml --check
+	cargo clippy --manifest-path examples/Cargo.toml --locked --bins -- -D warnings
+	cargo run --quiet --manifest-path examples/Cargo.toml --locked --bin hero
+	cargo run --quiet --manifest-path examples/Cargo.toml --locked --bin tree
 
 check: build test-snippets
 	python3 scripts/check_asset_versions.py

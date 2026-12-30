@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+//
+// ssg, Rust, Node and ruff are in the image, so opening the container only
+// fetches the snippets' one crate. CI builds the image and runs
+// `make verify` inside it (the devcontainer job in quality-gate.yml).
+{
+  "name": "oxmllib.com",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "remoteUser": "vscode",
+  "forwardPorts": [8000],
+  "postCreateCommand": "cargo fetch --locked --manifest-path examples/Cargo.toml",
+  "customizations": {
+    "vscode": {
+      "extensions": ["rust-lang.rust-analyzer", "EditorConfig.EditorConfig"]
+    }
+  }
+}

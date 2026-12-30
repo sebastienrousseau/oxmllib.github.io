@@ -32,6 +32,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
+          components: rustfmt, clippy
 
       - name: Install ssg
         run: |
@@ -42,7 +43,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       # make check builds (ssg's quality gate, prune-output.py and every
-      # `ssg audit` gate), compiles the homepage snippets against the
+      # `ssg audit` gate), lints and runs the homepage snippets against the
       # pinned oxml, checks the playground's versioned engine URLs and
       # runs `ssg check`.
       - name: Build, audit and check
@@ -56,6 +57,46 @@ jobs:
           for f in CNAME .nojekyll 404 favicon.ico; do
             if [ -e "public/$f" ]; then echo "::error::public/$f must not be published"; exit 1; fi
           done
+
+  verify:
+    name: README, links, scripts and dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Everything that needs no build
+        run: make verify RUFF="pipx run ruff==0.15.0"
+
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2@0.24.2
+
+  devcontainer:
+    name: Dev container
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker build -f .devcontainer/Dockerfile -t dev .
+      # What opening the container costs once the image is there.
+      - name: It is ready in under a minute
+        run: |
+          command="$(sed -n 's/^  "postCreateCommand": "\(.*\)",$/\1/p' .devcontainer/devcontainer.json)"
+          [ -n "$command" ]
+          timeout 60 docker run --rm -v "$PWD:/workspace:ro" -w /workspace dev bash -c "$command"
+      - name: The checks pass inside it
+        run: >
+          docker run --rm -v "$PWD:/workspace:ro" -w /workspace
+          -e PYTHONDONTWRITEBYTECODE=1 -e RUFF_NO_CACHE=true
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory
+          -e GIT_CONFIG_VALUE_0=/workspace dev make verify
 
   # The layouts come from the Lapis theme (themes/lapis) in
   # ssg-themes.github.io.

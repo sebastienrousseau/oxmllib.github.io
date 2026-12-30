@@ -11,6 +11,7 @@
 - [Model Context Protocol (MCP) Server](https://oxmllib.com/mcp/): Providing LLMs and AI agents (Claude Code, Cursor, Windsurf) with safe XML parsing, XPath queries, formatting, and XSD validation over MCP 2026-07-28.
 - [WebAssembly Runtime (WASM)](https://oxmllib.com/wasm/): XML parsing and XPath 1.0 in browsers and Node.js, built with wasm-pack, with no C dependencies or Emscripten glue.
 - [Language Server Protocol (LSP)](https://oxmllib.com/lsp/): Real-time well-formedness, duplicate-id and empty-element diagnostics over the Language Server Protocol.
+- [JSON for Protocol Messages](https://oxmllib.com/json/): Read and write JSON-RPC messages in Rust with oxml-json: no dependencies, fixed size and nesting limits, sorted output.
 - [Core Architecture & Generational Arena](https://oxmllib.com/architecture/): Internal design of the cache-friendly generational arena DOM, O(1) slot recycling, SWAR SIMD scanning, and zero-unsafe compile-time proof.
 
 ## Comparison & Migration Guides
@@ -19,12 +20,12 @@
 - [Reproducible Benchmarks](https://oxmllib.com/benchmarks/): Measured speed ratios against quick-xml and roxmltree, allocation counts, and why no absolute throughput figure is published yet.
 - [W3C Standards Conformance](https://oxmllib.com/conformance/): Verification metrics for W3C XML 1.0 (xmlts20130923), W3C XML Schema (34,564 of 35,963 decided tests passing in a 39,420-test suite), and XPath 1.0.
 - [Security Architecture & Threat Model](https://oxmllib.com/security/): Compile-time memory safety, proactive mitigations against XXE, Billion Laughs, quadratic blowup attacks, and continuous fuzzing.
+- [Migration Guide from lxml (Python)](https://oxmllib.com/migrate-lxml/): Step-by-step guide for Python developers moving from lxml/libxml2 to memory-safe Rust with API mappings.
+- [Migration Guide from roxmltree](https://oxmllib.com/migrate-roxmltree/): Transitioning from read-only roxmltree to oxml when mutable DOM operations or XPath 1.0 queries are required.
 
 ## Practical Recipes & Integrations
 
 - [Cookbook & Code Recipes](https://oxmllib.com/cookbook/): Practical Rust code snippets: XML namespaces, SOAP envelope extraction, SVG manipulation, RSS parsing, and JSON twin conversion.
-- [Migration Guide from lxml (Python)](https://oxmllib.com/migrate-lxml/): Step-by-step guide for Python developers moving from lxml/libxml2 to memory-safe Rust with API mappings.
-- [Migration Guide from roxmltree](https://oxmllib.com/migrate-roxmltree/): Transitioning from read-only roxmltree to oxml when mutable DOM operations or XPath 1.0 queries are required.
 
 ## Machine-Readable Full Context
 
@@ -38,4 +39,5 @@
 - [oxml-cli](https://github.com/sebastienrousseau/oxml-cli): Terminal XML query, well-formedness check, summary, and validation tool.
 - [oxml-mcp](https://github.com/sebastienrousseau/oxml-mcp): Model Context Protocol server exposing XML tools to LLMs.
 - [oxml-wasm](https://github.com/sebastienrousseau/oxml-wasm): WebAssembly bindings for browser and Node.js runtimes.
+- [oxml-json](https://github.com/sebastienrousseau/oxml-json): JSON value, parser and writer for protocol messages.
 - [xmlschema](https://github.com/sebastienrousseau/xmlschema): Pure-Rust W3C XML Schema validator with 96.1% conformance.
