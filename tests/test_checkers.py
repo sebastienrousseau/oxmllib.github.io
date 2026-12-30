@@ -85,6 +85,40 @@ class Dependencies(unittest.TestCase):
         ):
             self.assertEqual(gate.unversioned(given), name)
 
+    def test_tools_are_found_however_they_are_installed(self):
+        workflow = (
+            "      - run: npx --yes -q markdownlint-cli2@0.24.1 '**/*.md'\n"
+            "      - run: cargo install --locked ssg@0.0.77\n"
+            "      - run: pipx run --spec reuse reuse==5.0.2 lint\n"
+            "        with:\n          tool: cargo-deny@0.18.0, cargo-audit\n"
+            "      # - run: npx commented-out\n"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".github").mkdir()
+            (root / ".github" / "ci.yml").write_text(workflow, encoding="utf-8")
+            with mock.patch.object(gate, "ROOT", root):
+                found = gate.tools()
+        for name in ("markdownlint-cli2", "ssg", "cargo-deny", "cargo-audit"):
+            self.assertIn(name, found)
+        self.assertNotIn("commented-out", found)
+
+    def test_a_long_run_of_dashes_is_read_at_once(self):
+        # The old pattern doubled its time with every "--- ": 40 took hours.
+        self.assertEqual(gate.NPX.findall("npx " + "--- " * 40 + "!"), [])
+
+    def test_a_new_baseline_holds_what_was_found(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "baseline.json"
+            with mock.patch.object(gate, "BASELINE", target):
+                code, printed = quietly(gate.update, {"tools": {"b", "a"}})
+            self.assertEqual(code, 0)
+            self.assertIn("tools 2", printed)
+            self.assertEqual(
+                target.read_text(encoding="utf-8"),
+                '{\n  "tools": [\n    "a",\n    "b"\n  ]\n}\n',
+            )
+
     def test_this_repository_is_within_its_baseline(self):
         code, printed = quietly(gate.main, [])
         self.assertEqual(code, 0, printed)
